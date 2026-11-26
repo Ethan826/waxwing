@@ -44,7 +44,7 @@ pattern     = "_" | lower | upper, [ "(", pattern, { ",", pattern }, ")" ]
             | integer | "true" | "false" | recordpat ;
 comparison  = addition, [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ),
               addition ] ;
-addition    = atom, { ( "+" | "++" ), atom } ;
+addition    = atom, { ( "+" | "-" | "++" ), atom } ;
 atom        = primary, { "(", [ arguments ], ")" } ;
 primary     = integer | "true" | "false" | identifier | text
             | "(", expression, ")" ;
@@ -59,9 +59,25 @@ constructor names must be `upper`; `Int` and `Bool` are reserved, so
 `type Int = A;`, `type Bool = A;` and `type T = Int;` are E_SYNTAX. `match`
 and `if` are expression forms at the same level, so either must be
 parenthesized as an addition operand; an empty `match x {}` is E_SYNTAX; a
-trailing comma is accepted (adt-match). Minus belongs only to integer literals
-(may be separated by whitespace); leading zeroes are decimal; values must fit
+trailing comma is accepted (adt-match). A minus after an operand is binary
+subtraction, at the level of `+` and grouping left, so `5 -1` and `5-1` are
+`5 - 1` and `10 - 3 - 2` is 5 (int-minus). Where an operand is expected,
+minus belongs to an integer literal (may be separated by whitespace), so
+`5 - -1` and `5 --1` are 6; leading zeroes are decimal; values must fit
 int32 (E_INTEGER). Integer patterns use the same syntax.
+
+One earlier program shape breaks (D001 Task 3, ADR 016): `with h -1`, a
+handler named by an operand and a body starting with minus, now reads
+`h - 1` as the handler, and the missing body is E_SYNTAX `Expected an
+expression`. Write the body as a block:
+
+```text
+with h -1        (before: handler h, body -1; now E_SYNTAX)
+with h { -1 }    (handler h, body -1)
+```
+
+`with h (-1)` is no migration: it reads `h(-1)` as the handler, as
+`with h (x)` always has, and is E_SYNTAX at the missing body too.
 
 Types (P001, ADR 007). A lowercase name in a type is a type variable; there
 is no new reserved word, so `fn main(): int = 1;` declares a variable
@@ -149,7 +165,8 @@ Evaluation is strict, operands and arguments left to right; `if` and `match`
 evaluate the scrutinee/condition and only the selected branch. Arms are tried
 in order. Deep structures work: an 8192-element list built by doubling sums,
 prints and compares correctly (adt-match, adt-print, adt-order). Int addition
-wraps modulo 2^32.
+and subtraction wrap modulo 2^32: `-2147483648 - 1` is 2147483647
+(int-minus, int-arith-oracle).
 
 Comparison. `==`, `!=`, `<`, `<=`, `>`, `>=` bind looser than `+` and do not
 chain: `a < b < c` and `a == b == c` are E_SYNTAX `Comparisons do not chain`
@@ -564,7 +581,7 @@ escape   = '\', [ hashes ], ( 'n' | 't' | 'r' | '"' | '\' | '$'
          | 'u', '{', hex, { hex }, '}' ) ;
 hole     = "$", [ hashes ], "{", expression, "}" ;
 primary  = ... | text ;
-addition = atom, { ( "+" | "++" ), atom } ;
+addition = atom, { ( "+" | "-" | "++" ), atom } ;
 ```
 
 Ordinary literals (text-literal, text-lex). `"…"` is one line. The escapes

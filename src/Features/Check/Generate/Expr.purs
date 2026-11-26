@@ -59,8 +59,6 @@ expr context path found = do
   leaf ty base node = pure -- E1
     { ty, marked: MBase base, node: fixed (pure node), emits: none }
   recur = expr
-  -- `+` keeps E7's rule number and the path step `Add`.
-  added one other = Checked.Arith (Binary Plus one other)
   rule = case _ of
     Integer _ value → leaf TInt IntBase (Checked.Integer value)
     Boolean _ value → leaf TBool BoolBase (Checked.Boolean value)
@@ -73,8 +71,14 @@ expr context path found = do
       arguments
     Construct span ctor arguments → construct recur context path span ctor
       arguments
-    Arith span (Binary Plus left right) → arithmetic recur context path span
-      { rule: 7, label: "Add", base: TInt, made: added, marked: IntBase }
+    Arith span (Binary operator left right) → arithmetic recur context path
+      span
+      { rule: 7
+      , label: arithmeticStep operator
+      , base: TInt
+      , made: arithmeticOf operator
+      , marked: IntBase
+      }
       left
       right
     Concat span left right → arithmetic recur context path span
@@ -129,6 +133,18 @@ expr context path found = do
     RecordExtension span items → extension recur context path span items
     RecordRemoval span value labels → removal recur context path span value
       labels
+
+-- E7 covers every Int operator with one rule number (design §6): `+`
+-- keeps the path step `Add` its paths were pinned with, `-` is `Sub`.
+-- Named per operator, so a new one fails to compile here.
+arithmeticStep ∷ BinaryOp → String
+arithmeticStep = case _ of
+  Plus → "Add"
+  Minus → "Sub"
+
+-- The checked node keeps the operator the resolved node was written with.
+arithmeticOf ∷ BinaryOp → Checked.Expr → Checked.Expr → Checked.Node
+arithmeticOf operator one other = Checked.Arith (Binary operator one other)
 
 -- E2: `Γ(id)`. Every resolved local is bound by Sig2, E13, E16, E20,
 -- E22, P2 or P7 before its use; one that is not is a fault.

@@ -10,6 +10,19 @@
 // IR with every type left out, for AI-IR's structure comparison.
 const name = value => value.constructor.name;
 const stepsOf = path => path.steps.map(step => step.value0);
+// `+` is `Arith (Binary Plus l r)` at the step `Add`, `-` is `Binary
+// Minus` at `Sub`. The resolved and the checked tree must hold the same
+// operator; another operator fails closed.
+const arithSteps = { Plus: 'Add', Minus: 'Sub' };
+const arithStep = (found, made) => {
+  const operator = name(found.value0);
+  if (name(found) !== 'Binary' || name(made) !== 'Binary'
+    || !Object.hasOwn(arithSteps, operator)
+    || name(made.value0) !== operator)
+    throw new Error(`r0-elab-walk: no arm for ${operator}`
+      + ` (checked: ${name(made.value0)})`);
+  return arithSteps[operator];
+};
 
 // A compiled `CheckedName` as a key; the walk builds the same keys.
 export const siteKey = site => JSON.stringify([name(site),
@@ -103,13 +116,10 @@ const walker = sites => {
       expr(r[one], node.value0, at(path, label, left));
       expr(r[two], node.value1, at(path, label, right));
     };
-    // `+` is `Arith (Binary Plus l r)` in both trees, at the step `Add`;
-    // another operator fails closed.
     const plus = (found, made) => {
-      if (name(found) !== 'Binary' || name(found.value0) !== 'Plus')
-        throw new Error(`r0-elab-walk: no arm for ${name(found.value0)}`);
-      expr(found.value1, made.value1, at(path, 'Add', 'left'));
-      expr(found.value2, made.value2, at(path, 'Add', 'right'));
+      const step = arithStep(found, made);
+      expr(found.value1, made.value1, at(path, step, 'left'));
+      expr(found.value2, made.value2, at(path, step, 'right'));
     };
     switch (name(r)) {
       case 'FunctionRef': case 'CtorRef': slots(path, node.value1); return;

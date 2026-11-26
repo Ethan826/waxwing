@@ -52,6 +52,14 @@ const single = {
       source: before + ' + 1;', at: before.length + 1, text: '+',
       output: `${d + 1}\n`
     };
+  },
+  // `-` shares `+`'s level and left grouping (D001 plan, Task 3).
+  'minus-chain': d => {
+    const before = main('Int') + '1' + ' - 1'.repeat(d - 1);
+    return {
+      source: before + ' - 1;', at: before.length + 1, text: '-',
+      output: `${1 - d}\n`
+    };
   }
 };
 

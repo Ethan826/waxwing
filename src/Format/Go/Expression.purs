@@ -104,9 +104,14 @@ joined render parts =
 binary ∷ BinaryOp → String → String → String
 binary = case _ of
   Plus → addition
+  Minus → subtraction
 
 addition ∷ String → String → String
 addition left right = "waxwingAdd(" <> left <> ", " <> right <> ")"
+
+-- Emitted only when the program uses `-` (Format.Go, `usesOperator`).
+subtraction ∷ String → String → String
+subtraction left right = "waxwingSub(" <> left <> ", " <> right <> ")"
 
 concatenation ∷ String → String → String
 concatenation left right = "(" <> left <> " + " <> right <> ")"

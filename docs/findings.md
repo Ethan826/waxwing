@@ -5274,3 +5274,22 @@ totals unchanged, 0 defects, 0 position findings.
   refusal fails open; criterion 2 now recognizes only `accepted` or a
   whole CheckRefusal constructor and cross-checks the pin. Check: cases
   forcedRelabelled, certifyUnrecognised and their rows.
+
+## D001 Task 3: binary `-` (2026-11-26)
+
+- Correction to the design's ruling on `with h -1` (section 9) and to
+  the task's brief: `with h (-1)` is not a migration. Postfix
+  application binds a parenthesized group after an operand
+  (Format.Parse.Lookahead `startsSuffix`: the next token is `(`), so it
+  reads `h(-1)` as the handler and the body is missing, as design
+  section 4 itself says of `with h (x)`. The working migration is
+  `with h { -1 }`. docs/language.md and ADR 016 give only that one.
+  Check (argued from the parser, not run in this session):
+  test/int-minus.test.mjs pins both `with h -1` and `with h (-1)` as
+  E_SYNTAX `Expected an expression` at the closing `}`.
+- `first-diagnostic`: research/division-campaign/split-irrelevance/
+  statements.md#1 (`walk(whole, left, n - 1)`) was pinned at E_SYNTAX
+  "Expected ')'" because `-` did not parse after an operand. With `-`
+  it is expected to stop at E_ENTRY "Expected fn main()". Re-pinning it
+  is the coordinator's, after checking that it is the only entry that
+  moved (task brief, ruling 8).

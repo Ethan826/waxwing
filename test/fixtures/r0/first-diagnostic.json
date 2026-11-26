@@ -9357,18 +9357,18 @@
   },
   "research/division-campaign/split-irrelevance/statements.md#1": {
    "diagnostic": {
-    "code": "E_SYNTAX",
-    "message": "Expected ')'",
+    "code": "E_ENTRY",
+    "message": "Expected fn main()",
     "span": {
      "start": {
-      "line": 3,
-      "offset": 127,
-      "column": 45
+      "offset": 0,
+      "line": 1,
+      "column": 1
      },
      "end": {
-      "line": 3,
-      "offset": 128,
-      "column": 46
+      "offset": 0,
+      "line": 1,
+      "column": 1
      }
     },
     "related": []
@@ -12891,5 +12891,12 @@
   "docs/plans/2026-10-21-c001-explicit/baseline/q7-pure-construction.wxw": {
    "go": "bc05cf39d7cfec507406e9c09de546bf82e6d71cc55eb9a7e7fbfb33a692112d"
   }
- }
+ },
+ "amended": [
+  {
+   "origin": "research/division-campaign/split-irrelevance/statements.md#1",
+   "base": "2e21c93b",
+   "reason": "D001 Task 3: binary `-` parses `n - 1`; the program now stops at its missing main (waxwing-2 ruling 8, owner 2026-11-26)"
+  }
+ ]
 }

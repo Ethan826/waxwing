@@ -596,6 +596,13 @@ adding a bypass allowlist.
   entry). Examples are snapshotted
   byte for byte (examples/text.wxw to bootstrap/text.go,
   test/text-literal.test.mjs);
+- D001 Task 3 (binary `-`) adds five regression rows, in
+  scripts/regression-arith.mjs with probes in test/regression-arith.mjs:
+  `sub-operands` (the helper's operands swapped), `sub-inline` (`-`
+  emitted inline, so Go folds and rejects `INT_MIN - 1`),
+  `sub-helper-missing` (the helper never emitted), `sub-check-right` (the
+  right operand's Int check skipped for `-`) and `sub-generated-as-plus`
+  (the R0 generator building `+` for `-`);
 - R001 (records, ADR 013) adds sixteen regression rows, in
   scripts/regression-r001.mjs with probes in test/regression-r001.mjs:
   `r001-print-ground` (no ground-type printable check: the probe must see

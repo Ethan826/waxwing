@@ -1,5 +1,73 @@
 # Bootstrap evidence and current checkpoint
 
+## D001 Task 3: binary `-` on Int (2026-11-26)
+
+Authorized 2026-11-26 as plan Task 3 with its R0 steps
+(docs/plans/2026-10-24-int-arithmetic-plan.md); implemented on a branch
+from main 2e21c93b, not landed. `BinaryOp` gains `Minus`. The parser
+reads a `-` after an operand as binary at `+`'s level, grouping left,
+and keeps `-` with digits as one literal where an operand is expected.
+Go emits `waxwingSub(a, b)`, and the helper only when the program
+subtracts (Format.Go.Usage `usesOperator`), so programs without `-`
+keep their Go; `waxwingAdd` is unchanged. R0: E7 covers `Sub l r` with
+`+`'s entries (recorder-rules.md amended). The generator, the static
+walk, the static rules and the read-back name each operator, with the
+path step `Sub` for `-`; the four JavaScript mirrors accept `Minus`
+under `Sub`, and r0-elab-walk compares the operator in both trees.
+`with h -1` breaks (ADR 016; migration `with h { -1 }`).
+
+Tests: test/int-minus.test.mjs (values, wrap, grouping, evaluation
+order, the helper on use, rejections and spans, the `with` break),
+test/int-minus-r0.test.mjs (the generator's checked `-`, the read-back
+and the static walk at `Sub`), test/int-minus-mirrors.test.mjs (the
+translator's E7 at `Sub` equal to the generator's, the census walk's
+operands, the elaboration mirror at `Sub` and its refusal of differing
+operators; added in correction 1), two rows in
+test/r0-generate-expr.test.mjs, the oracle's `-`, and the depth form
+`minus-chain`. Regression rows in scripts/regression-arith.mjs:
+`sub-operands`, `sub-inline`, `sub-helper-missing`, `sub-check-right`
+and `sub-generated-as-plus`.
+
+Verified in the implementing session: `node scripts/build.mjs`,
+`purs-tidy check` and `node scripts/width.mjs` exit 0. `npm run perf`
+was not run.
+
+The coordinator's checks, outside the sandbox, on round 1's tree:
+
+- Verify (`WAXWING_VERIFY_TEST_CONCURRENCY=2 WAXWING_REGRESSION_JOBS=1
+  node scripts/verify.mjs`) at 2e21c93b-dirty, load1 about 89 from
+  other work: parallel 3559/3559 passed; serial 244/245, the one
+  failure test/r0-first-diagnostic.serial.test.mjs with exactly one
+  moved origin,
+  research/division-campaign/split-irrelevance/statements.md#1, as
+  expected. Verify stopped before its regression phase.
+- The coordinator re-pinned that entry: E_SYNTAX "Expected ')'" at
+  3:45 became E_ENTRY "Expected fn main()" at 1:1, with `compile` and
+  `compileReport` agreeing, and an `amended` record in
+  test/fixtures/r0/first-diagnostic.json naming the origin, base
+  2e21c93b and reason. The test then passed (1/1).
+- Regression phase (`WAXWING_REGRESSION_JOBS=1 node
+  scripts/regression.mjs`, after the re-pin): 546 of 546 passed,
+  including `sub-operands`, `sub-inline`, `sub-helper-missing`,
+  `sub-check-right` and `sub-generated-as-plus`, each "fixed compiler
+  passes; restored defect fails" (each row restores its defect in an
+  isolated copy).
+- Test first: in an rsync copy of the worktree with `src/` replaced by
+  2e21c93b's and rebuilt, `node --test test/int-minus.test.mjs
+  test/int-minus-r0.test.mjs` ran 23 tests: 22 failed (parse refused
+  or "Expected ';'" at the `-`, E_SYNTAX where E_TYPE was expected,
+  and `Minus` undefined for the generator test), and 1 passed, the
+  `with h { -1 }` migration test, which holds on the base too.
+
+Verify of the corrected tree (correction 1 added
+test/int-minus-mirrors.test.mjs, the three JavaScript mirrors on `-`),
+run by the coordinator at 2e21c93b-dirty, load1 2 to 5, log
+~/Desktop/waxwing-checks/20261126-162151: parallel 3563/3563, serial
+245/245, regression proofs 546/546 (jobs 1), `partialfirst-growth`
+included; exit 0. Also run alone: test/int-minus-mirrors.test.mjs 4/4;
+test/depth.test.mjs's `minus-chain`, depth 128 builds and runs (2.6 s),
+129 is E_NESTING.
+
 ## Scope A integration: records 13 and the final verify (2026-11-24)
 
 Records 12 went stale with the integration's src change. Repeated at

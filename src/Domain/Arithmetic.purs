@@ -15,8 +15,10 @@ import Prelude
 import Data.Foldable (class Foldable)
 import Data.Traversable (class Traversable)
 
--- `+` today; Task 3 of the plan adds `Minus`, Task 4 `Times`.
-data BinaryOp = Plus
+-- `+` and `-` (plan Task 3); Task 4 adds `Times`. Each case over the
+-- operators names every one, with no wildcard, so a new operator fails to
+-- compile wherever its meaning must be decided.
+data BinaryOp = Plus | Minus
 
 -- Operands in written order, which is evaluation order (left then right).
 data Arithmetic e = Binary BinaryOp e e

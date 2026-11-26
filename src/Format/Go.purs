@@ -22,13 +22,21 @@ import Format.Go.RecordHelpers (recordHelpers)
 import Format.Go.Show (appendsWithFmt, printed, showHelpers)
 import Format.Go.TextShow (holdsText, quoteHelper)
 import Format.Go.Stage (staged)
-import Format.Go.Usage (needsBoolHelper, needsPrint)
+import Format.Go.Usage (needsBoolHelper, needsPrint, usesOperator)
+import Domain.Arithmetic (BinaryOp(..))
 import Domain.IR.Internal (Ty(..))
 import Domain.Resolved (FunctionId, LocalId(..))
 
 -- One function's Go, its lifted functions included, and the staged
 -- wrappers its values need.
 type Emitted = { code ∷ String, wrappers ∷ Array Wrapper }
+
+-- `waxwingAdd` is emitted always, as before D001; `-`'s helper only when
+-- the program subtracts, so a program without `-` keeps its Go (design
+-- §2). Variables, not constants, so Go wraps instead of rejecting.
+subtractionHelper ∷ String
+subtractionHelper =
+  "func waxwingSub(a int32, b int32) int32 { return a - b }\n\n"
 
 -- A program with no function value has no wrapper, so it emits no node
 -- type and no stage (design §13 rule 1): its Go is unchanged. fmt is
@@ -40,6 +48,7 @@ emit program'@(IR.Program program) =
     <> "package main\n\n"
     <> imports usesFmt shape.defects
     <> "func waxwingAdd(a int32, b int32) int32 { return a + b }\n\n"
+    <> (if usesOperator Minus program' then subtractionHelper else "")
     <> (if needsBoolHelper program' || records.bool then boolHelper else "")
     <>
       ( if shape.context then runtime <> effectDeclarations program.effects

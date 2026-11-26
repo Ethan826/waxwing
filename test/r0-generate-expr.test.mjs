@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import { B, app, eq, fresh, fun, generated, rec, rigid, ruleEntries,
   tv } from './r0-generate-support.mjs';
 import { problemFindings } from './r0-generate-checks.mjs';
@@ -129,6 +130,28 @@ test('E14, E15: application and pipe against ⟨p, res⟩', () => {
   pinned(source, 'f', 'E14', [['b', ['body', 'Add', 'right'], 0,
     eq(arrow, fun([B('Int')], res(['Add', 'right'])))]]);
 });
+
+// D001 Task 3: `-` is E7 with `+`'s entries (recorder-rules.md E7), its
+// operands at the step `Sub`.
+test('E7 for `-`: the entries of `+`, operand paths at Sub', () => {
+  const problem = pinned('fn f(x: Int): Int = x - 1;', 'f', 'E7',
+    [0, 1].map(index => ['b', ['body'], index, eq(B('Int'), B('Int'))]));
+  for (const side of ['left', 'right']) {
+    const entry = [{ root: 'body', steps: ['Sub', side] }, B('Int')];
+    assert.ok(problem.types.some(found => isDeepStrictEqual(found, entry)),
+      `types at Sub/${side}: ${JSON.stringify(problem.types)}`);
+  }
+});
+
+test('E14, E15 under `-`: the same entries at Sub/left and Sub/right',
+  () => {
+    const source = 'fn f(k: (Int) -> Int, x: Int): Int = (x |> k) - k(1);';
+    const arrow = fun([B('Int')], B('Int'));
+    pinned(source, 'f', 'E15', [['b', ['body', 'Sub', 'left'], 0,
+      eq(arrow, fun([B('Int')], res(['Sub', 'left'])))]]);
+    pinned(source, 'f', 'E14', [['b', ['body', 'Sub', 'right'], 0,
+      eq(arrow, fun([B('Int')], res(['Sub', 'right'])))]]);
+  });
 
 test('E13: unannotated param k, annotated with its definedness atom', () => {
   const problem = pinned('fn f(): (Int) -> Bool = fn(x, _: Bool) => true;',

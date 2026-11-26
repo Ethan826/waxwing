@@ -91,9 +91,11 @@ expressionChildren node = case node of
 
 -- Total over the operators, unlike the groups' `_ →`, so a new operator
 -- fails to compile here instead of reading as no node. `+` keeps the
--- path step `Add` its recorded paths were pinned with.
+-- path step `Add` its recorded paths were pinned with; `-` is `Sub`, as
+-- generation names it (Generate.Expr, E7).
 arithChildren ∷ Arithmetic Checked.Expr → Array Child
 arithChildren (Binary Plus left right) = pair "Add" left right
+arithChildren (Binary Minus left right) = pair "Sub" left right
 
 controlChildren ∷ Checked.Node → Array Child
 controlChildren node = case node of

@@ -2,10 +2,13 @@
 // test/int-arith-oracle.mjs, through the Go backend (D001 plan, Task 2).
 // Each tree is compiled twice, fully parenthesized and with minimal
 // parentheses; parameter cases keep the operands out of Go's constant
-// folding. The printed value checks the operation. It cannot establish
-// the parser's grouping: int32 addition is associative, so every
-// grouping prints the same value (dossier §18.87). No test yet pins the
-// grouping of an unparenthesized `+` chain structurally.
+// folding. The printed value checks the operation. For `+` alone it
+// cannot establish the parser's grouping: int32 addition is associative,
+// so every grouping prints the same value (dossier §18.87). With `-`
+// (Task 3) a minimal rendering drops the parentheses of a left-nested
+// `-` and keeps those of a right-nested one, so a wrong grouping of a
+// chain holding `-` changes the value in general; an unparenthesized `+`
+// chain's grouping is still not pinned structurally here.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runGoBatch } from './go-batch.mjs';
@@ -14,7 +17,7 @@ import {
   wraps
 } from './int-arith-oracle.mjs';
 
-const ops = ['+'];
+const ops = ['+', '-'];
 const seed = 1;
 const literalCount = 200;
 const parameterCount = 50;
@@ -60,6 +63,26 @@ test('the model wraps at the int32 bounds', () => {
   assert.equal(sum(2147483647, 2147483647), -2n);
   assert.equal(sum(1073741824, 1073741824), -2147483648n);
   assert.equal(sum(-1, 1), 0n);
+});
+
+test('the model wraps `-` at the int32 bounds', () => {
+  const difference = (left, right) =>
+    evaluate(binary('-', leaf(left), leaf(right)));
+  assert.equal(difference(-2147483648, 1), 2147483647n);
+  assert.equal(difference(2147483647, -1), -2147483648n);
+  assert.equal(difference(0, -2147483648), -2147483648n);
+  assert.equal(difference(-1, 2147483647), -2147483648n);
+  assert.equal(difference(7, 10), -3n);
+});
+
+test('the renderings keep only the parentheses `-` needs', () => {
+  const tree = binary('-', binary('-', leaf(1), leaf(2)),
+    binary('-', leaf(3), leaf(-4)));
+  assert.equal(render(tree), '(1 - 2) - (3 - -4)');
+  assert.equal(render(tree, { minimal: true }), '1 - 2 - (3 - -4)');
+  const mixed = binary('-', leaf(1), binary('+', leaf(2), leaf(3)));
+  assert.equal(render(mixed, { minimal: true }), '1 - (2 + 3)');
+  assert.equal(evaluate(mixed), -4n);
 });
 
 test('the renderings keep only the parentheses `+` needs', () => {

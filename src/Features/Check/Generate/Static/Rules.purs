@@ -71,6 +71,7 @@ sitesAt tables signatures (Tuple at found) = map (Tuple at) <$> case found of
   FunctionRef _ _ → pure []
   CtorRef _ _ → pure []
   Arith _ (Binary Plus _ _) → pure []
+  Arith _ (Binary Minus _ _) → pure []
   Concat _ _ _ → pure []
   Interpolate _ _ → pure []
   Compare _ _ _ _ → pure []

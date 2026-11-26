@@ -110,13 +110,20 @@ spanBetween ∷ Expr → Expr → Span
 spanBetween first second =
   { start: (exprSpan first).start, end: (exprSpan second).end }
 
--- `+` and `++` share this level and mix in one chain, so `1 + 2 ++ "x"`
--- is `(1 + 2) ++ "x"`; the checker rejects it.
+-- `+`, `-` and `++` share this level and mix in one chain, so
+-- `1 + 2 ++ "x"` is `(1 + 2) ++ "x"`, which the checker rejects, and
+-- `10 - 3 - 2` is `(10 - 3) - 2`. A `-` read here follows an operand, so
+-- it is binary: `5 -1` is `5 - 1` (design §4). Where an operand is
+-- expected, `-` and digits stay one literal (Format.Parse.Literal).
 additive ∷ Parser Expr → Parser Expr
-additive inner = chainLeftAny [ "+", "++" ] operation (atom inner)
+additive inner = chainLeftAny [ "+", "-", "++" ] operation (atom inner)
   where
-  operation operator = if operator == "+" then plus else concatenation
-  plus left right = Arith (spanBetween left right) (Binary Plus left right)
+  operation operator
+    | operator == "+" = arithmetic Plus
+    | operator == "-" = arithmetic Minus
+    | otherwise = concatenation
+  arithmetic operator left right =
+    Arith (spanBetween left right) (Binary operator left right)
   concatenation left right = Concat (spanBetween left right) left right
 
 conditional ∷ Parser Expr → Parser Expr
