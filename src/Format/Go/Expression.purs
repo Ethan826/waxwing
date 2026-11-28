@@ -49,6 +49,7 @@ expression scope next whole@(IR.Expr term) = case term.node of
   IR.Construct id arguments →
     named scope lower next (ctorWrapper scope.shape id) whole arguments
   IR.Arith (Binary operator left right) → pair (binary operator) left right
+  IR.Arith (Negate operand) → renderedWith negation (lower next operand)
   IR.Concat left right → pair concatenation left right
   IR.Interpolate parts → joined interpolation (each parts)
   IR.Compare operator left right →
@@ -117,6 +118,16 @@ subtraction left right = "waxwingSub(" <> left <> ", " <> right <> ")"
 -- Emitted only when the program uses `*` (Format.Go, `usesOperator`).
 multiplication ∷ String → String → String
 multiplication left right = "waxwingMul(" <> left <> ", " <> right <> ")"
+
+-- Emitted only when the program uses unary minus (Format.Go,
+-- `usesNegate`). A variable, so `-(-2147483648)` wraps to INT_MIN
+-- instead of being a constant Go rejects.
+negation ∷ String → String
+negation operand = "waxwingNeg(" <> operand <> ")"
+
+-- One operand's code, rendered; its lifted functions and captures kept.
+renderedWith ∷ (String → String) → Lowered → Lowered
+renderedWith render lowered = lowered { code = render lowered.code }
 
 concatenation ∷ String → String → String
 concatenation left right = "(" <> left <> " + " <> right <> ")"

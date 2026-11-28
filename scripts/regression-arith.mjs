@@ -1,7 +1,7 @@
 // D001 Int arithmetic regression rows (plan Task 3, binary `-`; Task 4,
-// `*`), imported by scripts/regression.mjs; their probes are in
-// test/regression-arith.mjs. Each replacement is a whole defect that
-// still compiles.
+// `*`; Task 5, unary minus), imported by scripts/regression.mjs; their
+// probes are in test/regression-arith.mjs. Each replacement is a whole
+// defect that still compiles, under `--strict` too.
 const expression = 'src/Format/Go/Expression.purs';
 const subtraction = 'subtraction left right = "waxwingSub(" <> left <> ", " '
   + '<> right <> ")"';
@@ -12,6 +12,62 @@ const infer = 'src/Features/Check/Infer.purs';
 const generated = 'src/Features/Check/Generate/Expr.purs';
 const arithmeticOf = 'arithmeticOf operator one other = '
   + 'Checked.Arith (Binary operator one other)';
+
+// Task 5, unary minus.
+const negateRows = [
+  {
+    // The operand parsed at the additive level, so `-x + 1` is
+    // `-(x + 1)`: with x = 5 the defect prints -6.
+    name: 'neg-binding', file: parser,
+    needle: '  later _ = unary inner\n',
+    replacement: '  later _ = additive inner\n',
+    probe: 'neg-binding',
+    message: /neg-binding: unary `-` bound looser than `\+`: "-6\\n"/
+  },
+  {
+    // Always unary, never folded (`decimalToken` kept in use, always
+    // false): `-2147483648` is the negation of 2147483648, which the
+    // defect rejects with E_INTEGER.
+    name: 'neg-fold', file: parser,
+    needle: '  [ on "-" (ifSecond decimalToken (atom inner) negation) ]\n',
+    replacement: '  [ on "-" (ifSecond (decimalToken <<< const "-") '
+      + '(atom inner) negation) ]\n',
+    probe: 'neg-fold',
+    message: /neg-fold: `-2147483648` rejected with E_INTEGER/
+  },
+  {
+    // Unary minus emitted inline: `-(-2147483648)` is
+    // `(-int32(-2147483648))`, a constant Go rejects as an overflow
+    // instead of wrapping (design §2).
+    name: 'neg-inline', file: expression,
+    needle: 'negation operand = "waxwingNeg(" <> operand <> ")"',
+    replacement: 'negation operand = "(-" <> operand <> ")"',
+    // Only Go's constant-overflow rejection, which the probe reports.
+    probe: 'neg-inline',
+    message: /neg-inline: unary `-` did not wrap: ".*overflows int32/
+  },
+  {
+    // The operand's Int requirement skipped: the defect accepts `-true`.
+    name: 'neg-check', file: infer,
+    needle: '  negated ← require env inner.state TInt inner.value\n',
+    replacement: '  negated ← pure inner.state\n',
+    probe: 'neg-check',
+    // Only acceptance: a rejection with another code reports
+    // "rejected with <code>" instead.
+    message: /neg-check: `-true` was accepted/
+  },
+  {
+    // The generator builds a binary `+` for unary minus, so a checked
+    // `-x` would read `x + x` (test/int-negate-generated.mjs reports the
+    // shape it finds).
+    name: 'neg-generated-as-plus', file: generated,
+    needle: 'negationOf operand = Checked.Arith (Negate operand)',
+    replacement: 'negationOf operand = '
+      + 'Checked.Arith (Binary Plus operand operand)',
+    probe: 'neg-generated-as-plus',
+    message: /neg-generated-as-plus: not Negate: Binary Plus/
+  }
+];
 
 export const arithRows = [
   {
@@ -77,8 +133,9 @@ export const arithRows = [
   {
     // The levels swapped: comparison reads `*` chains whose items are
     // `+` chains, so `2 + 3 * 4` is `(2 + 3) * 4` and prints 20. Edits
-    // apply in order, so the `*` chain's item changes before the `+`
-    // chain's item becomes the second `  (atom inner)`.
+    // apply in order, so the `*` chain's item (unary minus's level since
+    // Task 5) changes before the `+` chain's item becomes the second
+    // `  (unary inner)`, which keeps unary minus beneath both.
     name: 'mul-precedence',
     edits: [
       { file: parser,
@@ -89,10 +146,10 @@ export const arithRows = [
           + ' <* unchained)\n',
         replacement: '  (compareTo <$ infixed token <*> nested '
           + '(multiplicative inner) <* unchained)\n' },
-      { file: parser, needle: '  (atom inner)\n',
+      { file: parser, needle: '  (unary inner)\n',
         replacement: '  (additive inner)\n' },
       { file: parser, needle: '  (multiplicative inner)\n',
-        replacement: '  (atom inner)\n' }
+        replacement: '  (unary inner)\n' }
     ],
     probe: 'mul-precedence',
     // Only the defect's own output, exactly `20\n`: a build error or an
@@ -139,5 +196,6 @@ export const arithRows = [
       + 'Checked.Arith (Binary Plus one other)',
     probe: 'mul-generated-as-plus',
     message: /mul-generated-as-plus: generated as Plus/
-  }
+  },
+  ...negateRows
 ];

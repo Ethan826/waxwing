@@ -1,5 +1,113 @@
 # Bootstrap evidence and current checkpoint
 
+## D001 Task 5: unary minus on Int (2026-11-28)
+
+Authorized 2026-11-28 as plan Task 5 with its R0 steps
+(docs/plans/2026-10-24-int-arithmetic-plan.md); implemented for
+d001-negate from bc97a889, not landed. `Arithmetic` gains a second
+shape, `Negate e`, and every case over it names it (`operands`,
+`checkArithmetic`, Go's `IR.Arith`, Format.Go.Usage, and the R0 sites).
+The parser's new `unary` level sits between `multiplicative` and
+`atom`: on `-` followed by decimal digits it reads `atom`, so
+`-2147483648` and `- 2147483648` stay the literal INT_MIN (design 4);
+any other `-` there is unary minus, whose operand is one nesting level
+and a nested `unary`, so a postfix operation binds tighter (`-f(x)` is
+`-(f(x))`). The checker requires the operand to be Int (`-true` is
+E_TYPE at `true`). Go emits `waxwingNeg(a)`, and the helper only when
+the program negates (`usesNegate`, beside `usesOperator`, both over
+one walk taking a predicate), so programs without unary minus keep
+their Go. R0: unary minus is E7's one-operand row `Neg e` (`eq τ_e
+Int`, result `base Int`; recorder-rules.md gains the row), generated
+by a private `negation` in Generate.Expr at `Neg/operand`; the static
+walk, the static rules and the read-back name it, and the four
+JavaScript mirrors accept `Negate` under `Neg` and still throw on
+anything else.
+
+The characterization row test/diagnostics.test.mjs for `Expected
+digits after minus` moved, by plan, from `-true` (now E_TYPE) to
+`match 1 { -x => 1 }`, the span the `x` (28 to 29); code and message
+are unchanged. `mul-precedence`'s last two needles follow the level
+it swaps: the multiplicative item is now `  (unary inner)`.
+
+Tests: test/int-negate.test.mjs (values, folding and INT_MIN through
+`--2147483648` and `-(-2147483648)`, wrap through a parameter,
+binding against `+`, `*` and postfix operations, evaluation order
+`-p(1) * p(2)`, the helper on use, `-(2147483648)` E_INTEGER, E_TYPE,
+`-;` E_SYNTAX, the pattern row, spans), test/int-negate-r0.test.mjs
+(the generator's checked `-x` holds `Negate`, read through
+test/int-negate-generated.mjs; the read-back and the static walk at
+`Neg/operand`), test/int-negate-mirrors.test.mjs (the translator's E7
+at `Neg` equal to the generator's, the census walk, the path resolver,
+the elaboration mirror at `Neg` and its refusal of `Negate` beside a
+`Binary`), a row in test/r0-generate-expr.test.mjs, the oracle's unary
+`-` (below the root; `-(n)` over a literal), and the depth form
+`negation-chain`. Regression rows in scripts/regression-arith.mjs:
+`neg-binding`, `neg-fold`, `neg-inline`, `neg-check` and
+`neg-generated-as-plus`.
+
+Verification by the implementing session: `node scripts/build.mjs`,
+`node scripts/width.mjs` and `purs-tidy check src tools/style/src` (see
+the handoff). The test phases, the regression rows, strict rebuild and
+structure checks were not run in that session; the coordinator runs
+them and records the results here.
+
+Correction 1 (review 1), four fixes: F1, test/compiler.test.mjs:71's
+stale refusal rows now use `-` and `2 * -` (both E_SYNTAX `Expected an
+expression`); F2, test/r0-static-problem.test.mjs cites
+`Parse/Literal.purs:62` for `IntegerOutOfRange`; F3, the elaboration
+mirror's `arithStep` takes `Neg` only for a `Negate` constructor and a
+Binary's step only for `Plus`, `Minus` or `Times`; F4, the grammar copy
+in docs/language.md repeats the literal-folding note.
+
+Correction 2 (review 2), F5: Generate/Expr.purs names E7's rule number
+in a private constant, `arithmeticRule = 7`, used by the binary `Arith`
+arm and the unary-minus case (rule ID unchanged; no export added).
+
+### Coordinator's checks, round 1 (2026-11-28)
+
+Run by the coordinator outside the sandbox on the implement step's
+tree (bc97a889-dirty), load1 about 4; log
+~/Desktop/waxwing-checks/20261128-131922.
+- Parallel phase: 3640/3644. Two failures are the activation gate's
+  src-freshness tests, stale since Task 3 and held (records 13). Two
+  come from this change and are not yet fixed:
+  - test/compiler.test.mjs:71, "all expected semantic and boundary
+    refusals have tags": the row `program('-true')` expects E_SYNTAX
+    and now gets E_TYPE (the plan's Step 1 makes `-true` E_TYPE), and
+    the row `program('--1')` expects E_SYNTAX but `--1` now reads
+    `-(-1)` and is accepted.
+  - test/r0-static-problem.test.mjs:25, "each cited raise line names
+    its constructor in its phase": it cites `Parse/Literal.purs:49` as
+    `IntegerOutOfRange`'s raise line; the new export list and
+    `decimalToken` moved that line to 62.
+- Serial phase (every `*.serial.test.mjs`, concurrency 1): 245/245. No
+  pin moved, as ruling 9 expected.
+- Regression phase (jobs 1): 555/555, the five new `neg-*` rows and
+  the updated `mul-precedence` included.
+- Test first: in an rsync copy with `src/` replaced by bc97a889's and
+  rebuilt, the new int-negate test files ran 33 tests: 29 failed for
+  the right reason (E_SYNTAX "Expected digits after minus" at the
+  unary `-`; `Negate` undefined for the R0 tests), and 4 passed, the
+  ones meant to hold on the base too (`-2 - 3`, the folded
+  `-2147483648` and `- 2147483648`, patterns unchanged).
+
+### Coordinator's checks, round 2 (2026-11-28)
+
+After correction 1 (the two refusal rows, the `Literal.purs` citation,
+the elaboration mirror's operator check, the grammar copy's note),
+load1 18 to 31 from other work; log
+~/Desktop/waxwing-checks/20261128-143356. Parallel 3642/3644, only the
+two activation-gate src-freshness tests (records 13, held); both
+failures of round 1 are fixed. Serial 245/245. Regression phase
+555/555 (jobs 1).
+
+### Coordinator's checks, round 3 (2026-11-28)
+
+After correction 2 (`arithmeticRule` names E7's number in both arms),
+load1 5 to 11; log ~/Desktop/waxwing-checks/20261128-155252. Parallel
+3642/3644, only the two activation-gate src-freshness tests (records
+13, held). Serial 245/245. Regression phase 555/555 (jobs 1).
+
 ## D001 follow-ups: `sub-*` probes and the design's migration (2026-11-28)
 
 The `sub-*` regression rows (Task 3) now pass only on their own

@@ -22,7 +22,7 @@ const F = 'src/Format/';
 const placed = [
   ['Lexical', ['BeforeResolution'], [`${F}Lex.purs:136`]],
   ['Syntax', ['BeforeResolution'], [`${F}Lex/Scan.purs:179`]],
-  ['IntegerOutOfRange', ['BeforeResolution'], [`${F}Parse/Literal.purs:49`]],
+  ['IntegerOutOfRange', ['BeforeResolution'], [`${F}Parse/Literal.purs:62`]],
   ['NestingTooDeep', ['BeforeResolution'], [`${F}Lex/Scan.purs:110`]],
   ['TypeTooDeep', ['ResourceLimit'], [`${C}Require.purs:140`]],
   ['Duplicate', ['ResolveRule StaticDuplicate', 'CheckSemantic'],

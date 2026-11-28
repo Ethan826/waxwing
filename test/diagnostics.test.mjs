@@ -17,7 +17,7 @@ const rows = [
   ['fn main(): 100 = 1;', 'E_SYNTAX', 11, 14, 'Expected a type'],
   ['fn main(): Int = match 1 { + => 1 };', 'E_SYNTAX', 27, 28,
     'Expected a pattern'],
-  ['fn main(): Int = -true;', 'E_SYNTAX', 18, 22,
+  ['fn main(): Int = match 1 { -x => 1 };', 'E_SYNTAX', 28, 29,
     'Expected digits after minus'],
   ['fn main(): Int = ;', 'E_SYNTAX', 17, 18, 'Expected an expression'],
   ['fn main(): Int = 2147483648;', 'E_INTEGER', 17, 27,

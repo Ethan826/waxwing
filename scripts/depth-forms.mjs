@@ -68,7 +68,13 @@ const single = {
       source: before + ' * 1;', at: before.length + 1, text: '*',
       output: '1\n'
     };
-  }
+  },
+  // d prefix minuses before a name, each operand one level deeper (D001
+  // plan, Task 5); a name leaf, since `- 1` would fold into a literal
+  // and add no level.
+  'negation-chain': repeated({ head: 'fn f(x: Int): Int = ', open: '-',
+    leaf: 'x', close: '', tail: '; fn main(): Int = f(1);',
+    output: d => (d % 2 ? '-1\n' : '1\n') })
 };
 
 // Combined trees: per-form measurements do not show that mixes are safe.

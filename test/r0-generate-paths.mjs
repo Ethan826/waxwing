@@ -14,9 +14,10 @@ const { typeRefSpan } = await import('../output/Domain.Syntax/index.js');
 // [constructor, field] → the constructor's argument holding it.
 const fieldsOf = {
   // `Add`, `Sub`, `Mul`: `+`'s, `-`'s and `*`'s operands, in their
-  // Binary (stepOf)
+  // Binary; `Neg`: unary minus's operand, in its Negate (stepOf)
   Call: { args: 2 }, Construct: { args: 2 }, Add: { left: 1, right: 2 },
   Sub: { left: 1, right: 2 }, Mul: { left: 1, right: 2 },
+  Neg: { operand: 0 },
   Concat: { left: 1, right: 2 }, Interpolate: { parts: 1 },
   Compare: { left: 2, right: 3 },
   If: { condition: 1, then: 2, else: 3 },
@@ -44,20 +45,23 @@ export const nameOf = node => node?.constructor?.name?.replace(/^\$\$/, '');
 // `Arith (Binary Plus l r)`, keeps the step `Add` its paths were pinned
 // with, `-`, `Arith (Binary Minus l r)`, takes `Sub` and `*`, `Arith
 // (Binary Times l r)`, takes `Mul` (recorder-rules E7); their `left` and
-// `right` are the Binary's `value1`, `value2`. Another operator throws
-// until it is given its step.
+// `right` are the Binary's `value1`, `value2`. Unary minus, `Arith
+// (Negate e)`, takes `Neg`, its `operand` the Negate's `value0` (whose
+// own `value0` is the operand, not an operator, so it is read first).
+// Another shape or operator throws until it is given its step.
 const arithSteps = { Plus: 'Add', Minus: 'Sub', Times: 'Mul' };
 const stepOf = node => {
   const name = nameOf(node);
   if (name !== 'Arith') return name;
+  if (nameOf(node.value1) === 'Negate') return 'Neg';
   const operator = nameOf(node.value1?.value0);
   if (nameOf(node.value1) === 'Binary' && Object.hasOwn(arithSteps, operator))
     return arithSteps[operator];
-  throw new Error(`not a Plus, Minus or Times: ${operator}`);
+  throw new Error(`not a Plus, Minus, Times or Negate: ${operator}`);
 };
+const arithNames = ['Add', 'Sub', 'Mul', 'Neg'];
 const slotOf = (node, name, slot) =>
-  (name === 'Add' || name === 'Sub' || name === 'Mul' ? node.value1
-    : node)[`value${slot}`];
+  (arithNames.includes(name) ? node.value1 : node)[`value${slot}`];
 
 const spanOf = node => node.value0?.start !== undefined ? node.value0
   : node.span;

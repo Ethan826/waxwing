@@ -15,21 +15,25 @@ import Prelude
 import Data.Foldable (class Foldable)
 import Data.Traversable (class Traversable)
 
--- `+` and `-` (plan Task 3) and `*` (Task 4). Each case over the
+-- Binary `+` and `-` (plan Task 3) and `*` (Task 4). Each case over the
 -- operators names every one, with no wildcard, so a new operator fails to
 -- compile wherever its meaning must be decided.
 data BinaryOp = Plus | Minus | Times
 
 -- Operands in written order, which is evaluation order (left then right).
-data Arithmetic e = Binary BinaryOp e e
+-- `Negate` is unary minus (plan Task 5), with one operand. Each case over
+-- the shapes names both, with no wildcard, so a new shape fails to
+-- compile wherever its meaning must be decided.
+data Arithmetic e = Binary BinaryOp e e | Negate e
 
 derive instance eqBinaryOp ∷ Eq BinaryOp
 derive instance functorArithmetic ∷ Functor Arithmetic
 derive instance foldableArithmetic ∷ Foldable Arithmetic
 derive instance traversableArithmetic ∷ Traversable Arithmetic
 
--- The operands, left to right.
+-- The operands, left to right; unary minus has one.
 operands ∷ ∀ e. Arithmetic e → Array e
 operands (Binary Plus left right) = [ left, right ]
 operands (Binary Minus left right) = [ left, right ]
 operands (Binary Times left right) = [ left, right ]
+operands (Negate operand) = [ operand ]

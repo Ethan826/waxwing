@@ -8,7 +8,7 @@ import { call, construct, ctorRef, flush, functionRef }
 import { Maybe, R, translate } from './r0-translator-types.mjs';
 import { effectRules } from './r0-translator-effects.mjs';
 import { recordRules } from './r0-translator-records.mjs';
-import { Binary, Minus, Plus, Times }
+import { Binary, Minus, Negate, Plus, Times }
   from '../output/Domain.Arithmetic/index.js';
 
 const site = (path, rule, span) => ({ path, rule, span, kind: 'body' });
@@ -28,7 +28,8 @@ const child = (cx, env, path, node) => (expression, ...steps) =>
 
 // E7 reads `Arith (Binary op l r)`: `+` under the step `Add`, the name
 // its paths were pinned with, `-` under `Sub` and `*` under `Mul`
-// (recorder-rules.md E7); any other operator throws, as an unknown node.
+// (recorder-rules.md E7); `Negate` goes to `unary` below; any other
+// shape or operator throws, as an unknown node.
 const arithSteps = [[Plus, 'Add'], [Minus, 'Sub'], [Times, 'Mul']];
 const arithStep = e => {
   const found = e.value1 instanceof Binary
@@ -48,6 +49,20 @@ const binary = (rule, step, type, operands) => (cx, e, path, env) => {
   B1(cx, here, child(cx, env, path, name)(right, 'right'), type);
   return type;
 };
+
+// E7's one-operand row, `Neg e` (recorder-rules.md): unary minus,
+// `Arith (Negate e)`, under the step `Neg` with its one child `operand`,
+// `eq τ_e Int`.
+const unary = (rule, step, type) => (cx, e, path, env) => {
+  const here = site(path, rule, e.value0);
+  B1(cx, here, child(cx, env, path, step)(e.value1.value0, 'operand'),
+    type);
+  return type;
+};
+const negation = unary('E7', 'Neg', Int);
+const binaryArith = binary('E7', arithStep, Int, arithOperands);
+const arith = (cx, e, path, env) => (e.value1 instanceof Negate
+  ? negation : binaryArith)(cx, e, path, env);
 
 const literal = type => () => type;
 
@@ -155,7 +170,7 @@ const coreRules = [
   [R.Construct, (cx, e, path, env) => construct(cx,
     site(path, 'E6', e.value0), e.value1,
     arguments_(cx, e, path, env, 'Construct', 'value2'))],
-  [R.Arith, binary('E7', arithStep, Int, arithOperands)],
+  [R.Arith, arith],
   [R.Concat, binary('E8', () => 'Concat', Text, concatOperands)],
   [R.Interpolate, (cx, e, path, env) => {
     const here = site(path, 'E9', e.value0);

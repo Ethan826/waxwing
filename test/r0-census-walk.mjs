@@ -10,7 +10,8 @@ const R = await load('Domain.Resolved');
 const T = await load('Domain.Type');
 const Row = await load('Domain.Row');
 const { Just } = await load('Data.Maybe');
-const { Binary, Minus, Plus, Times } = await load('Domain.Arithmetic');
+const { Binary, Minus, Negate, Plus, Times } =
+  await load('Domain.Arithmetic');
 
 const none = () => [];
 const fieldValues = fields => fields.map(field => field.value);
@@ -25,16 +26,17 @@ const literalItem = found => {
   if (found instanceof R.Spreading) return found.value1;
   throw new Error(`r0-census-walk: not a LiteralItem: ${String(found)}`);
 };
-// `+`, `-` and `*`, the operators today; another throws until it is
-// listed.
+// `+`, `-` and `*`, the operators today, and unary minus with its one
+// operand; another shape or operator throws until it is listed.
 const operators = [Plus, Minus, Times];
 const isOperator = (arith, operator) => arith.value0 instanceof operator;
 const plus = found => {
   const arith = found.value1;
+  if (arith instanceof Negate) return [arith.value0];
   if (arith instanceof Binary
     && operators.some(operator => isOperator(arith, operator)))
     return [arith.value1, arith.value2];
-  throw new Error('r0-census-walk: not a Plus, Minus or Times: '
+  throw new Error('r0-census-walk: not a Plus, Minus, Times or Negate: '
     + String(arith));
 };
 

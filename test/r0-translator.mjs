@@ -11,7 +11,8 @@
 // - Path steps (§6): a child of a constructor node adds the
 //   constructor's name, a field name and, in an array, the index:
 //   Call/args/i, Construct/args/i, Add|Sub|Mul|Concat/left|right,
-//   Interpolate/parts/i, Compare/left|right, If/condition|then|else,
+//   Neg/operand, Interpolate/parts/i, Compare/left|right,
+//   If/condition|then|else,
 //   Match/scrutinee, Match/arms/i/pattern|body, Lambda/body,
 //   Apply/function, Apply/args/i, Pipe/left|right,
 //   Block/items/i/Let|Defer|Discard/value, Block/result (a defer's

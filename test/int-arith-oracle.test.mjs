@@ -11,15 +11,17 @@
 // chain's grouping is still not pinned structurally here. With `*`
 // (Task 4) a minimal rendering also drops the parentheses of a `*`
 // beneath `+` or `-`, so a wrong precedence changes the value in general.
+// Unary `-` (Task 5) is drawn below the root only; it is written `-(n)`
+// over a literal, so it stays a negation and reaches `-(-2147483648)`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runGoBatch } from './go-batch.mjs';
 import {
-  binary, boundary, evaluate, generate, leaf, parameter, random, render,
-  wraps
+  binary, boundary, evaluate, generate, leaf, negate, parameter, random,
+  render, unaryMinus, wraps
 } from './int-arith-oracle.mjs';
 
-const ops = ['+', '-', '*'];
+const ops = ['+', '-', '*', unaryMinus];
 const seed = 1;
 const literalCount = 200;
 const parameterCount = 50;
@@ -53,6 +55,10 @@ const cases = [
 ];
 const batch = runGoBatch(import.meta.url, cases);
 const sourceOf = new Map(cases);
+
+const holdsNegation = tree => tree.kind === 'unary'
+  || (tree.kind === 'binary'
+    && (holdsNegation(tree.left) || holdsNegation(tree.right)));
 
 const agrees = (name, expected) => assert.equal(batch.run(name),
   `${expected}\n`, `${name}: ${sourceOf.get(name)}`);
@@ -108,6 +114,35 @@ test('the renderings keep only the parentheses `*` needs', () => {
   assert.equal(evaluate(beneath), -14n);
 });
 
+test('the model wraps unary `-` at the int32 bounds', () => {
+  const negation = value => evaluate(negate(leaf(value)));
+  assert.equal(negation(-2147483648), -2147483648n);
+  assert.equal(negation(2147483647), -2147483647n);
+  assert.equal(negation(0), 0n);
+  assert.equal(negation(-7), 7n);
+  assert.ok(wraps(negate(leaf(-2147483648))));
+  assert.ok(!wraps(negate(leaf(2147483647))));
+  assert.equal(evaluate(negate(negate(parameter('a'))), { a: 5 }), 5n);
+});
+
+// `-(n)`, never `-n`, which would fold into one literal (design 4).
+test('the renderings write unary `-` so that it stays a negation', () => {
+  const both = (tree, text) => {
+    assert.equal(render(tree), text);
+    assert.equal(render(tree, { minimal: true }), text);
+  };
+  both(binary('-', leaf(1), negate(leaf(-4))), '1 - -(-4)');
+  both(binary('-', leaf(3), leaf(-4)), '3 - -4');
+  both(binary('*', negate(parameter('a')), leaf(2)), '-a * 2');
+  both(negate(negate(leaf(-2147483648))), '--(-2147483648)');
+  both(negate(binary('*', leaf(2), leaf(3))), '-(2 * 3)');
+  assert.equal(render(binary('+', leaf(1), negate(binary('+', leaf(2),
+    binary('+', leaf(3), leaf(4)))))), '1 + -(2 + (3 + 4))');
+  assert.equal(render(binary('+', leaf(1), negate(binary('+', leaf(2),
+    binary('+', leaf(3), leaf(4))))), { minimal: true }),
+  '1 + -(2 + (3 + 4))');
+});
+
 test('the renderings keep only the parentheses `+` needs', () => {
   const tree = binary('+', binary('+', leaf(1), leaf(2)),
     binary('+', leaf(3), leaf(-4)));
@@ -120,6 +155,9 @@ test('the generated trees exercise wrapping and the boundary', () => {
     + parameterTrees.filter(({ tree, env }) => wraps(tree, env)).length;
   assert.ok(wrapping >= minimumWrapping, `only ${wrapping} trees wrap`);
   assert.ok(literalTrees.every(tree => tree.kind === 'binary'));
+  assert.ok(literalTrees.some(holdsNegation), 'no literal tree negates');
+  assert.ok(parameterTrees.some(({ tree }) => holdsNegation(tree)),
+    'no parameter tree negates');
 });
 
 test(`${literalCount} literal trees, in both renderings, print the model's `

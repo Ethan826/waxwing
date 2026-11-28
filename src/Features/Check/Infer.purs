@@ -139,7 +139,9 @@ typed state span ty node = pure
 
 -- Both operands are inferred, left then right, before either is required
 -- to be Int (in the same order), so an error inside the right operand is
--- reported before a non-Int left operand, as for `+` before D001.
+-- reported before a non-Int left operand, as for `+` before D001. Unary
+-- minus's one operand is inferred, then required to be Int at itself, so
+-- `-true` is E_TYPE at `true` (D001 design §4).
 checkArithmetic
   ∷ Env → State → Span → Arithmetic Resolved.Expr → Inferred
 checkArithmetic env state span (Binary operator left right) = do
@@ -149,6 +151,10 @@ checkArithmetic env state span (Binary operator left right) = do
   checked ← require env added TInt second.value
   typed checked span TInt
     (Checked.Arith (Binary operator first.value second.value))
+checkArithmetic env state span (Negate operand) = do
+  inner ← infer env state operand
+  negated ← require env inner.state TInt inner.value
+  typed negated span TInt (Checked.Arith (Negate inner.value))
 
 checkConcat
   ∷ Env → State → Span → Resolved.Expr → Resolved.Expr → Inferred

@@ -1,4 +1,8 @@
-module Format.Parse.Literal (integerLiteral, integerStart) where
+module Format.Parse.Literal
+  ( decimalToken
+  , integerLiteral
+  , integerStart
+  ) where
 
 import Prelude
 import Data.Either (Either(..))
@@ -27,6 +31,15 @@ integerLiteral = refine inRange
 integerStart ∷ String → Boolean
 integerStart text = text == "-" || decimalToken text
 
+-- Counted in place: the primary dispatch asks this of every name token,
+-- and copying each into a character array was a measurable share of
+-- parsing (T003). Unary minus asks it of the token after a `-`, which
+-- then starts a literal (Format.Parse.Expression `unary`).
+decimalToken ∷ String → Boolean
+decimalToken text = String.countPrefix isDigit text == String.length text
+  where
+  isDigit character = character >= '0' && character <= '9'
+
 -- The minus and its digits as one token-like span and text.
 negativeDigits ∷ Parser Token
 negativeDigits = spanned negated
@@ -48,11 +61,3 @@ inRange digits = maybe' outOfRange parsedInteger (Int.fromString digits.text)
   where
   outOfRange _ = Left (problemAt IntegerOutOfRange digits.span)
   parsedInteger value = Right { value, span: digits.span }
-
--- Counted in place: the primary dispatch asks this of every name token,
--- and copying each into a character array was a measurable share of
--- parsing (T003).
-decimalToken ∷ String → Boolean
-decimalToken text = String.countPrefix isDigit text == String.length text
-  where
-  isDigit character = character >= '0' && character <= '9'

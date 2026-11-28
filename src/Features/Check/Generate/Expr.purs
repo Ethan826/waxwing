@@ -17,18 +17,21 @@ import Domain.Arithmetic (Arithmetic(..), BinaryOp(..))
 import Domain.Checked.Internal as Checked
 import Domain.Recorded.Atom (Base(..), CheckedName(..))
 import Domain.Recorded.Effect (MTy(..))
-import Domain.Recorded.Origin (Path)
+import Domain.Recorded.Origin (Path, RuleId(..))
 import Domain.Resolved (Expr(..), LocalId, exprSpan)
+import Domain.Syntax (Span)
 import Domain.Type (Ty(..))
 import Features.Check.Generate.Builtin (Builtin(..), builtinCall, builtinRef)
 import Features.Check.Generate.Call (call, construct, ctorRef, functionRef)
-import Features.Check.Generate.Context (Context, localType)
+import Features.Check.Generate.Context (Context, at, localType)
 import Features.Check.Generate.Block (block)
 import Features.Check.Generate.Control (lambda, match)
 import Features.Check.Generate.Effect (handler, with)
 import Features.Check.Generate.Failure (fail, handle)
 import Features.Check.Generate.Fault (GenerationFault(..))
-import Features.Check.Generate.Gen (Gen, effected, lifted, positioned)
+import Features.Check.Generate.Fresh (childOf)
+import Features.Check.Generate.Gen (Gen, effected, emit, lifted, positioned)
+import Features.Check.Generate.Obligation (agreeEqual)
 import Features.Check.Generate.Node (Generated, Ruled, fixed, none)
 import Features.Check.Generate.Out (EffectItem(..))
 import Features.Check.Generate.Operator
@@ -73,7 +76,7 @@ expr context path found = do
       arguments
     Arith span (Binary operator left right) → arithmetic recur context path
       span
-      { rule: 7
+      { rule: arithmeticRule
       , label: arithmeticStep operator
       , base: TInt
       , made: arithmeticOf operator
@@ -81,6 +84,7 @@ expr context path found = do
       }
       left
       right
+    Arith span (Negate operand) → negation context path span operand
     Concat span left right → arithmetic recur context path span
       { rule: 8
       , label: "Concat"
@@ -134,6 +138,10 @@ expr context path found = do
     RecordRemoval span value labels → removal recur context path span value
       labels
 
+-- E7, the rule number of every Int operator, binary and unary.
+arithmeticRule ∷ Int
+arithmeticRule = 7
+
 -- E7 covers every Int operator with one rule number (design §6): `+`
 -- keeps the path step `Add` its paths were pinned with, `-` is `Sub`
 -- and `*` is `Mul`. Named per operator, so a new one fails to compile
@@ -147,6 +155,26 @@ arithmeticStep = case _ of
 -- The checked node keeps the operator the resolved node was written with.
 arithmeticOf ∷ BinaryOp → Checked.Expr → Checked.Expr → Checked.Node
 arithmeticOf operator one other = Checked.Arith (Binary operator one other)
+
+-- Unary minus, E7's one-operand case (design §6, Open decision 4): the
+-- same semantic pattern with one entry, `eq τ_e Int`, result `base Int`,
+-- recorded as rule 7 at the node, its operand at `Neg/operand`.
+negation ∷ ∀ s. Context s → Path → Span → Expr → Gen s (Ruled s)
+negation context path span operand = do
+  one ← expr context (childOf path "Neg" "operand") operand
+  pure
+    { ty: TInt
+    , marked: MBase IntBase
+    , node: fixed (negationOf <$> one.expr)
+    , emits: do
+        emit (at context path (ExprRule arithmeticRule))
+          [ agreeEqual span one.ty TInt one.marked (MBase IntBase) ]
+        one.emits
+    }
+
+-- The checked node keeps the shape the resolved node was written with.
+negationOf ∷ Checked.Expr → Checked.Node
+negationOf operand = Checked.Arith (Negate operand)
 
 -- E2: `Γ(id)`. Every resolved local is bound by Sig2, E13, E16, E20,
 -- E22, P2 or P7 before its use; one that is not is a fault.

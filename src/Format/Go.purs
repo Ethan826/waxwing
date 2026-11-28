@@ -22,7 +22,12 @@ import Format.Go.RecordHelpers (recordHelpers)
 import Format.Go.Show (appendsWithFmt, printed, showHelpers)
 import Format.Go.TextShow (holdsText, quoteHelper)
 import Format.Go.Stage (staged)
-import Format.Go.Usage (needsBoolHelper, needsPrint, usesOperator)
+import Format.Go.Usage
+  ( needsBoolHelper
+  , needsPrint
+  , usesNegate
+  , usesOperator
+  )
 import Domain.Arithmetic (BinaryOp(..))
 import Domain.IR.Internal (Ty(..))
 import Domain.Resolved (FunctionId, LocalId(..))
@@ -43,6 +48,10 @@ multiplicationHelper ∷ String
 multiplicationHelper =
   "func waxwingMul(a int32, b int32) int32 { return a * b }\n\n"
 
+-- Unary minus's, on use as well (D001 plan, Task 5).
+negationHelper ∷ String
+negationHelper = "func waxwingNeg(a int32) int32 { return -a }\n\n"
+
 -- A program with no function value has no wrapper, so it emits no node
 -- type and no stage (design §13 rule 1): its Go is unchanged. fmt is
 -- imported when main prints or a printer appends with it; a program whose
@@ -55,6 +64,7 @@ emit program'@(IR.Program program) =
     <> "func waxwingAdd(a int32, b int32) int32 { return a + b }\n\n"
     <> (if usesOperator Minus program' then subtractionHelper else "")
     <> (if usesOperator Times program' then multiplicationHelper else "")
+    <> (if usesNegate program' then negationHelper else "")
     <> (if needsBoolHelper program' || records.bool then boolHelper else "")
     <>
       ( if shape.context then runtime <> effectDeclarations program.effects

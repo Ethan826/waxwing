@@ -1,9 +1,11 @@
 // D001 Int arithmetic regression probes (plan Task 3, binary `-`; Task 4,
-// `*`), imported through test/regression-probes.mjs; the rows are in
+// `*`; Task 5, unary minus), imported through
+// test/regression-probes.mjs; the rows are in
 // scripts/regression-arith.mjs. Each uses only the compiler under test,
 // passed in the context.
 import { generatedMinus, operatorOf } from './int-minus-generated.mjs';
 import { generatedTimes } from './int-times-generated.mjs';
+import { generatedNegate, negateShapeOf } from './int-negate-generated.mjs';
 
 const fail = message => {
   console.error(message);
@@ -14,6 +16,8 @@ const detected = context =>
   console.log(`${context.probe} regression detects the defect`);
 
 const main = body => `fn main(): Int = ${body};`;
+// `g` applied to 5, its body over the parameter `x`.
+const atFive = body => `fn g(x: Int): Int = ${body}; fn main(): Int = g(5);`;
 
 // A mutant may emit Go that fails to build; the reason is then printed.
 const prints = (source, expected, failure) => context => {
@@ -71,6 +75,36 @@ export const arithProbes = {
     if (operator !== 'Times') {
       fail(`mul-generated-as-plus: generated as ${operator}`);
     }
+    detected(context);
+  },
+  // Task 5, unary minus. With the operand read at the additive level,
+  // `-x + 1` at x = 5 prints -6.
+  'neg-binding': prints(atFive('-x + 1'), '-4\n',
+    'unary `-` bound looser than `+`'),
+  'neg-fold': context => {
+    const result = context.compile(main('-2147483648'));
+    if (result instanceof context.Left) {
+      const found = context.wire(result.value0);
+      fail(`neg-fold: \`-2147483648\` rejected with ${found.code}`);
+    }
+    detected(context);
+  },
+  'neg-inline': prints(main('-(-2147483648)'), '-2147483648\n',
+    'unary `-` did not wrap'),
+  'neg-check': context => {
+    const result = context.compile(main('-true'));
+    const found = result instanceof context.Left
+      ? context.wire(result.value0) : null;
+    if (found === null) fail('neg-check: `-true` was accepted');
+    if (found.code !== 'E_TYPE') {
+      fail(`neg-check: \`-true\` rejected with ${found.code}`);
+    }
+    detected(context);
+  },
+  // The generator's checked `-x` (test/int-negate-generated.mjs).
+  'neg-generated-as-plus': async context => {
+    const shape = negateShapeOf(await generatedNegate(context.load));
+    if (shape !== 'Negate') fail(`neg-generated-as-plus: ${shape}`);
     detected(context);
   }
 };

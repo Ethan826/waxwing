@@ -22,6 +22,7 @@ import Format.Parse.Grammar
   , dispatch
   , expect
   , failWith
+  , ifSecond
   , infixed
   , nested
   , on
@@ -42,7 +43,7 @@ import Format.Parse.Lookahead (literalStart)
 import Format.Parse.Name (Primary, named, upperNamed)
 import Format.Parse.Postfix (applied, suffixes)
 import Format.Parse.Record (literal)
-import Format.Parse.Literal (integerLiteral, integerStart)
+import Format.Parse.Literal (decimalToken, integerLiteral, integerStart)
 import Format.Parse.Pattern (arms)
 
 type Comparison = { text ∷ String, operator ∷ Operator }
@@ -127,15 +128,32 @@ additive inner = chainLeftAny [ "+", "-", "++" ] operation
 
 -- `*` binds tighter than `+`, `-` and `++` and groups left, so
 -- `2 + 3 * 4` is `2 + (3 * 4)` and `2 * 3 * 4` is `(2 * 3) * 4` (design
--- §3). Its operands are atoms until unary minus adds a level (Task 5).
+-- §3). Its operands are unary minus's level.
 multiplicative ∷ Parser Expr → Parser Expr
 multiplicative inner = chainLeftAny [ "*" ] (const (arithmetic Times))
-  (atom inner)
+  (unary inner)
 
 -- A binary Int operation spanning its operands.
 arithmetic ∷ BinaryOp → Expr → Expr → Expr
 arithmetic operator left right =
   Arith (spanBetween left right) (Binary operator left right)
+
+-- Unary minus binds tighter than `*` and looser than a postfix operation,
+-- so `-x * y` is `(-x) * y` and `-f(x)` is `-(f(x))` (design §3). Where
+-- an operand is expected, `-` before digits stays one literal, so
+-- `-2147483648` and `- 2147483648` are INT_MIN (design §4); any other `-`
+-- here is unary, its operand one level deeper and delayed, since building
+-- the parser must not recurse. It spans from its `-` to its operand's end.
+unary ∷ Parser Expr → Parser Expr
+unary inner = dispatch
+  [ on "-" (ifSecond decimalToken (atom inner) negation) ]
+  (atom inner)
+  where
+  negation = negated <$> expect "-" <*> nested (defer later)
+  later _ = unary inner
+  negated minus operand = Arith
+    { start: minus.span.start, end: (exprSpan operand).end }
+    (Negate operand)
 
 conditional ∷ Parser Expr → Parser Expr
 conditional inner = ifOf <$> expect "if" <*> inner <* expect "then" <*> inner

@@ -608,7 +608,15 @@ adding a bypass allowlist.
   emitted inline, so Go folds and rejects `65536 * 65536`),
   `mul-check-right` (the right operand's Int check skipped for `*`) and
   `mul-generated-as-plus` (`sub-generated-as-plus`'s defect, probed on
-  `x * 2`);
+  `x * 2`); since Task 5 `mul-precedence` swaps the levels above unary
+  minus, which stays beneath both;
+- D001 Task 5 (unary minus) adds five rows there: `neg-binding` (the
+  operand read at the additive level, so `-x + 1` at x = 5 prints -6),
+  `neg-fold` (no literal folding, so `-2147483648` is E_INTEGER),
+  `neg-inline` (unary minus emitted inline, so Go rejects
+  `-(-2147483648)` as a constant overflow), `neg-check` (the operand's
+  Int check skipped, so `-true` is accepted) and `neg-generated-as-plus`
+  (the R0 generator building a binary `+` for unary minus);
 - R001 (records, ADR 013) adds sixteen regression rows, in
   scripts/regression-r001.mjs with probes in test/regression-r001.mjs:
   `r001-print-ground` (no ground-type printable check: the probe must see

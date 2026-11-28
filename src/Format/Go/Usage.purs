@@ -1,8 +1,13 @@
-module Format.Go.Usage (needsBoolHelper, needsPrint, usesOperator) where
+module Format.Go.Usage
+  ( needsBoolHelper
+  , needsPrint
+  , usesNegate
+  , usesOperator
+  ) where
 
 import Prelude
 import Data.Array as Array
-import Domain.Arithmetic (Arithmetic(..), BinaryOp, operands)
+import Domain.Arithmetic (Arithmetic(..), BinaryOp(..), operands)
 import Domain.IR.Internal as IR
 import Domain.IR.Parts as Parts
 import Domain.IR.Internal (Ty(..))
@@ -65,20 +70,28 @@ usesBoolOrdering (IR.Expr expression) = case expression.node of
 -- Whether some function applies `operator`, so its Go helper is emitted
 -- only on use (D001 plan, Task 3): a program without it keeps its Go.
 usesOperator ∷ BinaryOp → IR.Program → Boolean
-usesOperator operator (IR.Program program) =
+usesOperator operator = usesArithmetic (isOperator operator)
+
+-- Whether some function negates, for `waxwingNeg` (D001 plan, Task 5).
+usesNegate ∷ IR.Program → Boolean
+usesNegate = usesArithmetic isNegate
+
+-- Whether some arithmetic node in some function satisfies `matches`.
+usesArithmetic ∷ (Arithmetic IR.Expr → Boolean) → IR.Program → Boolean
+usesArithmetic matches (IR.Program program) =
   Array.any inFunction program.functions
   where
-  inFunction function = applies operator function.body
+  inFunction function = applies matches function.body
 
-applies ∷ BinaryOp → IR.Expr → Boolean
-applies operator (IR.Expr expression) = case expression.node of
+applies ∷ (Arithmetic IR.Expr → Boolean) → IR.Expr → Boolean
+applies matches (IR.Expr expression) = case expression.node of
   IR.Integer _ → false
   IR.Boolean _ → false
   IR.Text _ → false
   IR.Local _ → false
   IR.Call _ arguments → anyOf arguments
   IR.Construct _ arguments → anyOf arguments
-  IR.Arith arith → isOperator operator arith || anyOf (operands arith)
+  IR.Arith arith → matches arith || anyOf (operands arith)
   IR.Concat left right → anyOf [ left, right ]
   IR.Interpolate parts → anyOf parts
   IR.Compare _ left right → anyOf [ left, right ]
@@ -87,12 +100,12 @@ applies operator (IR.Expr expression) = case expression.node of
   IR.FunctionRef _ → false
   IR.CtorRef _ → false
   IR.Apply applied arguments → anyOf (Array.cons applied arguments)
-  IR.Lambda _ body → applies operator body
+  IR.Lambda _ body → applies matches body
   IR.Pipe left right → anyOf [ left, right ]
   IR.UnitValue → false
-  IR.Print value → applies operator value
-  IR.Show value → applies operator value
-  IR.Crash value → applies operator value
+  IR.Print value → applies matches value
+  IR.Show value → applies matches value
+  IR.Crash value → applies matches value
   IR.Block items value → anyOf (Parts.blockParts items value)
   IR.OperationRef _ _ → false
   IR.Perform _ _ _ → effects
@@ -106,7 +119,7 @@ applies operator (IR.Expr expression) = case expression.node of
   IR.RecordExtension _ → records
   IR.RecordRemoval _ _ → records
   where
-  anyOf = Array.any (applies operator)
+  anyOf = Array.any (applies matches)
   effects = anyOf (Parts.effectParts expression.node)
   records = anyOf (Parts.recordParts expression.node)
   armBody arm = arm.body
@@ -114,6 +127,15 @@ applies operator (IR.Expr expression) = case expression.node of
 -- The node's own operator, whatever its operands hold.
 isOperator ∷ BinaryOp → Arithmetic IR.Expr → Boolean
 isOperator operator (Binary used _ _) = used == operator
+isOperator _ (Negate _) = false
+
+-- Whether the node itself is unary minus. Every shape is named, so a new
+-- one fails to compile here.
+isNegate ∷ Arithmetic IR.Expr → Boolean
+isNegate (Binary Plus _ _) = false
+isNegate (Binary Minus _ _) = false
+isNegate (Binary Times _ _) = false
+isNegate (Negate _) = true
 
 -- Whether fmt is used: by a print, and by a crash, which renders its value
 -- as a print does (Format.Go.Report).

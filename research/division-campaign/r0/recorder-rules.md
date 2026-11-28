@@ -331,6 +331,7 @@ Notes (argued unless marked):
 | Rule | Constructor | `τ` | Fresh | Entries | spec rows | tr. |
 |---|---|---|---|---|---|---|
 | E7 | `Add l r`, `Sub l r` (D001 Task 3: `-`, the same entries, path step `Sub`), `Mul l r` (D001 Task 4: `*`, the same entries, path step `Mul`) | `base Int` | — | `eq τ_l Int`, `eq τ_r Int` | B1 | R16 |
+| E7 | `Neg e` (D001 Task 5: unary minus, one operand, path step `Neg`, child `operand`; design Open decision 4) | `base Int` | — | `eq τ_e Int` | B1 | R16 |
 | E8 | `Concat l r` | `base Text` | — | `eq τ_l Text`, `eq τ_r Text` | B1 | R16 |
 | E9 | `Interpolate parts` | `base Text` | — | `eq τ_part Text` per part | B1 | R4 |
 | E10 | `Compare op l r` | `base Bool` | — | `eq τ_l τ_r`; `BQ ∋ cmp τ_l` (origin body) [VOR] | B1, C6, C7, C8 | R16 |

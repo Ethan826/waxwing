@@ -45,7 +45,9 @@ pattern     = "_" | lower | upper, [ "(", pattern, { ",", pattern }, ")" ]
 comparison  = addition, [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ),
               addition ] ;
 addition    = term, { ( "+" | "-" | "++" ), term } ;
-term        = atom, { "*", atom } ;
+term        = factor, { "*", factor } ;
+factor      = "-", factor | atom ;
+              (* "-" before digits is an integer literal, an atom *)
 atom        = primary, { "(", [ arguments ], ")" } ;
 primary     = integer | "true" | "false" | identifier | text
             | "(", expression, ")" ;
@@ -63,9 +65,18 @@ parenthesized as an addition operand; an empty `match x {}` is E_SYNTAX; a
 trailing comma is accepted (adt-match). A minus after an operand is binary
 subtraction, at the level of `+` and grouping left, so `5 -1` and `5-1` are
 `5 - 1` and `10 - 3 - 2` is 5 (int-minus). Where an operand is expected,
-minus belongs to an integer literal (may be separated by whitespace), so
-`5 - -1` and `5 --1` are 6; leading zeroes are decimal; values must fit
-int32 (E_INTEGER). Integer patterns use the same syntax.
+a minus followed by digits starts an integer literal (may be separated by
+whitespace), so `5 - -1` and `5 --1` are 6 and `-2147483648` and
+`- 2147483648` are the literal INT_MIN; any other minus there is unary
+minus (D001 Task 5, int-negate). Unary minus wraps at int32, so
+`-(-2147483648)` is -2147483648; it binds tighter than `*` and looser
+than a postfix operation, so `-x * y` is `(-x) * y`, `-x + 1` is
+`(-x) + 1`, `-f(x)` is `-(f(x))` and `-p.a` is `-(p.a)`; its operand
+must be Int (`-true` is E_TYPE at `true`), and `-(2147483648)` is
+E_INTEGER, since the parentheses end the literal. Leading zeroes are
+decimal; values must fit int32 (E_INTEGER). Integer patterns use the
+literal syntax only: `-x` in a pattern is E_SYNTAX `Expected digits after
+minus`.
 
 One earlier program shape breaks (D001 Task 3, ADR 016): `with h -1`, a
 handler named by an operand and a body starting with minus, now reads
@@ -587,7 +598,9 @@ escape   = '\', [ hashes ], ( 'n' | 't' | 'r' | '"' | '\' | '$'
 hole     = "$", [ hashes ], "{", expression, "}" ;
 primary  = ... | text ;
 addition = term, { ( "+" | "-" | "++" ), term } ;
-term     = atom, { "*", atom } ;
+term     = factor, { "*", factor } ;
+factor   = "-", factor | atom ;
+           (* "-" before digits is an integer literal, an atom *)
 ```
 
 Ordinary literals (text-literal, text-lex). `"…"` is one line. The escapes
@@ -985,7 +998,8 @@ Nesting. One declaration body may nest at most 128 levels (ADR 006,
 Format.Parse.Grammar `nestingLimit`). A level is a parenthesized expression,
 an `if` condition or branch, a `match` scrutinee or arm body, a call or
 constructor argument, a constructor-pattern field, a `+`, `-`, `*`, `|>`
-or comparison operand, a `++` operand (it counts like `+`), an interpolation
+or comparison operand, a `++` operand (it counts like `+`), the operand of
+a unary minus (a minus folded into a literal adds none), an interpolation
 hole's expression, or (FN001) a lambda body or the parameter side of an
 arrow; a postfix application chain nests its callee once (ADR 006,
 fn-depth), and so does each record access or update (R001), while a record

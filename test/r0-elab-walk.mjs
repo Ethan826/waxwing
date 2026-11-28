@@ -11,18 +11,27 @@
 const name = value => value.constructor.name;
 const stepsOf = path => path.steps.map(step => step.value0);
 // `+` is `Arith (Binary Plus l r)` at the step `Add`, `-` is `Binary
-// Minus` at `Sub` and `*` is `Binary Times` at `Mul`. The resolved and
-// the checked tree must hold the same operator; another operator fails
+// Minus` at `Sub`, `*` is `Binary Times` at `Mul` and unary minus is
+// `Negate e` at `Neg`, its one child `operand`. The resolved and the
+// checked tree must hold the same shape and operator; another fails
 // closed.
 const arithSteps = { Plus: 'Add', Minus: 'Sub', Times: 'Mul' };
+// A Binary's operator, `Negate`, or the unknown shape's own name.
+const shapeOf = arith => {
+  if (name(arith) === 'Binary') return name(arith.value0);
+  return name(arith) === 'Negate' ? 'Negate' : `shape ${name(arith)}`;
+};
+// `Neg` only for a `Negate` constructor; a Binary's step only for an
+// operator named `Plus`, `Minus` or `Times` (not `Negate`); else none.
+const stepOf = arith => name(arith) === 'Negate' ? 'Neg'
+  : name(arith) === 'Binary' && Object.hasOwn(arithSteps, name(arith.value0))
+    ? arithSteps[name(arith.value0)] : undefined;
 const arithStep = (found, made) => {
-  const operator = name(found.value0);
-  if (name(found) !== 'Binary' || name(made) !== 'Binary'
-    || !Object.hasOwn(arithSteps, operator)
-    || name(made.value0) !== operator)
-    throw new Error(`r0-elab-walk: no arm for ${operator}`
-      + ` (checked: ${name(made.value0)})`);
-  return arithSteps[operator];
+  const step = stepOf(found);
+  if (step === undefined || stepOf(made) !== step)
+    throw new Error(`r0-elab-walk: no arm for ${shapeOf(found)}`
+      + ` (checked: ${shapeOf(made)})`);
+  return step;
 };
 
 // A compiled `CheckedName` as a key; the walk builds the same keys.
@@ -119,6 +128,10 @@ const walker = sites => {
     };
     const plus = (found, made) => {
       const step = arithStep(found, made);
+      if (step === 'Neg') {
+        expr(found.value0, made.value0, at(path, step, 'operand'));
+        return;
+      }
       expr(found.value1, made.value1, at(path, step, 'left'));
       expr(found.value2, made.value2, at(path, step, 'right'));
     };

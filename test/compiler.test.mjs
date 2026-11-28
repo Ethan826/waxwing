@@ -68,7 +68,7 @@ test('negative fixtures have exact structured source diagnostics', () => {
 
 test('all expected semantic and boundary refusals have tags', () => {
   for (const [source, code] of [
-    [program('-true'), 'E_SYNTAX'], [program('--1'), 'E_SYNTAX'],
+    [program('-'), 'E_SYNTAX'], [program('2 * -'), 'E_SYNTAX'],
       [program('@'), 'E_LEX'], [program('2147483648'), 'E_INTEGER'],
     [program('-2147483649'), 'E_INTEGER'], [program('true + 1'), 'E_TYPE'],
     [program('if 1 then 2 else 3'), 'E_TYPE'],

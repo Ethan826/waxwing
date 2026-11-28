@@ -73,6 +73,7 @@ sitesAt tables signatures (Tuple at found) = map (Tuple at) <$> case found of
   Arith _ (Binary Plus _ _) → pure []
   Arith _ (Binary Minus _ _) → pure []
   Arith _ (Binary Times _ _) → pure []
+  Arith _ (Negate _) → pure []
   Concat _ _ _ → pure []
   Interpolate _ _ → pure []
   Compare _ _ _ _ → pure []

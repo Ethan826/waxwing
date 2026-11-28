@@ -165,6 +165,17 @@ test('E7 for `*`: the entries of `+`, operand paths at Mul', () => {
   }
 });
 
+// D001 Task 5: unary minus is E7's one-operand row, `Neg e`
+// (recorder-rules.md): one entry, `eq τ_e Int`, its operand at
+// `Neg/operand`.
+test('E7 for unary minus: one entry, the operand path at Neg', () => {
+  const problem = pinned('fn f(x: Int): Int = -x;', 'f', 'E7',
+    [['b', ['body'], 0, eq(B('Int'), B('Int'))]]);
+  const entry = [{ root: 'body', steps: ['Neg', 'operand'] }, B('Int')];
+  assert.ok(problem.types.some(found => isDeepStrictEqual(found, entry)),
+    `types at Neg/operand: ${JSON.stringify(problem.types)}`);
+});
+
 test('E13: unannotated param k, annotated with its definedness atom', () => {
   const problem = pinned('fn f(): (Int) -> Bool = fn(x, _: Bool) => true;',
     'f', 'E13', [['b', ['body'], 0, eq(B('Bool'), B('Bool'))]]);
