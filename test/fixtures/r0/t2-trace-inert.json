@@ -1,8 +1,8 @@
 {
- "commit": "fe58eb0b9afe5ea38de65d408795004796d34e13",
+ "commit": "4e4bdfc4957c8013054d45860d338132c7c15ce5",
  "baseline": "scripts/r0-t2-trace-removal.mjs applied to commit",
  "corpusManifest": "282e04cc646ffd0ac3fb87b12de72ed27a89dcf82a7a1c695f89bd1e3fbb120c",
- "declarations": 3061,
+ "declarations": 3062,
  "digests": {
   "docs/plans/2026-10-21-c001-explicit/baseline/a1-discard-dictionary.wxw#discard": "50a6cdb19bb530c7f24ede697c78653127d343f8a2052e265de4f460b811bb31",
   "docs/plans/2026-10-21-c001-explicit/baseline/a1-discard-dictionary.wxw#lastFor": "2bda61128268b7c3596015368bd0b50546f7d4e4192fb8fac5c92e411e2ceab5",
@@ -84,6 +84,7 @@
   "docs/plans/2026-10-21-c001-explicit/baseline/n2-hole-comparison.wxw#main": "28cd5dce9338b5e3e5d0faca7525ab881e0d379c6f3534801eb4f228f20879f9",
   "docs/plans/2026-10-21-c001-explicit/baseline/n3-function-print.wxw#lastFor": "2bda61128268b7c3596015368bd0b50546f7d4e4192fb8fac5c92e411e2ceab5",
   "docs/plans/2026-10-21-c001-explicit/baseline/n3-function-print.wxw#main": "fc0bf39b4d00a67e413ceb172fee69af8981d770dca1d58f2a769a93ce17db78",
+  "docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw#main": "5519b39549eb9fcf062a9608ab6811f7944345646e16e6709cd1e13b957a1b05",
   "docs/plans/2026-10-21-c001-explicit/baseline/n7a-record-closure.wxw#f": "76394d9f77dee8e534260375e68f59821aae73432c5c095c72e432a5920016e3",
   "docs/plans/2026-10-21-c001-explicit/baseline/n7a-record-closure.wxw#main": "68ee3869b10d3edbc212ec92da92b232e87b792fe0afa924e021119192c432a8",
   "docs/plans/2026-10-21-c001-explicit/baseline/n7b-record-reference.wxw#f": "8b87fa8964d35cdfec15d940f931444c7b339c03e7da143ab3acae8b5ab3a083",

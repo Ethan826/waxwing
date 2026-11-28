@@ -45,10 +45,14 @@ const fresh = variable => 'fresh' in variable;
 // Scope A (dossier §18.200): 562 declarations (the 116 programs' 551
 // and 11 authorized) move from witnessed beyond Solved to judged Solved.
 const pinned = {
-  generated: 3061,
-  judged: 2590,
+  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
+  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  generated: 3062,
+  judged: 2591,
   images: 46288,
-  solved: { compared: 2590, exact: 2545, bySite: 45, sites: 153,
+  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
+  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  solved: { compared: 2591, exact: 2546, bySite: 45, sites: 153,
     excluded: 159 },
   beyond: { compared: 230, exact: 230, bySite: 0, sites: 0, excluded: 0 },
   holed: 118

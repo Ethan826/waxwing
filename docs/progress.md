@@ -60,6 +60,40 @@ coordinator's results go here before review.
 The `mul-precedence`, `mul-inline` and `mul-check-right` probes now
 require their own defect's outcome (review 2, F2).
 
+### The n4 re-pins (2026-11-28)
+
+By the author's ruling of 2026-11-27 (waxwing-3 ruling 8), in a commit
+after Task 4's (4e4bdfc4). The prediction was written before any Task
+4 run: every count of resolving programs, declarations, candidates or
+packages +1, key sets gaining exactly n4 or n4#main, the compat skipped
+set losing n4. Observed: exactly that, in the 21 serial tests of round
+1. Checks against n4's own contribution, by running the same tests on
+a corpus of n4 alone (loadCorpus filtered, in a scratch copy): census
+1/1/1/1/1; elab Sc 1, T1 1, T2 compared 1 exact 1; corpus loader 1
+candidate, 1 package with 1 effect hole, G0 both 1, no derived run, and
+it reads, passes I3, validates and certifies, which matches the compat
+drift (+1 packages, effectHoles, g0Both on both denominators), images
+and package corpus (+1 candidate, +1 read or package), the
+differential (+1), and t2-honest (floors 2806 and 2814); RT8 and the
+window class it as agree: Solved. The compat skipped set: the 143
+observed origins plus n4 give the old digest b417e691… exactly.
+Trace-inert: re-pinned at 4e4bdfc4 with 3062 declarations; n4#main is
+the only key added and no other digest changed, and the coverage
+counts (`pinnedEntries`) did not move.
+
+Re-pinned with each pin's script (problems, effects, census, rt8,
+shadow window, trace-inert, `r0-t2-honest-pin.mjs --repin`), by hand
+with an `amended` record (first-diagnostic: n4 E_LEX to its Go
+digest), or by hand with a comment naming the ruling (record-corpus,
+cx-corpus, elab-corpus, images-corpus, package-corpus, differential,
+compat). The activation gate's status cites dossier §18.204, which
+names the new figures; criterion 1 reads met. No pin outside the
+prediction moved.
+
+Checks on the re-pinned tree: parallel 3598/3600 (the two
+activation-gate src-freshness tests, which wait for records 13),
+serial 245/245, regression proofs 550/550 (jobs 1).
+
 ### Coordinator's checks, round 1 (2026-11-28)
 
 Run by the coordinator outside the sandbox on the implement step's tree

@@ -1,6 +1,6 @@
 {
- "programs": 998,
- "declarations": 3071,
+ "programs": 999,
+ "declarations": 3072,
  "digests": {
   "docs/plans/2026-10-21-c001-explicit/baseline/a1-discard-dictionary.wxw": "b8db930789986c06cff8411e5117133657d852990a6fdf13e32c7278b852aeec",
   "docs/plans/2026-10-21-c001-explicit/baseline/a2-unused-local.wxw": "1fa61aee55c78eeaae790148f73c47cfcdfb20304da01d822c89b17a2e197ed8",
@@ -22,6 +22,7 @@
   "docs/plans/2026-10-21-c001-explicit/baseline/n1-rigid-comparison.wxw": "11f2bb434cdcd9ff46cb6021826abf1ed907066af92a940cf28f76c733405715",
   "docs/plans/2026-10-21-c001-explicit/baseline/n2-hole-comparison.wxw": "002dca80a3573d709ef6c4c1e904ca37acde7928a80711c0bcc71861c9b6088a",
   "docs/plans/2026-10-21-c001-explicit/baseline/n3-function-print.wxw": "52a356fedbb27162ba3109766355dbe8b6e4ca981ef096eebbd95ade4985e28f",
+  "docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw": "b055c12e1255bc45d9c8ad90b25feb2ba96f2e8dfa94af86ad17e004be11416a",
   "docs/plans/2026-10-21-c001-explicit/baseline/n7a-record-closure.wxw": "b78a5d7377835f602d6e7155624016f840f67045201a8d89c8f758dd38b29ef5",
   "docs/plans/2026-10-21-c001-explicit/baseline/n7b-record-reference.wxw": "70eec323246a7f9ab02bb33f4864e2e943d5096695dd9b184843bf796ee930a9",
   "docs/plans/2026-10-21-c001-explicit/baseline/n7c-bare-recursion.wxw": "2f88fce95eb872c88a5ff25ce58cf22b62229ab53d816cc7386a683df77bd380",

@@ -93,8 +93,10 @@ test('every candidate reads a package or a stated fault', async () => {
     `${baseline}c7-pure-stages-construction.wxw#statsEvidence UnreadImage`,
     `${baseline}q7-pure-construction.wxw#statsEvidence UnreadImage`,
     ...unframed.map(each => `${each} Declined UnframedInstall`)]);
-  assert.equal(out.candidates, 2823);
-  assert.equal(out.packages, 2812);
+  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
+  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  assert.equal(out.candidates, 2824);
+  assert.equal(out.packages, 2813);
   assert.deepEqual(out.sortClashes, []);
   assert.deepEqual(out.erasure, []);
   assert.equal(out.holeBindings, 0);

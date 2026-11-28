@@ -9427,3 +9427,24 @@ brought Scope A onto `main`'s `Arith` node (257f0bee). Records 13 at
 was re-pinned (e4c4abba). The final verify and the author's acceptance
 of `partialfirst-growth` are in docs/progress.md.
 
+
+### 18.204 `n4-multiplication.wxw` admitted; the honest pin re-pinned (2026-11-28)
+
+The author ruled on 2026-11-27 (waxwing-3, D001 Int arithmetic Task 4)
+that the admission of the one pinned corpus program using `*`,
+docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw
+(`fn main(): Int = 2 * 3;`), is expected once `*` lexes, and that the
+pins it moves are re-pinned in a separate commit, each predicted before
+the run and checked against n4's own contribution, anything else going
+back to the author. The figures this section names, for criterion 1 of
+the activation gate (the pin departs from §18.157 by n4 alone):
+
+- corpus loader: 2824 candidates, floor 2806
+- effect pin: 2833 candidates, floor 2814
+
+Run on a corpus of n4 alone, n4 is one candidate whose package reads,
+passes I3, validates and certifies, which is the whole difference from
+§18.157's 2823/2805 and 2832/2813. No ForcedTail entry changed. The
+other moved pins and the n4-alone checks are in docs/progress.md
+(D001 Task 4, the n4 re-pins). Every hold in §18.202 and §18.203
+continues; Task 6's acceptance comparison stays held.

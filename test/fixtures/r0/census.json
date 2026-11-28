@@ -1,11 +1,11 @@
 {
  "corpus": {
   "programs": 1138,
-  "resolved": 994,
-  "accepted": 751,
-  "declarations": 3061,
-  "compilingDeclarations": 2823,
-  "inAcceptedPrograms": 2443
+  "resolved": 995,
+  "accepted": 752,
+  "declarations": 3062,
+  "compilingDeclarations": 2824,
+  "inAcceptedPrograms": 2444
  },
  "order": [
   "SecondSpread",
@@ -267,7 +267,7 @@
  "families": {
   "wxw": {
    "programs": 241,
-   "accepted": 106,
+   "accepted": 107,
    "blocked": 62
   },
   "fixture": {

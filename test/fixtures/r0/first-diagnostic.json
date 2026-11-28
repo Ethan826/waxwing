@@ -228,23 +228,7 @@
    }
   },
   "docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw": {
-   "diagnostic": {
-    "code": "E_LEX",
-    "message": "Unexpected character",
-    "span": {
-     "start": {
-      "line": 1,
-      "offset": 19,
-      "column": 20
-     },
-     "end": {
-      "line": 1,
-      "offset": 20,
-      "column": 21
-     }
-    },
-    "related": []
-   }
+   "go": "b3e0e44b1644d5273497389cb743d35e09b000ed1ec5169573491fd0cec1e2a4"
   },
   "docs/plans/2026-10-21-c001-explicit/baseline/p1-choices.wxw": {
    "go": "13e5601b34687586573d9fa1fd336d555d7e04b55d355cfeb12659170bbbfcaa"
@@ -12897,6 +12881,11 @@
    "origin": "research/division-campaign/split-irrelevance/statements.md#1",
    "base": "2e21c93b",
    "reason": "D001 Task 3: binary `-` parses `n - 1`; the program now stops at its missing main (waxwing-2 ruling 8, owner 2026-11-26)"
+  },
+  {
+   "origin": "docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw",
+   "base": "fcc25e82",
+   "reason": "D001 Task 4: `*` lexes, so `2 * 3` compiles (waxwing-3 ruling 8, owner 2026-11-27)"
   }
  ]
 }

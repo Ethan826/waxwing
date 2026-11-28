@@ -35,7 +35,9 @@ test('CX question 2: every corpus D is scoped', () => {
     withD: projected.filter(sig => sig.d.length > 0).length,
     dAtoms: projected.reduce((sum, sig) => sum + sig.d.length, 0) },
   // 3,011 until the ten C001 additions (2026-10-24, dossier §18.73).
-  { declarations: 3061, generationFaults: 0, projected: 3061, withD: 444,
+  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
+  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  { declarations: 3062, generationFaults: 0, projected: 3062, withD: 444,
     dAtoms: 1393 });
 });
 

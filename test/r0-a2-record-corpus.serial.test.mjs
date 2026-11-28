@@ -51,7 +51,9 @@ test('the corpus records no defect', async () => {
   // Observed 2026-11-01: 3071 declarations, no generation fault, the
   // effect pin's count.
   const pin = JSON.parse(readFileSync(effectsFile, 'utf8'));
-  assert.equal(found.declarations, 3071);
+  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
+  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  assert.equal(found.declarations, 3072);
   assert.equal(found.declarations, pin.declarations);
   assert.equal(found.faults, 0);
   assert.deepEqual(found.defects.slice(0, 10), []);

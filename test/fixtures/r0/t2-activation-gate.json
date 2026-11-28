@@ -1,6 +1,6 @@
 {
   "spec": "docs/plans/2026-11-03-a2-activation-gate.md",
-  "repin": null,
+  "repin": "§18.204",
   "losses": {
     "faults": null,
     "refusals": null,

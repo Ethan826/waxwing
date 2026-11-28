@@ -2,14 +2,14 @@
  "summary": {
   "programs": {
    "all": 1142,
-   "withDeclarations": 998,
-   "compiling": 754,
+   "withDeclarations": 999,
+   "compiling": 755,
    "secondSpreadAtResolve": 71
   },
   "declarations": {
-   "all": 3071,
+   "all": 3072,
    "rows": 578,
-   "agree: Solved": 2476,
+   "agree: Solved": 2477,
    "agree: static refusal": 17
   },
   "classes": {

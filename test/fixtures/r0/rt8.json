@@ -1,5 +1,5 @@
 {
- "declarations": 3067,
+ "declarations": 3068,
  "classes": {
   "(a) blocked: Unresolved Unsupported Outside DataApplication, Outside HandlerType": 2,
   "(a) blocked: Unresolved Unsupported Outside DataApplication": 10,
@@ -22,7 +22,7 @@
   "(b) declined by g0Guard, today refuses": 1,
   "(b) declined by g0Guard": 3,
   "Solved with a bound hole (pending the author's ambiguity ruling)": 111,
-  "agree: Solved": 2485,
+  "agree: Solved": 2486,
   "agree: no candidate (Exhausted)": 233,
   "agree: no candidate (OutOfBudget)": 1,
   "declined by the check, a limitation (NotCertifiable): Unresolved Unsupported Outside HandlerType, EffectLimit ForcedTail": 4,
@@ -157,7 +157,7 @@
   "inline:r022-lacks#g: Solved with a bound hole (pending the author's ambiguity ruling)"
  ],
  "witnesses": {
-  "Witnessed": 2811
+  "Witnessed": 2812
  },
  "noWitness": []
 }

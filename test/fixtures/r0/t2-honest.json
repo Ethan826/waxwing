@@ -2,7 +2,7 @@
   "ruling": "dossier §18.155 (7), §18.157",
   "denominators": {
     "corpus loader": {
-      "candidates": 2823,
+      "candidates": 2824,
       "faults": [
         {
           "at": "docs/plans/2026-10-21-c001-explicit/baseline/c7-pure-stages-construction.wxw#statsEvidence",
@@ -81,10 +81,10 @@
           "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":1,\"path\":{\"root\":\"InBody\",\"steps\":[]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":3}"
         }
       ],
-      "floor": 2805
+      "floor": 2806
     },
     "effect pin": {
-      "candidates": 2832,
+      "candidates": 2833,
       "faults": [
         {
           "at": "docs/plans/2026-10-21-c001-explicit/baseline/c7-pure-stages-construction.wxw#statsEvidence",
@@ -167,7 +167,7 @@
           "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":1,\"path\":{\"root\":\"InBody\",\"steps\":[]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":3}"
         }
       ],
-      "floor": 2813
+      "floor": 2814
     }
   },
   "explanations": []

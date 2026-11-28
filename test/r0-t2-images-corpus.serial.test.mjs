@@ -128,8 +128,10 @@ test('every image reads or faults; the faults are the statsEvidence two',
         + ' UnreadImage auxiliary SortRow',
       `${baseline}q7-pure-construction.wxw#statsEvidence`
         + ' UnreadImage auxiliary SortRow']);
-    assert.equal(out.candidates, 2823);
-    assert.equal(out.read, 2821);
+    // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
+    // with `*` (D001 Task 4), adding its one declaration; each count +1.
+    assert.equal(out.candidates, 2824);
+    assert.equal(out.read, 2822);
     assert.deepEqual(out.unmatched, []);
     assert.deepEqual(out.arrows, { positioned: 192, auxiliary: 4 });
     assert.equal(out.rowDataOnly, 6);
