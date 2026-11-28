@@ -13,9 +13,10 @@ const { typeRefSpan } = await import('../output/Domain.Syntax/index.js');
 
 // [constructor, field] → the constructor's argument holding it.
 const fieldsOf = {
-  // `Add`, `Sub`: `+`'s and `-`'s operands, in their Binary (stepOf)
+  // `Add`, `Sub`, `Mul`: `+`'s, `-`'s and `*`'s operands, in their
+  // Binary (stepOf)
   Call: { args: 2 }, Construct: { args: 2 }, Add: { left: 1, right: 2 },
-  Sub: { left: 1, right: 2 },
+  Sub: { left: 1, right: 2 }, Mul: { left: 1, right: 2 },
   Concat: { left: 1, right: 2 }, Interpolate: { parts: 1 },
   Compare: { left: 2, right: 3 },
   If: { condition: 1, then: 2, else: 3 },
@@ -41,20 +42,22 @@ export const nameOf = node => node?.constructor?.name?.replace(/^\$\$/, '');
 
 // A node's path step: its constructor's name, except that `+`, built as
 // `Arith (Binary Plus l r)`, keeps the step `Add` its paths were pinned
-// with, and `-`, `Arith (Binary Minus l r)`, takes `Sub` (recorder-rules
-// E7); their `left` and `right` are the Binary's `value1`, `value2`.
-// Another operator throws until it is given its step.
-const arithSteps = { Plus: 'Add', Minus: 'Sub' };
+// with, `-`, `Arith (Binary Minus l r)`, takes `Sub` and `*`, `Arith
+// (Binary Times l r)`, takes `Mul` (recorder-rules E7); their `left` and
+// `right` are the Binary's `value1`, `value2`. Another operator throws
+// until it is given its step.
+const arithSteps = { Plus: 'Add', Minus: 'Sub', Times: 'Mul' };
 const stepOf = node => {
   const name = nameOf(node);
   if (name !== 'Arith') return name;
   const operator = nameOf(node.value1?.value0);
   if (nameOf(node.value1) === 'Binary' && Object.hasOwn(arithSteps, operator))
     return arithSteps[operator];
-  throw new Error(`not a Plus or Minus: ${operator}`);
+  throw new Error(`not a Plus, Minus or Times: ${operator}`);
 };
 const slotOf = (node, name, slot) =>
-  (name === 'Add' || name === 'Sub' ? node.value1 : node)[`value${slot}`];
+  (name === 'Add' || name === 'Sub' || name === 'Mul' ? node.value1
+    : node)[`value${slot}`];
 
 const spanOf = node => node.value0?.start !== undefined ? node.value0
   : node.span;

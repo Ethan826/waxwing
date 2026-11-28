@@ -15,7 +15,9 @@ export const random = seed => {
 
 // Lexer edge material: every punctuation and two-character token, their
 // split forms, keywords and near-keywords, integer bounds, and characters
-// the lexer must reject.
+// the lexer must reject. `*` was one of those until D001 Task 4 made it
+// punctuation; it stays where it is, since the seeded draws index this
+// list and moving it would change every corpus a seed names.
 const atoms = ['(', ')', ':', ',', '=', ';', '+', '-', '|', '{', '}', '<',
   '>', '=>', '==', '!=', '<=', '>=', '->', '|>', '!', 'fn', 'if', 'then',
   'else', 'true', 'false', 'Int', 'Bool', 'type', 'match', '_', 'x', 'x1',

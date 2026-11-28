@@ -31,12 +31,17 @@ import Domain.Resolved (FunctionId, LocalId(..))
 -- wrappers its values need.
 type Emitted = { code ∷ String, wrappers ∷ Array Wrapper }
 
--- `waxwingAdd` is emitted always, as before D001; `-`'s helper only when
--- the program subtracts, so a program without `-` keeps its Go (design
--- §2). Variables, not constants, so Go wraps instead of rejecting.
+-- `waxwingAdd` is emitted always, as before D001; `-`'s and `*`'s
+-- helpers only when the program uses them, so a program without them
+-- keeps its Go (design §2). Variables, not constants, so Go wraps instead
+-- of rejecting.
 subtractionHelper ∷ String
 subtractionHelper =
   "func waxwingSub(a int32, b int32) int32 { return a - b }\n\n"
+
+multiplicationHelper ∷ String
+multiplicationHelper =
+  "func waxwingMul(a int32, b int32) int32 { return a * b }\n\n"
 
 -- A program with no function value has no wrapper, so it emits no node
 -- type and no stage (design §13 rule 1): its Go is unchanged. fmt is
@@ -49,6 +54,7 @@ emit program'@(IR.Program program) =
     <> imports usesFmt shape.defects
     <> "func waxwingAdd(a int32, b int32) int32 { return a + b }\n\n"
     <> (if usesOperator Minus program' then subtractionHelper else "")
+    <> (if usesOperator Times program' then multiplicationHelper else "")
     <> (if needsBoolHelper program' || records.bool then boolHelper else "")
     <>
       ( if shape.context then runtime <> effectDeclarations program.effects

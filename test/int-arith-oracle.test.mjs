@@ -8,7 +8,9 @@
 // (Task 3) a minimal rendering drops the parentheses of a left-nested
 // `-` and keeps those of a right-nested one, so a wrong grouping of a
 // chain holding `-` changes the value in general; an unparenthesized `+`
-// chain's grouping is still not pinned structurally here.
+// chain's grouping is still not pinned structurally here. With `*`
+// (Task 4) a minimal rendering also drops the parentheses of a `*`
+// beneath `+` or `-`, so a wrong precedence changes the value in general.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runGoBatch } from './go-batch.mjs';
@@ -17,7 +19,7 @@ import {
   wraps
 } from './int-arith-oracle.mjs';
 
-const ops = ['+', '-'];
+const ops = ['+', '-', '*'];
 const seed = 1;
 const literalCount = 200;
 const parameterCount = 50;
@@ -83,6 +85,27 @@ test('the renderings keep only the parentheses `-` needs', () => {
   const mixed = binary('-', leaf(1), binary('+', leaf(2), leaf(3)));
   assert.equal(render(mixed, { minimal: true }), '1 - (2 + 3)');
   assert.equal(evaluate(mixed), -4n);
+});
+
+test('the model wraps `*` at the int32 bounds', () => {
+  const product = (left, right) =>
+    evaluate(binary('*', leaf(left), leaf(right)));
+  assert.equal(product(65536, 65536), 0n);
+  assert.equal(product(-2147483648, -1), -2147483648n);
+  assert.equal(product(2147483647, 2), -2n);
+  assert.equal(product(2147483647, 2147483647), 1n);
+  assert.equal(product(-7, 6), -42n);
+});
+
+test('the renderings keep only the parentheses `*` needs', () => {
+  const tree = binary('*', binary('+', leaf(2), leaf(3)),
+    binary('*', leaf(4), leaf(-5)));
+  assert.equal(render(tree), '(2 + 3) * (4 * -5)');
+  assert.equal(render(tree, { minimal: true }), '(2 + 3) * (4 * -5)');
+  const beneath = binary('-', binary('*', leaf(2), leaf(3)),
+    binary('*', leaf(4), leaf(5)));
+  assert.equal(render(beneath, { minimal: true }), '2 * 3 - 4 * 5');
+  assert.equal(evaluate(beneath), -14n);
 });
 
 test('the renderings keep only the parentheses `+` needs', () => {

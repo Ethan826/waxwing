@@ -41,6 +41,7 @@ children path = case _ of
   Construct _ _ arguments → indexed "Construct" "args" arguments
   Arith _ (Binary Plus left right) → pair "Add" left right
   Arith _ (Binary Minus left right) → pair "Sub" left right
+  Arith _ (Binary Times left right) → pair "Mul" left right
   Concat _ left right → pair "Concat" left right
   Interpolate _ parts → indexed "Interpolate" "parts" parts
   Compare _ _ left right → pair "Compare" left right

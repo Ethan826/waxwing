@@ -11,9 +11,10 @@
 const name = value => value.constructor.name;
 const stepsOf = path => path.steps.map(step => step.value0);
 // `+` is `Arith (Binary Plus l r)` at the step `Add`, `-` is `Binary
-// Minus` at `Sub`. The resolved and the checked tree must hold the same
-// operator; another operator fails closed.
-const arithSteps = { Plus: 'Add', Minus: 'Sub' };
+// Minus` at `Sub` and `*` is `Binary Times` at `Mul`. The resolved and
+// the checked tree must hold the same operator; another operator fails
+// closed.
+const arithSteps = { Plus: 'Add', Minus: 'Sub', Times: 'Mul' };
 const arithStep = (found, made) => {
   const operator = name(found.value0);
   if (name(found) !== 'Binary' || name(made) !== 'Binary'

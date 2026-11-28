@@ -1,8 +1,9 @@
-// D001 Int arithmetic regression probes (plan Task 3, binary `-`),
-// imported through test/regression-probes.mjs; the rows are in
+// D001 Int arithmetic regression probes (plan Task 3, binary `-`; Task 4,
+// `*`), imported through test/regression-probes.mjs; the rows are in
 // scripts/regression-arith.mjs. Each uses only the compiler under test,
 // passed in the context.
 import { generatedMinus, operatorOf } from './int-minus-generated.mjs';
+import { generatedTimes } from './int-times-generated.mjs';
 
 const fail = message => {
   console.error(message);
@@ -47,6 +48,28 @@ export const arithProbes = {
     const operator = operatorOf(await generatedMinus(context.load));
     if (operator !== 'Minus') {
       fail(`sub-generated-as-plus: generated as ${operator}`);
+    }
+    detected(context);
+  },
+  // Task 4, `*`. With the levels swapped `2 + 3 * 4` prints 20.
+  'mul-precedence': prints(main('2 + 3 * 4'), '14\n',
+    '`*` did not bind tighter than `+`'),
+  'mul-inline': prints(main('65536 * 65536'), '0\n', '`*` did not wrap'),
+  'mul-check-right': context => {
+    const result = context.compile(main('1 * true'));
+    const found = result instanceof context.Left
+      ? context.wire(result.value0) : null;
+    if (found === null) fail('mul-check-right: `1 * true` was accepted');
+    if (found.code !== 'E_TYPE') {
+      fail(`mul-check-right: \`1 * true\` rejected with ${found.code}`);
+    }
+    detected(context);
+  },
+  // The generator's checked `x * 2` (test/int-times-generated.mjs).
+  'mul-generated-as-plus': async context => {
+    const operator = operatorOf(await generatedTimes(context.load));
+    if (operator !== 'Times') {
+      fail(`mul-generated-as-plus: generated as ${operator}`);
     }
     detected(context);
   }

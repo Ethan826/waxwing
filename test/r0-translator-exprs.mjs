@@ -8,7 +8,8 @@ import { call, construct, ctorRef, flush, functionRef }
 import { Maybe, R, translate } from './r0-translator-types.mjs';
 import { effectRules } from './r0-translator-effects.mjs';
 import { recordRules } from './r0-translator-records.mjs';
-import { Binary, Minus, Plus } from '../output/Domain.Arithmetic/index.js';
+import { Binary, Minus, Plus, Times }
+  from '../output/Domain.Arithmetic/index.js';
 
 const site = (path, rule, span) => ({ path, rule, span, kind: 'body' });
 const res = (cx, here) =>
@@ -26,14 +27,15 @@ const child = (cx, env, path, node) => (expression, ...steps) =>
   cx.expr(cx, expression, at(path, node, ...steps), env);
 
 // E7 reads `Arith (Binary op l r)`: `+` under the step `Add`, the name
-// its paths were pinned with, and `-` under `Sub` (recorder-rules.md E7);
-// any other operator throws, as an unknown node.
-const arithSteps = [[Plus, 'Add'], [Minus, 'Sub']];
+// its paths were pinned with, `-` under `Sub` and `*` under `Mul`
+// (recorder-rules.md E7); any other operator throws, as an unknown node.
+const arithSteps = [[Plus, 'Add'], [Minus, 'Sub'], [Times, 'Mul']];
 const arithStep = e => {
   const found = e.value1 instanceof Binary
     && arithSteps.find(([operator]) => e.value1.value0 instanceof operator);
   if (found) return found[1];
-  throw new Error(`r0-translator: not a Plus or Minus: ${String(e.value1)}`);
+  throw new Error('r0-translator: not a Plus, Minus or Times: '
+    + String(e.value1));
 };
 const arithOperands = e => [e.value1.value1, e.value1.value2];
 const concatOperands = e => [e.value1, e.value2];

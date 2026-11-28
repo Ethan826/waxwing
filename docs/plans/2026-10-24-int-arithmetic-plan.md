@@ -9,8 +9,9 @@ by the author 2026-10-25, subject to a closure (an unparenthesized `+`
 chain grouping test with detection, and recorded verification; see
 docs/progress.md). Task 3 authorized 2026-11-26 (its R0 stack steps
 included, since the R0 stack is now on main) and implemented, unlanded
-(docs/progress.md, "D001 Task 3"). Tasks 4-7 stay held pending a
-scoped authorization.
+(docs/progress.md, "D001 Task 3"). Task 4 authorized 2026-11-27 (its
+R0 steps included) and implemented, unlanded (docs/progress.md, "D001
+Task 4"). Tasks 5-7 stay held pending a scoped authorization.
 
 **Rulings (2026-10-24; design section 9).** `-`, `*` and unary minus
 proceed in isolation; division is deferred and zero-on-divide is

@@ -39,6 +39,8 @@ punctuation = case _ of
   ';' → true
   '+' → true
   '-' → true
+  -- `**` is two `*` tokens: no pair table names `*` (D001 design §4).
+  '*' → true
   '|' → true
   '{' → true
   '}' → true

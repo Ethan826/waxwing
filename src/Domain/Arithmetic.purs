@@ -15,10 +15,10 @@ import Prelude
 import Data.Foldable (class Foldable)
 import Data.Traversable (class Traversable)
 
--- `+` and `-` (plan Task 3); Task 4 adds `Times`. Each case over the
+-- `+` and `-` (plan Task 3) and `*` (Task 4). Each case over the
 -- operators names every one, with no wildcard, so a new operator fails to
 -- compile wherever its meaning must be decided.
-data BinaryOp = Plus | Minus
+data BinaryOp = Plus | Minus | Times
 
 -- Operands in written order, which is evaluation order (left then right).
 data Arithmetic e = Binary BinaryOp e e
@@ -30,4 +30,6 @@ derive instance traversableArithmetic ∷ Traversable Arithmetic
 
 -- The operands, left to right.
 operands ∷ ∀ e. Arithmetic e → Array e
-operands (Binary _ left right) = [ left, right ]
+operands (Binary Plus left right) = [ left, right ]
+operands (Binary Minus left right) = [ left, right ]
+operands (Binary Times left right) = [ left, right ]

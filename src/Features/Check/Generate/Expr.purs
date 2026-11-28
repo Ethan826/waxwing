@@ -135,12 +135,14 @@ expr context path found = do
       labels
 
 -- E7 covers every Int operator with one rule number (design §6): `+`
--- keeps the path step `Add` its paths were pinned with, `-` is `Sub`.
--- Named per operator, so a new one fails to compile here.
+-- keeps the path step `Add` its paths were pinned with, `-` is `Sub`
+-- and `*` is `Mul`. Named per operator, so a new one fails to compile
+-- here.
 arithmeticStep ∷ BinaryOp → String
 arithmeticStep = case _ of
   Plus → "Add"
   Minus → "Sub"
+  Times → "Mul"
 
 -- The checked node keeps the operator the resolved node was written with.
 arithmeticOf ∷ BinaryOp → Checked.Expr → Checked.Expr → Checked.Node

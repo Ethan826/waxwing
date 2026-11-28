@@ -60,6 +60,14 @@ const single = {
       source: before + ' - 1;', at: before.length + 1, text: '-',
       output: `${1 - d}\n`
     };
+  },
+  // `*` groups left on its own level (D001 plan, Task 4).
+  'times-chain': d => {
+    const before = main('Int') + '1' + ' * 1'.repeat(d - 1);
+    return {
+      source: before + ' * 1;', at: before.length + 1, text: '*',
+      output: '1\n'
+    };
   }
 };
 
@@ -87,6 +95,17 @@ const mixed = {
     return {
       source: before + 'E' + ')'.repeat(d) + ';', at: before.length,
       text: 'E', output: `${'N('.repeat(a)}E${')'.repeat(a)}\n`
+    };
+  },
+  // `1` and k copies of ` + 1 * 1` (D001 plan, Task 4): the first
+  // product is nested once as a `+` operand and once more under its `*`,
+  // and each later `+` pushes it one deeper, so it reaches 2 + (k − 1) =
+  // k + 1 = d. One past, the last `+` pushes it over the limit.
+  'sum-of-products': d => {
+    const before = main('Int') + '1' + ' + 1 * 1'.repeat(d - 2);
+    return {
+      source: before + ' + 1 * 1;', at: before.length + 1, text: '+',
+      output: `${d}\n`
     };
   },
   // `(m) < (m)` with m a match j deep: 2 + j = d. One past, the left

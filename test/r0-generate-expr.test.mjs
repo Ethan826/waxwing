@@ -153,6 +153,18 @@ test('E14, E15 under `-`: the same entries at Sub/left and Sub/right',
       eq(arrow, fun([B('Int')], res(['Sub', 'right'])))]]);
   });
 
+// D001 Task 4: `*` is E7 with `+`'s entries (recorder-rules.md E7), its
+// operands at the step `Mul`.
+test('E7 for `*`: the entries of `+`, operand paths at Mul', () => {
+  const problem = pinned('fn f(x: Int): Int = x * 2;', 'f', 'E7',
+    [0, 1].map(index => ['b', ['body'], index, eq(B('Int'), B('Int'))]));
+  for (const side of ['left', 'right']) {
+    const entry = [{ root: 'body', steps: ['Mul', side] }, B('Int')];
+    assert.ok(problem.types.some(found => isDeepStrictEqual(found, entry)),
+      `types at Mul/${side}: ${JSON.stringify(problem.types)}`);
+  }
+});
+
 test('E13: unannotated param k, annotated with its definedness atom', () => {
   const problem = pinned('fn f(): (Int) -> Bool = fn(x, _: Bool) => true;',
     'f', 'E13', [['b', ['body'], 0, eq(B('Bool'), B('Bool'))]]);

@@ -44,7 +44,8 @@ pattern     = "_" | lower | upper, [ "(", pattern, { ",", pattern }, ")" ]
             | integer | "true" | "false" | recordpat ;
 comparison  = addition, [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ),
               addition ] ;
-addition    = atom, { ( "+" | "-" | "++" ), atom } ;
+addition    = term, { ( "+" | "-" | "++" ), term } ;
+term        = atom, { "*", atom } ;
 atom        = primary, { "(", [ arguments ], ")" } ;
 primary     = integer | "true" | "false" | identifier | text
             | "(", expression, ")" ;
@@ -164,13 +165,17 @@ coverage.test.mjs compares with a brute-force oracle).
 Evaluation is strict, operands and arguments left to right; `if` and `match`
 evaluate the scrutinee/condition and only the selected branch. Arms are tried
 in order. Deep structures work: an 8192-element list built by doubling sums,
-prints and compares correctly (adt-match, adt-print, adt-order). Int addition
-and subtraction wrap modulo 2^32: `-2147483648 - 1` is 2147483647
-(int-minus, int-arith-oracle).
+prints and compares correctly (adt-match, adt-print, adt-order). Int addition,
+subtraction and multiplication wrap modulo 2^32: `-2147483648 - 1` is
+2147483647 and `65536 * 65536` is 0 (int-minus, int-times,
+int-arith-oracle). `*` binds tighter than `+` and `-` and groups left, so
+`2 + 3 * 4` is 14; `**` is two `*` tokens, so `2 ** 3` is E_SYNTAX
+(int-times).
 
-Comparison. `==`, `!=`, `<`, `<=`, `>`, `>=` bind looser than `+` and do not
-chain: `a < b < c` and `a == b == c` are E_SYNTAX `Comparisons do not chain`
-at the second operator. `if` and `match` operands need parentheses. The span
+Comparison. `==`, `!=`, `<`, `<=`, `>`, `>=` bind looser than `+`, `-` and
+`*` and do not chain: `a < b < c` and `a == b == c` are E_SYNTAX
+`Comparisons do not chain` at the second operator. `if` and `match`
+operands need parentheses. The span
 of a comparison runs from its left to its right operand. Both operands are
 evaluated, left then right, before comparing; there is no short circuit
 (compare, adt-order). The order is one structural total order on well-formed
@@ -581,7 +586,8 @@ escape   = '\', [ hashes ], ( 'n' | 't' | 'r' | '"' | '\' | '$'
          | 'u', '{', hex, { hex }, '}' ) ;
 hole     = "$", [ hashes ], "{", expression, "}" ;
 primary  = ... | text ;
-addition = atom, { ( "+" | "-" | "++" ), atom } ;
+addition = term, { ( "+" | "-" | "++" ), term } ;
+term     = atom, { "*", atom } ;
 ```
 
 Ordinary literals (text-literal, text-lex). `"…"` is one line. The escapes
@@ -609,8 +615,9 @@ a's effects first. Holes share the parser's nesting budget (below).
 
 Joining and comparison (text-concat, text-print). `a ++ b` takes Text on
 both sides, is left-associative and has the precedence of `+`, so it binds
-tighter than comparison and looser than application. It is not a special
-case of `+`: `1 + "a"` is an ordinary type error, and `1 + 2 ++ "x"` is
+tighter than comparison and looser than `*` and application. It is not a
+special case of `+`: `1 + "a"` is an ordinary type error, and
+`1 + 2 ++ "x"` is
 `Expected Text, found Int` at `1 + 2`. `== != < <= > >=` compare Text by
 Unicode code point, lexicographically, not by UTF-16 unit: U+1F600 sorts
 after U+FFFD. Go's string order is bytewise, which on valid UTF-8 is exactly
@@ -797,7 +804,7 @@ syntax error at the `.`. `e { name = n, age = a }` copies `e` with those
 fields replaced; it never adds a field or changes a field's type (`p {
 age = "x" }` is `Expected Int, found Text` at `"x"`). Calls, accesses and
 updates are postfix at one level, left to right, and bind tighter than
-`|>`, `+` and comparisons: `f(x) { name = n }.name` is `((f(x)) { name =
+`|>`, `*`, `+` and comparisons: `f(x) { name = n }.name` is `((f(x)) { name =
 n }).name`. An update needs `name =`, so `match r { a = 1 } { … }` updates
 its scrutinee and a match arm `a => …` is unchanged. Reading a field the
 record cannot have is E_TYPE `age is not a field of { name: Text }` at the
@@ -977,8 +984,8 @@ effects (R009).
 Nesting. One declaration body may nest at most 128 levels (ADR 006,
 Format.Parse.Grammar `nestingLimit`). A level is a parenthesized expression,
 an `if` condition or branch, a `match` scrutinee or arm body, a call or
-constructor argument, a constructor-pattern field, a `+`, `|>` or
-comparison operand, a `++` operand (it counts like `+`), an interpolation
+constructor argument, a constructor-pattern field, a `+`, `-`, `*`, `|>`
+or comparison operand, a `++` operand (it counts like `+`), an interpolation
 hole's expression, or (FN001) a lambda body or the parameter side of an
 arrow; a postfix application chain nests its callee once (ADR 006,
 fn-depth), and so does each record access or update (R001), while a record

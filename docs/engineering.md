@@ -603,6 +603,12 @@ adding a bypass allowlist.
   `sub-helper-missing` (the helper never emitted), `sub-check-right` (the
   right operand's Int check skipped for `-`) and `sub-generated-as-plus`
   (the R0 generator building `+` for `-`);
+- D001 Task 4 (`*`) adds four rows there: `mul-precedence` (the `+` and
+  `*` levels swapped, so `2 + 3 * 4` prints 20), `mul-inline` (`*`
+  emitted inline, so Go folds and rejects `65536 * 65536`),
+  `mul-check-right` (the right operand's Int check skipped for `*`) and
+  `mul-generated-as-plus` (`sub-generated-as-plus`'s defect, probed on
+  `x * 2`);
 - R001 (records, ADR 013) adds sixteen regression rows, in
   scripts/regression-r001.mjs with probes in test/regression-r001.mjs:
   `r001-print-ground` (no ground-type printable check: the probe must see

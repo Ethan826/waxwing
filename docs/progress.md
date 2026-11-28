@@ -1,5 +1,126 @@
 # Bootstrap evidence and current checkpoint
 
+## D001 Task 4: `*` on Int (2026-11-28)
+
+Authorized 2026-11-27 as plan Task 4 with its R0 steps
+(docs/plans/2026-10-24-int-arithmetic-plan.md); implemented on
+d001-times from Task 3's fcc25e82, not landed. `*` is a new
+single-character token (Format.Lex.Chars `punctuation`); no pair table
+names it, so `**` lexes as two `*` tokens. `BinaryOp` gains `Times`.
+The parser's new `multiplicative` level (`chainLeftAny [ "*" ]` over
+`atom`, until Task 5 adds `unary`) sits beneath `additive`, so `*`
+binds tighter than `+`, `-` and `++` and groups left; comparison and
+its right operand reach it through `additive`. Go emits
+`waxwingMul(a, b)`, and the helper only when the program multiplies
+(`usesOperator Times`), so programs without `*` keep their Go. R0: E7
+covers `Mul l r` with `+`'s entries (recorder-rules.md amended); the
+generator, the static walk, the static rules and the read-back name
+`Times` with the path step `Mul`, and the four JavaScript mirrors
+accept `Times` under `Mul` and still throw on anything else.
+
+The pinned corpus program
+docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw
+(`fn main(): Int = 2 * 3;`), E_LEX before, now compiles, resolves and
+is checked, adding one program and one declaration to every
+corpus-wide R0 count. The owner ruled this admission expected
+(2026-11-27); the coordinator re-pins the affected pins in a separate
+commit, each checked against n4's own contribution. The implementing
+session moved no pin.
+
+Tests: test/int-times.test.mjs (values, wrap with literals and
+parameters, precedence against `+`, `-`, `++` and comparison,
+evaluation order `p(1) - p(2) * p(3)`, the helper on use, `**` lexing
+and E_SYNTAX, `2 *` E_SYNTAX, E_TYPE and E_INTEGER rows),
+test/int-times-r0.test.mjs (the generator's checked `x * 2` holds
+`Binary Times`, read through test/int-times-generated.mjs; the
+read-back and the static walk at `Mul`),
+test/int-times-mirrors.test.mjs (the translator's E7 at `Mul` equal to
+the generator's, the census walk's operands, the elaboration mirror at
+`Mul` and its refusal of `Times` beside `Plus` or `Minus`), a row in
+test/r0-generate-expr.test.mjs, the oracle's `*` (level 2, left), and
+the depth forms `times-chain` and `sum-of-products`. Regression rows
+in scripts/regression-arith.mjs: `mul-precedence`, `mul-inline`,
+`mul-check-right` and `mul-generated-as-plus`.
+
+Left as they were: the editor grammar
+(scripts/editor-grammar-generate.mjs) names no `*` operator, so `*` is
+not highlighted; it was outside the task's files. The `'*'` in
+scripts/differential-corpus.mjs `atoms` is data the soups draw from;
+it stays (only its comment changed), because moving it would change
+every seeded corpus, and the list's comment covers punctuation too.
+
+Verified in the implementing session: `node scripts/build.mjs`,
+`purs-tidy check src tools/style/src` and `node scripts/width.mjs`
+exit 0. No test, verify, regression row or `npm run perf` ran in the
+session (the sandbox allows only those three commands); the
+coordinator's results go here before review.
+
+`operands` (Domain.Arithmetic) now names each operator (review 1, F1).
+
+The `mul-precedence`, `mul-inline` and `mul-check-right` probes now
+require their own defect's outcome (review 2, F2).
+
+### Coordinator's checks, round 1 (2026-11-28)
+
+Run by the coordinator outside the sandbox on the implement step's tree
+(fcc25e82-dirty), load1 4 to 9. Logs:
+~/Desktop/waxwing-checks/20261128-063501 (verify).
+- Verify, parallel phase: 3598/3600. The two failures are the
+  activation gate's src-freshness tests ("criteria 5 and 6 see a record
+  stale against src", "the spec's report block is the script's
+  headings"). They compare git HEAD's src (fcc25e82, Task 3's commit)
+  with records 13, stale since Task 3 and held until Tasks 4 and 5 are
+  done (owner, 2026-11-27); not caused by this change. Verify stops
+  there, so the coordinator ran the remaining phases separately.
+- Serial phase (`node --test --test-concurrency=1` over every
+  `*.serial.test.mjs`): 224/245. All 21 failures are pin moves from
+  n4-multiplication.wxw's admission (ruling 8), each +1 or a key set
+  gaining exactly n4: first-diagnostic (n4 moved); problems and
+  effects pins (n4 and n4#main added); census (resolved 995, accepted
+  752, declarations 3062, compiling 2824, inAccepted 2444, one order
+  class 107); cx-corpus (3062, 3062); record-corpus (3072); elab-corpus
+  Sc 3062, T1 2591, T2 compared 2591 exact 2546; RT8 (3068, agree
+  Solved 2486, Witnessed 2812); window (all 3072, compiling 755,
+  withDeclarations 999, agree Solved 2477) and its two reconciliations
+  (752; agree Solved 2486); compat skipped 143, drift packages
+  2813/2821 with effectHoles and g0Both +1 each; differential 2813;
+  images and package corpus candidates 2824; t2-honest observation
+  "candidates 2824, pinned 2823"; trace-inert gains n4#main. No
+  JavaScript mirror threw and no test failed on anything but a pinned
+  count or key set. The coordinator re-pins these after the commit
+  (ruling 8), checking each aggregate against n4's own tally.
+- Regression phase (`WAXWING_REGRESSION_JOBS=1 node
+  scripts/regression.mjs`): 549/550, the four `mul-*` rows included.
+  `r001-record-order` failed with no proof result: its isolated copy's
+  PureScript build was killed by a signal (status null) while
+  compiling an unrelated module, under load from other work. Rerun
+  alone: "fixed compiler passes; restored defect fails". So 550/550.
+- Test first: in an rsync copy with `src/` replaced by fcc25e82's and
+  rebuilt, int-times.test.mjs, int-times-r0.test.mjs and
+  int-times-mirrors.test.mjs ran 25 tests, all failing for the right
+  reason (E_LEX at the `*`; `Times` undefined for the R0 tests).
+
+### Coordinator's checks, round 2 (2026-11-28)
+
+After correction 1 (`operands` names each operator), on the corrected
+tree, load1 5 to 7; log ~/Desktop/waxwing-checks/20261128-080222.
+Parallel 3598/3600, the same two activation-gate src-freshness tests
+as round 1. Serial 224/245, the same 21 failing tests as round 1, all
+n4 pin moves (compared by name). Regression phase 550/550 (jobs 1), no
+rerun needed.
+
+### Coordinator's checks, round 3 (2026-11-28)
+
+After correction 2 (the three `mul-*` probes require their own
+defect's outcome; no src change since round 2), log
+~/Desktop/waxwing-checks/20261128-090330. Parallel 3598/3600, the same
+two activation-gate src-freshness tests. Regression phase 550/550
+(jobs 1): `mul-precedence`, `mul-inline` and `mul-check-right` each
+"fixed compiler passes; restored defect fails" with the tightened
+messages (the defect's output `"20\n"`; Go's int32 overflow; the
+program accepted). The serial phase was not rerun: no src or serial
+test changed since round 2's 224/245 (the 21 n4 pin moves).
+
 ## D001 Task 3: binary `-` on Int (2026-11-26)
 
 Authorized 2026-11-26 as plan Task 3 with its R0 steps

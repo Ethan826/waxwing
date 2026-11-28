@@ -116,15 +116,26 @@ spanBetween first second =
 -- it is binary: `5 -1` is `5 - 1` (design §4). Where an operand is
 -- expected, `-` and digits stay one literal (Format.Parse.Literal).
 additive ∷ Parser Expr → Parser Expr
-additive inner = chainLeftAny [ "+", "-", "++" ] operation (atom inner)
+additive inner = chainLeftAny [ "+", "-", "++" ] operation
+  (multiplicative inner)
   where
   operation operator
     | operator == "+" = arithmetic Plus
     | operator == "-" = arithmetic Minus
     | otherwise = concatenation
-  arithmetic operator left right =
-    Arith (spanBetween left right) (Binary operator left right)
   concatenation left right = Concat (spanBetween left right) left right
+
+-- `*` binds tighter than `+`, `-` and `++` and groups left, so
+-- `2 + 3 * 4` is `2 + (3 * 4)` and `2 * 3 * 4` is `(2 * 3) * 4` (design
+-- §3). Its operands are atoms until unary minus adds a level (Task 5).
+multiplicative ∷ Parser Expr → Parser Expr
+multiplicative inner = chainLeftAny [ "*" ] (const (arithmetic Times))
+  (atom inner)
+
+-- A binary Int operation spanning its operands.
+arithmetic ∷ BinaryOp → Expr → Expr → Expr
+arithmetic operator left right =
+  Arith (spanBetween left right) (Binary operator left right)
 
 conditional ∷ Parser Expr → Parser Expr
 conditional inner = ifOf <$> expect "if" <*> inner <* expect "then" <*> inner

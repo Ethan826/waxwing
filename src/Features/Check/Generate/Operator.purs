@@ -51,8 +51,8 @@ import Features.Check.Generate.Node
 
 type Binary = Checked.Expr → Checked.Expr → Checked.Node
 
--- E7 (`Add` and `Sub`, Int) and E8 (`Concat`, Text): `eq τ_l b`,
--- `eq τ_r b`.
+-- E7 (`Add`, `Sub` and `Mul`, Int) and E8 (`Concat`, Text):
+-- `eq τ_l b`, `eq τ_r b`.
 arithmetic
   ∷ ∀ s
   . Recur s

@@ -20,10 +20,12 @@ const halfWordBits = 16;
 
 // The operator table: precedence level (higher binds tighter), the
 // association of a chain, and the exact operation on BigInts. Later tasks
-// add rows; `+` and `-` share one level today (design section 3).
+// add rows; `+` and `-` share one level and `*` binds tighter (design
+// section 3).
 export const operators = {
   '+': { level: 1, association: 'left', exact: (left, right) => left + right },
-  '-': { level: 1, association: 'left', exact: (left, right) => left - right }
+  '-': { level: 1, association: 'left', exact: (left, right) => left - right },
+  '*': { level: 2, association: 'left', exact: (left, right) => left * right }
 };
 
 const powers = Array.from({ length: largestPower - smallestPower + 1 },
