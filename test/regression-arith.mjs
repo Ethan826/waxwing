@@ -37,9 +37,9 @@ export const arithProbes = {
     const result = context.compile(main('1 - true'));
     const found = result instanceof context.Left
       ? context.wire(result.value0) : null;
-    if (found === null || found.code !== 'E_TYPE') {
-      fail(`sub-check-right: \`1 - true\` was accepted: `
-        + `${JSON.stringify(found)}`);
+    if (found === null) fail('sub-check-right: `1 - true` was accepted');
+    if (found.code !== 'E_TYPE') {
+      fail(`sub-check-right: \`1 - true\` rejected with ${found.code}`);
     }
     detected(context);
   },

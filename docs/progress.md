@@ -1,5 +1,18 @@
 # Bootstrap evidence and current checkpoint
 
+## D001 follow-ups: `sub-*` probes and the design's migration (2026-11-28)
+
+The `sub-*` regression rows (Task 3) now pass only on their own
+defect's outcome, as review 2 of Task 4 required of the `mul-*` rows:
+`sub-operands` the printed `"3\n"`, `sub-inline` Go's constant
+overflow, `sub-helper-missing` Go's `undefined: waxwingSub`, and
+`sub-check-right` an accepted program (another diagnostic code now
+fails with its own message). Needles and replacements are unchanged.
+The five rows: 5/5 "fixed compiler passes; restored defect fails".
+The design note's ruling on `with H B` gains a dated correction:
+`with h (-1)` reads `h(-1)` as the handler, so `with h { -1 }` is the
+only migration (ADR 016).
+
 ## D001 Task 4: `*` on Int (2026-11-28)
 
 Authorized 2026-11-27 as plan Task 4 with its R0 steps

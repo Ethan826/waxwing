@@ -19,7 +19,8 @@ export const arithRows = [
     name: 'sub-operands', file: expression, needle: subtraction,
     replacement: 'subtraction left right = "waxwingSub(" <> right <> ", " '
       + '<> left <> ")"',
-    probe: 'sub-operands', message: /sub-operands: `-` operands swapped/
+    probe: 'sub-operands',
+    message: /sub-operands: `-` operands swapped: "3\\n"/
   },
   {
     // `-` emitted inline: Go folds the constant `INT_MIN - 1` and
@@ -27,7 +28,8 @@ export const arithRows = [
     name: 'sub-inline', file: expression, needle: subtraction,
     replacement: 'subtraction left right = "(" <> left <> " - " <> right '
       + '<> ")"',
-    probe: 'sub-inline', message: /sub-inline: `-` did not wrap/
+    probe: 'sub-inline',
+    message: /sub-inline: `-` did not wrap: ".*overflows/
   },
   {
     // The helper never emitted, though calls to it are: Go cannot build.
@@ -39,7 +41,8 @@ export const arithRows = [
     replacement: '    <> (if usesOperator Minus program\' && false then'
       + ' subtractionHelper else "")\n',
     probe: 'sub-helper-missing',
-    message: /sub-helper-missing: a program using `-` did not build/
+    message: new RegExp('sub-helper-missing: a program using `-` did not '
+      + 'build: ".*undefined: waxwingSub')
   },
   {
     // The right operand's Int requirement skipped for `-` only, in the
