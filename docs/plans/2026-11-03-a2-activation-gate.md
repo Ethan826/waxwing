@@ -156,8 +156,11 @@ Check:
   ForcedTail`.
 - The pin's `explanations` must be a list. The report prints it.
 
-Measured: met. Both denominators hold §18.157's figures, 3 named
-`RequirementUnjudged` and the four ForcedTail by name. The pin's
+Measured: met. Both denominators depart from §18.157's figures by one
+admitted program, n4-multiplication.wxw (corpus loader 2824 candidates,
+floor 2806; effect pin 2833, floor 2814), and the status's `repin`
+cites §18.204, which names them; 3 named `RequirementUnjudged` and the
+four ForcedTail by name. The pin's
 explanations are none. The pin was written by
 scripts/r0-t2-honest-pin.mjs at b0d20c1. That script writes only when
 §18.155 (7)'s admission holds, so no `Malformed` and no unapproved
@@ -371,18 +374,23 @@ Task 16 Step 1 describes, made with r0-results-diff on the dumps. The
 gate checks that the comparison was recorded. Whether the moves are
 acceptable is for the author to rule.
 
-Measured on 2026-11-24: met. The status cites
-test/fixtures/r0/t2-minting-comparison13.json, the repeat at 257f0bee,
-where `main` was merged into Scope A and `Add` became `Arith` (records
-12, at 4372ce35, went stale with that src change; records 11, at
-ff5e90f8, with a source restyle). The results dump is byte-identical
-to Scope A's final dump, so the record equals records 12 but for its
-commit. Comparison 10's moved rows are unchanged
+Measured on 2026-11-29: met. The status cites
+test/fixtures/r0/t2-minting-comparison14.json, the repeat at b3b28a07,
+after the Int arithmetic (D001 Tasks 3 to 7), R020 and the rule-name
+change (records 13, at 257f0bee, went stale with those src changes;
+records 12, at 4372ce35, with the integration of main; records 11, at
+ff5e90f8, with a source restyle). Of the 3,071 declarations both dumps
+hold, only R020's probe moves, in its `today` message; n4's
+declaration is added. Both are listed, with their rulings, in
+research/r0-scope-a/later-movements.json and accepted only on an exact
+match of the whole row (its `later` section; owner ruling 2026-11-29),
+so the record equals records 13 but for its commit and that section.
+Comparison 10's moved rows are unchanged
 (census 0, window 16, rt8 15, shadow 16), and 593 declarations move by
 Scope A, none of them among those, each checked against the two Scope A
 allowlists (its `scopeA` section; research/r0-scope-a/movement-check.mjs
 and comparison11.mjs). Its `commit` is
-257f0bee1ef7199372c1e8a4aeb6654ec0e825bd, and src is unchanged since.
+b3b28a077cb59e435c46955e61f8ab3e395cbc6b, and src is unchanged since.
 Whether the moves are acceptable is the author's to rule.
 
 ### 6. Performance qualified, read-back and validator apart
@@ -409,10 +417,10 @@ Measured on 2026-11-04 (3cad78cd): not met. There is no budget
 ruling and there are no budget figures, so the report lists the
 missing ruling, the missing figures and each of the four budgets the
 status lacks. A measurement is recorded:
-test/fixtures/r0/t2-performance-13.json, measured at 257f0bee
-(2026-11-24; read-back CPU ×2.36, RSS ×1.11; validator CPU ×2.06, RSS
-×0.96), with its conditions and both parts. Its `commit` is
-257f0bee1ef7199372c1e8a4aeb6654ec0e825bd, and src is unchanged since.
+test/fixtures/r0/t2-performance-14.json, measured at b3b28a07
+(2026-11-29; read-back CPU ×2.33, RSS ×1.12; validator CPU ×2.07, RSS
+×1.06), with its conditions and both parts. Its `commit` is
+b3b28a077cb59e435c46955e61f8ab3e395cbc6b, and src is unchanged since.
 The budgets are approved (§18.168) and its figures are within them; the
 source identity check passes. The attribution of the
 failed perf files (test/fixtures/r0/t2-perf-attribution.json) is not

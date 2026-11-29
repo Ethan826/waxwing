@@ -22,9 +22,14 @@ const text = value => JSON.stringify(value);
 const violations = [...check.violations];
 let minting = 0;
 let scopeA = 0;
+const later = new Set(check.laterMovements ?? []);
 for (const at of new Set([...Object.keys(pre), ...Object.keys(now)])) {
   const mintingMove = text(pre[at]) !== text(ten[at]);
   const scopeMove = text(ten[at]) !== text(now[at]);
+  if (later.has(at)) {
+    if (mintingMove) violations.push(`${at}: later and minting move`);
+    continue;
+  }
   if (mintingMove && scopeMove) violations.push(`${at}: moved in both`);
   else if (mintingMove) minting += 1;
   else if (scopeMove) scopeA += 1;
@@ -44,9 +49,14 @@ const result = {
     recoveries: check.recoveries, listedMovements: check.listedMovements,
     allowlists: ['research/r0-scope-a/in-scope-stage0.json',
       'research/r0-scope-a/impl1-movements.json'],
-    check: 'research/r0-scope-a/movement-check.mjs', declarations: scopeA }
+    check: 'research/r0-scope-a/movement-check.mjs', declarations: scopeA },
+  ...(later.size === 0 ? {} : { later: { declarations: [...later].sort(),
+    allowlist: 'research/r0-scope-a/later-movements.json',
+    ruling: 'each entry\'s own ruling; accepted on an exact match of the'
+      + ' whole dump row (records 14, owner 2026-11-29)' } })
 };
-console.log(JSON.stringify({ minting, scopeA, violations }, null, 1));
+console.log(JSON.stringify({ minting, scopeA, later: later.size,
+  violations }, null, 1));
 if (violations.length === 0)
   writeFileSync(out, `${JSON.stringify(result, null, 1)}\n`);
 process.exitCode = violations.length === 0 ? 0 : 1;

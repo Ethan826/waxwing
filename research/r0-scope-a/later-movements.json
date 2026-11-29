@@ -1,0 +1,56 @@
+{
+ "about": "Movements after Scope A, each authorized by its own ruling, that research/r0-scope-a/movement-check.mjs accepts only on an exact match of the whole dump row, before and after (null: absent). Owner ruling 2026-11-29 (records 14). Anything moving and not listed here, in impl1-movements.json or as a Scope A recovery is a violation.",
+ "movements": [
+  {
+   "at": "docs/plans/2026-10-21-c001-explicit/baseline/n4-multiplication.wxw#main",
+   "ruling": "D001 Task 4: `*` lexes, so n4-multiplication.wxw compiles and resolves (owner ruling 2026-11-27; dossier §18.204)",
+   "old": null,
+   "new": {
+    "today": "compiles",
+    "r0": {
+     "verdict": "Solved",
+     "attempt": "Accepted"
+    },
+    "rt8": "agree: Solved",
+    "window": null,
+    "blockers": [],
+    "compiles": true,
+    "categories": []
+   }
+  },
+  {
+   "at": "inline:r020#main",
+   "ruling": "R020: a broken row fact at a field use renders as Require renders it (owner ruling 2026-11-28, option (a)); only today's message moves",
+   "old": {
+    "today": {
+     "code": "E_TYPE",
+     "text": "x is not a field of { ..._ }"
+    },
+    "r0": {
+     "verdict": "Unresolved Inference NoCandidate",
+     "attempt": "Searched Exhausted"
+    },
+    "rt8": "agree: no candidate (Exhausted)",
+    "window": "defect",
+    "blockers": [],
+    "compiles": null,
+    "categories": null
+   },
+   "new": {
+    "today": {
+     "code": "E_TYPE",
+     "text": "Field x is in both records: r disjoint s"
+    },
+    "r0": {
+     "verdict": "Unresolved Inference NoCandidate",
+     "attempt": "Searched Exhausted"
+    },
+    "rt8": "agree: no candidate (Exhausted)",
+    "window": "defect",
+    "blockers": [],
+    "compiles": null,
+    "categories": null
+   }
+  }
+ ]
+}

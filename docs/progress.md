@@ -1,5 +1,35 @@
 # Bootstrap evidence and current checkpoint
 
+## Records 14 at b3b28a07, before the batched landing (2026-11-29)
+
+Records 13 went stale with the arithmetic, R020 and the rule-name src
+changes; repeated once, before landing (author, 2026-11-28).
+- Results dump (scripts/r0-results-dump.mjs): 3,072 declarations. Of
+  the 3,071 that comparison 10's dump also holds, only R020's probe
+  `inline:r020#main` moved, in its `today` message; n4's `#main` is
+  new. research/r0-scope-a/movement-check.mjs and comparison11.mjs
+  refused both as unlisted. By the author's ruling (2026-11-29) they
+  are listed in research/r0-scope-a/later-movements.json, each with its
+  ruling and its whole dump row before and after; the scripts accept a
+  later movement only on an exact match and report them apart.
+  Negative checks: a tampered row, a missing entry, a listed entry that
+  did not move, and no allowlist each fail with their own message.
+  Result: minting 16, Scope A 593 (as records 13), later 2, no
+  violation; test/fixtures/r0/t2-minting-comparison14.json equals
+  comparison 13 but for its commit and the `later` section.
+- Performance (scripts/r0-t2-perf-run.mjs, the protocol's 104 samples,
+  none failed, load1 about 2): read-back CPU ×2.33, RSS ×1.12;
+  validator CPU ×2.07, RSS ×1.06; all within the §18.168 budgets
+  (test/fixtures/r0/t2-performance-14.json). Validator RSS rose from
+  ×0.96 (records 13); its cause is not traced.
+- The gate's status, its test's commit literal and the spec's criteria
+  1, 5 and 6 text now cite records 14 and §18.204. The gate reads as
+  before: criterion 2 not met (A1), the rest met; its test 13/13.
+- trace-inert needs no re-pin: no digest moved under the rule-name
+  change (serial 246/246), and its commit (4e4bdfc4) stays reachable
+  through the fast-forward.
+- Evidence: ~/Desktop/waxwing-checks/records14-b3b28a07/.
+
 ## Waxwing-6: rule ids as named values of opaque types (2026-11-28)
 
 The new module src/Domain/Recorded/Rule.purs holds `RuleId` (`SigRule

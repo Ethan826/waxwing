@@ -1,4 +1,45 @@
-# RESUME HERE (2026-11-24, America/New_York; §18.203)
+# RESUME HERE (2026-11-29, America/New_York)
+
+Self-contained handoff for a fresh context. Read this block, then
+docs/progress.md's newest sections (records 14, rule names, R020, the
+D001 landing records and Tasks 3 to 7). Wait for the author's next
+direction; nothing is authorized beyond it.
+
+**Landed on 2026-11-29** (author's approval, batched so records run
+once): Int arithmetic `-`, `*` and unary minus (D001 Tasks 3 to 7,
+Task 6 done), the n4 re-pins (§18.204), R020 (a broken row fact at a
+field use names the fact), rule ids as named values of opaque types
+(Domain.Recorded.Rule), and records 14 (comparison 14 and performance
+14 at b3b28a07; the gate reads as before: criterion 2 not met, the
+A1 ruling). Work was run through tarlatan v0.1.1 sessions; the task
+files and reviews are in ~/Desktop/tarlatan/docs/plans/2026-11-2*.
+
+**Open, each waiting on the author:**
+- The A1 ruling (activation gate criterion 2), live replacement and the
+  research holds of §18.202-§18.203.
+- Division: ruled to wait behind a "parse, don't validate" foundation,
+  abstract types with smart constructors (M001) and a result type in
+  the prelude (STD001); see BACKLOG D001.
+- R019, held for the better implementation (BACKLOG).
+- PIN001: pinned fixtures tied to PureScript's runtime layout; an
+  explicit wire form per pinned type.
+- Follow-ups from the landing review (docs/progress.md, D001 landing
+  records): generate-expr rows with an unannotated operand, a test
+  reaching Static/Rules's new arms.
+- R018 is on its own branch, `r018-no-home`, to rebase onto main.
+
+**Before any src commit:** `purs-tidy check src tools/style/src`;
+`node scripts/width.mjs`; the structural gate; verify with
+`WAXWING_VERIFY_TEST_CONCURRENCY=2 WAXWING_REGRESSION_JOBS=1 node
+scripts/verify.mjs`. Any src change makes records 14 stale: repeat
+scripts/r0-results-dump.mjs, research/r0-scope-a/movement-check.mjs (with
+later-movements.json) and comparison11.mjs, scripts/r0-t2-perf-run.mjs
+on a quiet machine, then repoint the gate (fixture, test literal, spec).
+
+---
+
+# Earlier: the 2026-11-24 handoff (superseded by the block above)
+
 
 Self-contained handoff for a fresh context. Read this block, then
 dossier §18.194-§18.203 (docs/plans/2026-10-20-record-composition-
