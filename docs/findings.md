@@ -5293,3 +5293,25 @@ totals unchanged, 0 defects, 0 position findings.
   it is expected to stop at E_ENTRY "Expected fn main()". Re-pinning it
   is the coordinator's, after checking that it is the only entry that
   moved (task brief, ruling 8).
+
+## D001 Task 7: the whole change, and a stack-depth flake (2026-11-28)
+
+- The trusted-surface correction (design section 7) held in practice:
+  scripts/trusted-surface.json pins the export lists of the
+  Generate modules, so Task 5's one-operand generation case went into
+  Generate/Expr.purs as a private function rather than a new export of
+  Generate/Operator.purs. No arithmetic task changed a pinned export.
+- The differential of 2e21c93b (main before Task 3) against d001-negate
+  (017d9d9b), `--corpus all`, repeated three times, found 595 stable
+  differences, every one in a source that writes `-` or `*`, and every
+  one a source 2e21c93b rejected, except the accepted `with h -1` break
+  (one harvested source, ADR 016). Details in docs/progress.md.
+- Not arithmetic, found by that differential: 2e21c93b sometimes
+  overflows the JavaScript stack ("Maximum call stack size exceeded")
+  on two harvested programs whose types nest `Handler(Log with
+  S(Handler(…)))` deeply (about 2,600 characters). It crashed on both
+  in one run, on one in another and on neither in a third, so the
+  depth sits near the stack limit and the outcome depends on run
+  conditions. d001-negate never crashed on them in three runs, but the
+  code path is shared, so the margin there is unmeasured. Not fixed;
+  recorded for the nesting-limit work (ADR 006, O001).

@@ -1,5 +1,47 @@
 # Bootstrap evidence and current checkpoint
 
+## D001 Task 7: whole-change evidence (2026-11-28)
+
+Authorized 2026-11-28. Step 1's differential departs from the plan in
+its baseline, by the coordinator: the plan names Task 1's baseline
+copy, but since Tasks 1 and 2 main has taken in Scope A and FX033's
+repair, so that baseline would show many unrelated differences. The
+whole arithmetic change (Tasks 3 to 5) is main's 2e21c93b against
+d001-negate's 017d9d9b; both trees have the `Arith` node, so no
+`withoutArith` projection is needed.
+
+Command, from the d001-negate worktree with a built copy of 2e21c93b
+(`git archive`, `.spago` copied, `node scripts/build.mjs`):
+`node scripts/differential.mjs --baseline <copy> --corpus all
+--regenerate`, then twice more without `--regenerate` and with every
+difference written out (a scratch copy of the script printing each
+difference in full; the script's `--show` truncates sources at 200
+characters).
+
+- Stable result (runs 2 and 3 listed every difference and agree; run
+  1's counts agree once its one crash is removed): harvested 10,858 sources,
+  511 differences; fuzz 1,029 sources, 36; matches 1,000, 0; mutations
+  1,000, 48; isName 1,085 probes, 0. Total 595: 478 first differ at
+  lex (`*` was E_LEX), 117 at parse.
+- Every one of the 595 sources writes `-` or `*` (checked
+  mechanically, strings stripped). The baseline rejected all but one;
+  the candidate accepts 547 and rejects 48, never crashing.
+- The one the baseline accepted is the `with h -1` break (ADR 016),
+  harvested from test/int-minus.test.mjs:
+  `effect Log { fn log(n: Int): Unit; }; fn main(): Int = { let h =
+  handler Log { log(n) => () }; with h -1 };`, which now is E_SYNTAX.
+  It is the only `with` case in the corpora.
+- Not stable: runs 1 and 3 also reported one and two harvested sources
+  where the baseline overflowed the stack (deeply nested `Handler(…)`
+  types, no `-` or `*`); see docs/findings.md. Run 2 had none.
+
+Step 2's docs: BACKLOG D001 (operators done, division pending), G003
+and O001 (chains of `-` and `*` share their problems); findings for the
+differential and the stack-depth flake (the `with` break's finding and
+ADR 016 are Task 3's). The final tree's verify is Task 5's round 3
+(parallel 3642/3644, the two activation-gate src-freshness tests;
+serial 245/245; regression 555/555); this task changes docs only.
+
 ## D001 Task 5: unary minus on Int (2026-11-28)
 
 Authorized 2026-11-28 as plan Task 5 with its R0 steps

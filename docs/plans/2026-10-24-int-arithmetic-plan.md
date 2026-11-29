@@ -12,8 +12,11 @@ included, since the R0 stack is now on main) and implemented, unlanded
 (docs/progress.md, "D001 Task 3"). Task 4 authorized 2026-11-27 (its
 R0 steps included) and implemented, unlanded (docs/progress.md, "D001
 Task 4"). Task 5 authorized 2026-11-28 (its R0 steps included) and
-implemented, unlanded (docs/progress.md, "D001 Task 5"). Tasks 6 and 7
-stay held pending a scoped authorization.
+implemented, unlanded (docs/progress.md, "D001 Task 5"). Task 7
+authorized and done 2026-11-28 (docs/progress.md, "D001 Task 7"; its
+differential compares main's 2e21c93b with the final tree, since Task
+1's baseline predates unrelated changes now on main). Task 6 stays held
+for the author.
 
 **Rulings (2026-10-24; design section 9).** `-`, `*` and unary minus
 proceed in isolation; division is deferred and zero-on-divide is
