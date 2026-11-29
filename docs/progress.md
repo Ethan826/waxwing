@@ -1,5 +1,43 @@
 # Bootstrap evidence and current checkpoint
 
+## D001 landing records (2026-11-28)
+
+Rulings and records for landing the arithmetic (Tasks 3 to 7) on main.
+
+- Landing review (author's approval 2026-11-28; design sections 6 and
+  9): a fresh read-only review of 2e21c93b..06183d55 for recorder
+  coverage, pinned evidence and corpus baselines found nothing blocking.
+  Fixed here from its findings: the first-diagnostic test's header
+  described no `amended` record and nothing checked one (the header now
+  states the rule, and a new test requires each amended origin to be
+  pinned, unique, and its record to name a base commit and a ruling;
+  shown failing with a reason edited to omit the ruling); the n4
+  re-pin comments said "each count +1" where the compat skipped set
+  fell and several fields did not move (reworded); and Task 3's re-pin
+  cited a ruling whose text was recorded nowhere (below). Left as
+  follow-ups: the activation-gate spec's "Measured" text, which records
+  13 will rewrite; generate-expr rows with an unannotated operand, which
+  would pin `eq τ_e Int` exactly for `Sub`, `Mul` and `Neg`; and a test
+  reaching Static/Rules's new arms. The trace-inert pin and the second
+  `amended` record name branch commits (4e4bdfc4, fcc25e82), so the
+  landing is a fast-forward, with records 13 committed on top first.
+- Task 3's ruling 8 (owner, 2026-11-26, in the approved waxwing-2 task
+  file): the implementer moves no pin; one failure is expected and is
+  the coordinator's, first-diagnostic's
+  research/division-campaign/split-irrelevance/statements.md#1
+  (`walk(whole, left, n - 1)`), pinned at E_SYNTAX "Expected ')'" and
+  expected to stop at E_ENTRY "Expected fn main()" once `-` parses; the
+  coordinator re-pins that entry after checking it is the only one that
+  moved. It was (D001 Task 3, above).
+- Task 6 (R0 re-pins and acceptance) is done (author, 2026-11-28): the
+  corpus manifest did not drift; the trusted-surface pins pass; the R0
+  plan's acceptance comparisons, the census and the window table, were
+  re-pinned under the n4 ruling and pass, and the landing review checked
+  them.
+- Records 13 are deferred until everything to land is ready (author,
+  2026-11-28), so they run once: the arithmetic, R020 and the rule-name
+  change, then records 13 on a quiet machine, then the fast-forward.
+
 ## D001 Task 7: whole-change evidence (2026-11-28)
 
 Authorized 2026-11-28. Step 1's differential departs from the plan in

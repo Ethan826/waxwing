@@ -18,8 +18,12 @@ import { wire } from '../output/Format.Diagnostic/index.js';
 // with the snapshot. A program added to the corpus later is appended,
 // with the commit its outcome was computed at (`extended`, at a parent
 // whose src/ is unchanged) and the baseline commit at which the same
-// outcome was confirmed byte-equal (`confirmed`); no existing entry
-// changes. Corpus-wide, so serial.
+// outcome was confirmed byte-equal (`confirmed`). An existing entry
+// changes only by an owner ruling, recorded in `amended` with the
+// origin, the base commit the change was made on and the reason naming
+// the ruling (D001 Tasks 3 and 4, docs/progress.md); the test below
+// requires each amended origin to be pinned and each record complete.
+// Corpus-wide, so serial.
 const snapshot = JSON.parse(readFileSync(
   'test/fixtures/r0/first-diagnostic.json', 'utf8'));
 
@@ -42,3 +46,14 @@ test('acceptance and the first diagnostic are today\'s, corpus-wide',
         snapshot.outcomes[origin])).map(entry => entry.origin);
     assert.deepEqual(moved, []);
   });
+
+test('every amended entry is pinned and names its base and ruling', () => {
+  const amended = snapshot.amended ?? [];
+  const pinned = Object.keys(snapshot.outcomes);
+  const incomplete = amended.filter(entry => !pinned.includes(entry.origin)
+    || !/^[0-9a-f]{7,40}$/.test(entry.base ?? '')
+    || !/ruling/.test(entry.reason ?? ''));
+  assert.deepEqual(incomplete, []);
+  assert.equal(new Set(amended.map(entry => entry.origin)).size,
+    amended.length);
+});

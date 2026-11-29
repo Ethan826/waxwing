@@ -189,17 +189,17 @@ const drift = out => ({ packages: out.packages,
 // each listed in the diagnostic. A drift pin on the count and on the
 // identities: the SHA-256 of the sorted origins, one per line (final
 // review B-M2), so one source swapped for another also shows.
+// waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw now resolves,
+// so the skipped set's digest is recomputed without it.
 const skippedDigest =
-  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
-  // with `*` (D001 Task 4), adding its one declaration; each count +1.
   '8c03c154b49669055ee0d62c70daeb752e13c4fbeb7d2e13289e9350d0b592ef';
 test('skipped sources: the ones that do not resolve', t => {
   const origins = [...skipped].sort();
   const digest = createHash('sha256').update(origins.join('\n'))
     .digest('hex');
   t.diagnostic(`${skipped.size} skipped (${digest}): ${origins.join('; ')}`);
-  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
-  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw now
+  // resolves, so it leaves the skipped set: 144 to 143.
   assert.equal(skipped.size, 143);
   assert.equal(digest, skippedDigest);
 });
@@ -213,7 +213,7 @@ test('compatibility checks on the corpus loader\'s honest packages', t => {
   // P_in)) and none of the 2812 whole packages has erase P_c apart from
   // erase (settle P_in), so the property's force is in those 53.
   // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
-  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  // with `*`, adding one declaration; the fields it touches move by one.
   assert.deepEqual(drift(out), { packages: 2813, effectHoles: 1009,
     g0Both: 2810, g0Neither: 3, completedApart: 0, runs: 3622,
     derivedBoth: 53, derivedAfter: 773, derivedNeither: 2796,
@@ -229,7 +229,7 @@ test('compatibility checks on the effect pin\'s honest packages', t => {
     ['inline:fx032#g Declined OperationWithRow']);
   // Observed 2026-11-02 (corpus-observed and corpus-derived).
   // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
-  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  // with `*`, adding one declaration; the fields it touches move by one.
   assert.deepEqual(drift(out), { packages: 2821, effectHoles: 1014,
     g0Both: 2818, g0Neither: 3, completedApart: 0, runs: 3626,
     derivedBoth: 53, derivedAfter: 773, derivedNeither: 2800,

@@ -44,7 +44,7 @@ test(`${label}: the corpus loader's packages agree`, async t => {
   // against an empty or term-free run, not derived bounds. A drop is
   // explained, never silently re-pinned.
   // waxwing-3 (owner ruling 2026-11-27): n4-multiplication.wxw compiles
-  // with `*` (D001 Task 4), adding its one declaration; each count +1.
+  // with `*`, adding one declaration; the fields it touches move by one.
   assert.equal(out.packages, 2813);
   assert.ok(out.forgeries.position >= 420, 'position forgeries');
   assert.ok(out.forgeries.binding >= 663, 'binding forgeries');
