@@ -1,5 +1,48 @@
 # Bootstrap evidence and current checkpoint
 
+## Waxwing-6: rule ids as named values of opaque types (2026-11-28)
+
+The new module src/Domain/Recorded/Rule.purs holds `RuleId` (`SigRule
+SigNumber | ExprRule ExprNumber | PatternRule PatternNumber`), three
+newtypes over `Int` whose constructors it does not export, and the 45
+named values of T-R0b §3 (Sig1-Sig10, E1-E28, P1-P7). Each value's
+definition is the only place in src/ where its number appears.
+Domain.Recorded.Origin re-exports `RuleId(..)` as `module Exports`
+(PureScript rejects re-exporting the type by name; docs/findings.md), and
+the compiled Origin carries `export { ExprRule, PatternRule, SigRule }
+from "../Domain.Recorded.Rule/index.js"`. Newtypes erase, so the compiled
+values are unchanged and no JavaScript file, pin or fixture changes
+except the ones listed here. Every `SigRule n`, `ExprRule n` and
+`PatternRule n` in src/ became a named value, and the rule numbers passed
+around as `Int` became `RuleId`: Signature `sigAt`, Operator `arithmetic`
+and `applied`, and PatternLeaf `restShape`. Expr's private
+`arithmeticRule` and RecordCompanions' private rule constants are gone.
+Signature.purs imports the module qualified (`Rule.`) to stay under
+the line cap. No export list outside Origin changed.
+test/r0-verdict.test.mjs lists the reachable module (authorized);
+test/fixtures/r0/elab-scope/Common.purs.txt uses `literalRule`. Nine
+regression rows' needles and replacements follow the new source text. The new
+test/r0-rule-ids.test.mjs checks the table against the spec and the
+export list. BACKLOG PIN001 records the encoder and pin coupling. The
+build, width and purs-tidy checks pass; the coordinator's runs are
+pending.
+
+### Coordinator's checks, round 1 (2026-11-29)
+
+On the implement step's tree (28d083da-dirty), load1 about 3; log
+~/Desktop/waxwing-checks/20261128-235023. Parallel 3651/3653, only the
+two activation-gate src-freshness tests (records 13, deferred); the
+trusted-surface check passed with no re-pin. Serial 246/246: no pin
+moved. Regression phase 556/556 (jobs 1), every changed needle
+included. Only file under test/fixtures changed: elab-scope's
+Common.purs.txt (ruling 5). Test first, in an rsync copy rebuilt each
+time: with `localRule` given E1's number, test/r0-rule-ids.test.mjs
+failed 3 of 6 (distinct ids, the family sets, spec numbers); with
+`ExprNumber(..)` exported, it failed 1 of 6 (the export list). The
+initial session for this task (mx1cerid-18k32) stopped at the 250-line
+cap and was closed abandoned; this session's task places the table in
+Domain.Recorded.Rule.
+
 ## R020: a broken row fact at a selection names the fact (2026-11-28)
 
 Owner ruling (option (a)): Check/Record.purs `select` renders `Refused

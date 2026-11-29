@@ -20,7 +20,7 @@ export const consumeRows = [
     // §18.124 ruling 1: `fail` records no Consume of Fail(payload).
     name: 'r0-amin-consume-fail',
     file: 'src/Features/Check/Generate/Failure.purs',
-    needle: '        consumeAt (at context path (ExprRule 23)) span\n'
+    needle: '        consumeAt (at context path failRule) span\n'
       + '          { site: AtFail, ordinal: 0, source: failRow paid.marked }\n'
       + '          context.ambient\n',
     replacement: '        pure (const unit (failRow paid.marked))\n',

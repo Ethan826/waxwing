@@ -29,9 +29,9 @@ import Domain.Recorded.Origin
   ( OriginKind(..)
   , Path
   , RowGroup(..)
-  , RuleId(..)
   , Step(..)
   )
+import Domain.Recorded.Rule (ctorPatternRule)
 import Domain.Resolved (CtorId, FieldPattern, Pattern(..), Rest(..))
 import Domain.Row (closedRow)
 import Domain.Syntax (Span)
@@ -118,7 +118,7 @@ ctorPattern
   → Gen s (Shaped s)
 ctorPattern context path span typed ctor parts = do
   shape ← lifted (ctorShape context.tables ctor)
-  inst ← instances path (PatternRule 4) span shape.sorts
+  inst ← instances path ctorPatternRule span shape.sorts
   owner ← lifted (translate context.tables inst.naming shape.owner)
   fields ← lifted (translateAll context.tables inst.naming shape.fields)
   markedTypes ← lifted
@@ -134,7 +134,7 @@ ctorPattern context path span typed ctor parts = do
     { context: inner.context
     , shape: Checked.Ctor ctor <$> sequence inner.patterns
     , emits: do
-        emit (at context path (PatternRule 4))
+        emit (at context path ctorPatternRule)
           ( [ agreeEqual span typed.ty owner.ty typed.marked
                 markedTypes.result
             ]
@@ -173,7 +173,7 @@ recordPattern context path span typed fields rest = do
         <$> sequence (Array.zipWith labelled minted inner.patterns)
         <*> restRead
     , emits: do
-        emit (at context path (PatternRule shape.rule))
+        emit (at context path shape.rule)
           [ equalTagged RowB shape.row Body span typed.ty
               (written minted rests)
               typed.marked
@@ -187,7 +187,7 @@ recordPattern context path span typed fields rest = do
     <$> fresh
       { path
       , role: Field field.label
-      , rule: PatternRule shape.rule
+      , rule: shape.rule
       , span: field.span
       , sort: SortType
       , position: PatternType (subPath index)
@@ -197,7 +197,7 @@ recordPattern context path span typed fields rest = do
   restVar position = fresh
     { path
     , role: Rest
-    , rule: PatternRule shape.rule
+    , rule: shape.rule
     , span
     , sort: SortRow
     , position

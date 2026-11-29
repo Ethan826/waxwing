@@ -19,9 +19,9 @@ import Domain.Recorded.Origin
   ( OriginKind(..)
   , Path
   , RowGroup(..)
-  , RuleId(..)
   , Step(..)
   )
+import Domain.Recorded.Rule (recordRemovalRule, recordUpdateRule)
 import Domain.Resolved (Expr, FieldValue)
 import Domain.Syntax (Label, Span)
 import Features.Check.Generate.Context (Context, Recur, at)
@@ -62,7 +62,7 @@ update recur context path value fields = do
             <*> traverse replaced (Array.zip fields generated)
         )
     , emits: do
-        emit (at context path (ExprRule 27)) (Array.concat updated)
+        emit (at context path recordUpdateRule) (Array.concat updated)
         operand.emits
         traverse_ _.emits generated
     }
@@ -80,8 +80,8 @@ fieldUpdate
   → Tuple FieldValue (Generated s)
   → Gen s (Array (Tagged s))
 fieldUpdate path operand (Tuple field given) = entries
-  <$> auxiliary path (ExprRule 27) (Upd field.name) SortType field.span
-  <*> auxiliary path (ExprRule 27) (UpdRest field.name) SortRow field.span
+  <$> auxiliary path recordUpdateRule (Upd field.name) SortType field.span
+  <*> auxiliary path recordUpdateRule (UpdRest field.name) SortRow field.span
   where
   equalRowB7 = equalTagged RowB 7 Body field.span
   entries upd rest =
@@ -106,13 +106,13 @@ removal
 removal recur context path span value labels = do
   operand ← recur context (childOf path "RecordRemoval" "record") value
   handles ← traverse fieldVar labels
-  rest ← FlexRef <$> auxiliary path (ExprRule 28) Rest SortRow span
+  rest ← FlexRef <$> auxiliary path recordRemovalRule Rest SortRow span
   pure
     { ty: recordOf [] [ rest ]
     , marked: markedRecord [] [ rest ]
     , node: fixed (Checked.RecordRemoval <@> map _.name labels <$> operand.expr)
     , emits: do
-        emit (at context path (ExprRule 28))
+        emit (at context path recordRemovalRule)
           [ equalTagged RowB 8 Body span operand.ty
               (recordOf (map (map flex) handles) [ rest ])
               operand.marked
@@ -122,5 +122,5 @@ removal recur context path span value labels = do
     }
   where
   fieldVar label = Tuple label.name
-    <$> auxiliary path (ExprRule 28) (Field label.name) SortType label.span
+    <$> auxiliary path recordRemovalRule (Field label.name) SortType label.span
 

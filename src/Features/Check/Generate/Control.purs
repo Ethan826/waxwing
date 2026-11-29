@@ -37,9 +37,9 @@ import Domain.Recorded.Origin
   ( OriginKind(..)
   , Path
   , RowGroup(..)
-  , RuleId(..)
   , Step(Named)
   )
+import Domain.Recorded.Rule (lambdaRule, matchRule)
 import Domain.Resolved (Arm, Expr, LocalId, Param)
 import Domain.Syntax (Span)
 import Features.Check.Generate.Ambient (enter, ownRow)
@@ -91,14 +91,14 @@ match
 match recur context path span scrutinee arms = do
   tested ← recur context (childOf path "Match" "scrutinee") scrutinee
   found ← sequence (Array.mapWithIndex (armOf (scrutineeOf tested)) arms)
-  handle ← nodeRes path (ExprRule 12) span
+  handle ← nodeRes path matchRule span
   let res = flex handle
   pure
     { ty: res
     , marked: markedFlex handle
     , node: fixed (Checked.Match <$> tested.expr <*> traverse _.arm found)
     , emits: do
-        emit (at context path (ExprRule 12))
+        emit (at context path matchRule)
           (map (armAtom res (markedFlex handle)) found)
         tested.emits
         traverse_ _.emits found
@@ -151,7 +151,7 @@ lambda recur context path span parameters body = do
         }
     , node: fixed (Checked.Lambda <$> traverse _.param typed <*> inner.expr)
     , emits: do
-        emit (at context path (ExprRule 13))
+        emit (at context path lambdaRule)
           ( Array.concatMap (_.defined <@> span) typed
               <> markersAt Types span (Array.concatMap _.marks typed)
           )
@@ -214,7 +214,7 @@ parameterAt context path index parameter = do
   unannotated = unwritten <$> fresh
     { path
     , role: Param index
-    , rule: ExprRule 13
+    , rule: lambdaRule
     , span: parameter.span
     , sort: SortType
     , position: ParamType path index

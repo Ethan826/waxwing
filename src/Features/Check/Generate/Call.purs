@@ -31,7 +31,14 @@ import Data.Tuple (Tuple(..))
 import Domain.Checked.Internal (Instantiation, Open)
 import Domain.Checked.Internal as Checked
 import Domain.Recorded.Effect (SiteKind(..))
-import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..), RuleId(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..))
+import Domain.Recorded.Rule
+  ( RuleId
+  , callRule
+  , constructRule
+  , ctorRefRule
+  , functionRefRule
+  )
 import Domain.Resolved (CtorId, Expr, FunctionId)
 import Domain.Row (closedRow)
 import Domain.Syntax (Span)
@@ -75,14 +82,14 @@ type Made = Instantiation → Array Checked.Expr → Checked.Node
 -- E3: `θ(⟦T₁ → … → R⟧)`.
 functionRef ∷ ∀ s. Context s → Path → Span → FunctionId → Gen s (Ruled s)
 functionRef context path span function =
-  referenced context path (ExprRule 3) (Checked.FunctionRef function)
-    =<< functionInstance context path span function (ExprRule 3)
+  referenced context path functionRefRule (Checked.FunctionRef function)
+    =<< functionInstance context path span function functionRefRule
 
 -- E4: `θ(⟦fields → owner(args)⟧)`.
 ctorRef ∷ ∀ s. Context s → Path → Span → CtorId → Gen s (Ruled s)
 ctorRef context path span ctor =
-  referenced context path (ExprRule 4)
-    (Checked.CtorRef ctor) =<< ctorInstance context path span ctor (ExprRule 4)
+  referenced context path ctorRefRule
+    (Checked.CtorRef ctor) =<< ctorInstance context path span ctor ctorRefRule
 
 -- E5: `g(e₁ … e_k)` against `g`'s `n` parameters.
 call
@@ -95,10 +102,10 @@ call
   → Array Expr
   → Gen s (Ruled s)
 call recur context path span function arguments = do
-  found ← functionInstance context path span function (ExprRule 5)
+  found ← functionInstance context path span function callRule
   generated ← traverse (argument recur context path "Call")
     (Array.mapWithIndex { index: _, expr: _ } arguments)
-  applied context { path, span, rule: ExprRule 5, row: RowF, site: AtCall }
+  applied context { path, span, rule: callRule, row: RowF, site: AtCall }
     (Checked.Call function)
     found
     generated
@@ -114,10 +121,10 @@ construct
   → Array Expr
   → Gen s (Ruled s)
 construct recur context path span ctor arguments = do
-  found ← ctorInstance context path span ctor (ExprRule 6)
+  found ← ctorInstance context path span ctor constructRule
   generated ← traverse (argument recur context path "Construct")
     (Array.mapWithIndex { index: _, expr: _ } arguments)
-  applied context { path, span, rule: ExprRule 6, row: RowF, site: AtCall }
+  applied context { path, span, rule: constructRule, row: RowF, site: AtCall }
     (Checked.Construct ctor)
     found
     generated

@@ -31,9 +31,9 @@ import Domain.Recorded.Origin
   , Path(..)
   , PathRoot(..)
   , RowGroup(..)
-  , RuleId(..)
   , Step(..)
   )
+import Domain.Recorded.Rule as Rule
 import Domain.Resolved (FunctionDecl, LocalId(..), Ty, VarId(..))
 import Domain.Resolved as Resolved
 import Domain.Syntax (Span, typeRefSpan)
@@ -130,7 +130,7 @@ declaration tables function body markedBody bodySpan = do
     , sort
     , path: Path
         { root: InParameters, steps: [ Named "variables", Index index ] }
-    , rule: SigRule 1
+    , rule: Rule.rigidsRule
     , span: function.span
     }
   constraintAt index = constraint (place InConstraints [ Index index ])
@@ -138,13 +138,13 @@ declaration tables function body markedBody bodySpan = do
     (place InParameters [ Index index ])
     parameter.span
     parameter.ty
-  joinedAt index pair = sigAt (place InJoined [ Index index ]) 7
+  joinedAt index pair = sigAt (place InJoined [ Index index ]) Rule.joinedRule
     [ tagged (EmitD (pairAtom RigidRef pair)) RowA 4 Types pair.span ]
   entryAt span written
-    | isEntry function = sigAt (place InResult []) 10
+    | isEntry function = sigAt (place InResult []) Rule.entryRule
         [ tagged (EmitBQ (GenPrintable written)) RowC 5 Contract span ]
     | otherwise = pure unit
-  bodyAt sig written = sigAt (place InBody []) 3
+  bodyAt sig written = sigAt (place InBody []) Rule.bodyResultRule
     [ agreeEqual bodySpan body written markedBody sig.result ]
 
 -- θ(D_g) for E3 and E5: a callee's clauses under the occurrence's
@@ -168,16 +168,16 @@ calleeClauses tables naming callee = clauses
         <> Array.concatMap _.passed found
     }
 
-sigAt ∷ ∀ s. Place → Int → Array (Tagged s) → Gen s Unit
+sigAt ∷ ∀ s. Place → Rule.RuleId → Array (Tagged s) → Gen s Unit
 sigAt place rule = emit
-  { decl: place.decl, path: place.path, rule: SigRule rule }
+  { decl: place.decl, path: place.path, rule }
 
 -- Sig4 per label (the label's span), Sig5 per pair (contract).
 constraint ∷ ∀ s. Place → Resolved.Requirement → Gen s Unit
 constraint place = case _ of
-  Resolved.Lacks clause → sigAt place 4
+  Resolved.Lacks clause → sigAt place Rule.writtenLacksRule
     (map (lacked clause.variable) clause.labels)
-  Resolved.Disjoint clause → sigAt place 5
+  Resolved.Disjoint clause → sigAt place Rule.writtenDisjointRule
     [ tagged (EmitD (pairAtom RigidRef clause)) RowA 2 Contract
         clause.span
     ]
@@ -196,8 +196,8 @@ ownType tables place span ty = owned <$> impliedOf tables Rigidly ty
   <*> translate tables Rigidly ty
   where
   owned found translated = do
-    sigAt place 6 (map (lacksEntry span) found.beside)
-    sigAt place 8
+    sigAt place Rule.impliedLacksRule (map (lacksEntry span) found.beside)
+    sigAt place Rule.passedRule
       ( map (passedEntry span) found.passed
           <> markersAt Types span translated.marks
       )
@@ -210,8 +210,10 @@ rowFacts tables place span types = rowOut
   <$> traverse (impliedOf tables Rigidly) types
   where
   rowOut found = do
-    sigAt place 6 (map (lacksEntry span) (Array.concatMap _.beside found))
-    sigAt place 8 (map (passedEntry span) (Array.concatMap _.passed found))
+    sigAt place Rule.impliedLacksRule
+      (map (lacksEntry span) (Array.concatMap _.beside found))
+    sigAt place Rule.passedRule
+      (map (passedEntry span) (Array.concatMap _.passed found))
 
 lacksEntry ∷ ∀ s. Span → GenAtom s → Tagged s
 lacksEntry span atom = tagged (EmitD atom) RowA 3 Types span

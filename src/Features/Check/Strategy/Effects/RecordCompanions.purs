@@ -59,7 +59,8 @@ import Domain.Recorded.Effect
   , SiteRole(..)
   , UnsupportedKind(..)
   )
-import Domain.Recorded.Origin (Path, RuleId(..))
+import Domain.Recorded.Origin (Path)
+import Domain.Recorded.Rule (RuleId, blockRule, handlerRule, withRule)
 import Domain.Resolved (FunctionId)
 
 -- The record's obligations, every companion an owner among them
@@ -86,17 +87,6 @@ type Companion = { provenance ∷ Provenance, records ∷ Records }
 -- the owner's site.
 type Owner =
   { rule ∷ RuleId, role ∷ SiteRole, companions ∷ Site → Array Companion }
-
--- The rules generation records each owner under: E21 `with`, E20 a
--- handler literal, E16 `defer`.
-withRule ∷ RuleId
-withRule = ExprRule 21
-
-literalRule ∷ RuleId
-literalRule = ExprRule 20
-
-deferRule ∷ RuleId
-deferRule = ExprRule 16
 
 companionsOf ∷ Array (Placed Obligation) → Companions
 companionsOf obligations =
@@ -131,15 +121,17 @@ companionWrong (Companions companions) placed =
 -- Private.
 
 -- The table (spec §4.1 check 4). No wildcard: a new obligation kind
--- fails to compile until it is placed.
+-- fails to compile until it is placed. Each owner's rule is the one
+-- generation records it under: E21 `with`, E20 a handler literal, E16
+-- `defer`.
 ownerOf ∷ Obligation → Maybe Owner
 ownerOf = case _ of
   Install install → Just
     { rule: withRule, role: InstallSite, companions: installed install }
   HandlerLit literal → Just
-    { rule: literalRule, role: LiteralSite, companions: literalRows literal }
+    { rule: handlerRule, role: LiteralSite, companions: literalRows literal }
   Defer deferred → Just
-    { rule: deferRule, role: DeferRegistration, companions: into deferred }
+    { rule: blockRule, role: DeferRegistration, companions: into deferred }
   Equal _ _ → Nothing
   Consume _ → Nothing
   Entry _ → Nothing

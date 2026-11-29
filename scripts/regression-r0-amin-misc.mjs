@@ -12,10 +12,10 @@ export const miscRows = [
     // Task 10: a `defer` records no Defer (E6).
     name: 'r0-amin-misc-defer',
     file: block,
-    needle: '      deferAt (at context path (ExprRule 16)) span'
+    needle: '      deferAt (at context path blockRule) span'
       + ' (deferredRow path)\n        context.ambient\n',
     replacement: '      when false\n'
-      + '        ( deferAt (at context path (ExprRule 16)) span'
+      + '        ( deferAt (at context path blockRule) span'
       + ' (deferredRow path)\n            context.ambient\n        )\n',
     probe: 'r0-amin-misc-defer',
     message: /a defer records no Defer obligation/
@@ -71,10 +71,10 @@ export const miscRows = [
     // Task 10: `fail` records no FailConcrete for its payload (E9).
     name: 'r0-amin-misc-fail-payload',
     file: failure,
-    needle: '        payloadAt (at context path (ExprRule 23)) span'
+    needle: '        payloadAt (at context path failRule) span'
       + ' paid.marked\n',
     replacement: '        when false\n          ( payloadAt (at context path'
-      + ' (ExprRule 23)) span\n              paid.marked\n          )\n',
+      + ' failRule) span\n              paid.marked\n          )\n',
     probe: 'r0-amin-misc-fail-payload',
     message: /a fail expression records no FailConcrete/
   },

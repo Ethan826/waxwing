@@ -20,7 +20,8 @@ import Domain.Checked.Internal as Checked
 import Domain.Ids (EffectId)
 import Domain.Recorded.Atom (OutsideKind(..))
 import Domain.Recorded.Effect (SiteKind(..), UnsupportedKind(..))
-import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..), RuleId(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..))
+import Domain.Recorded.Rule (performRule)
 import Domain.Resolved (Expr, TyRow, VarId(..))
 import Domain.Row (EffectRef(..), Label(..), Mark(..), Row(..))
 import Domain.Syntax (Span)
@@ -56,7 +57,7 @@ operationRef context path span effect index = referenced
     , marked: instanceArrow path 0 found.instance
     , node: fixed (Checked.OperationRef effect index <$> found.slots)
     , emits: do
-        emit (at context path (ExprRule 17)) (found.entries <> found.markers)
+        emit (at context path performRule) (found.entries <> found.markers)
         arityAt path (Array.length found.parameters)
     }
 
@@ -82,7 +83,7 @@ perform recur context path span effect index arguments = do
   generated ← sequence (Array.mapWithIndex argument arguments)
   found ← operation context path span effect index
   applied context
-    { path, span, rule: ExprRule 17, row: RowB, site: AtPerform }
+    { path, span, rule: performRule, row: RowB, site: AtPerform }
     (Checked.Perform effect index)
     found
     generated
@@ -104,7 +105,7 @@ operation
 operation context path span effect index = do
   shape ← lifted (operationShape context.tables effect index)
   unsupported context path span effect index shape.written
-  inst ← instances path (ExprRule 17) span shape.sorts
+  inst ← instances path performRule span shape.sorts
   parameters ← lifted (translateAll context.tables inst.naming shape.parameters)
   result ← lifted (translate context.tables inst.naming shape.result)
   read ← slots path inst.slots
@@ -135,7 +136,7 @@ unsupported
   → Boolean
   → Gen s Unit
 unsupported context path span effect index written = when written
-  ( unsupportedAt (at context path (ExprRule 17)) span
+  ( unsupportedAt (at context path performRule) span
       (OperationWithRow effect index)
   )
 

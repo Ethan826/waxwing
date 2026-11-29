@@ -34,7 +34,8 @@ import Domain.Recorded.Effect
   , SiteRole(..)
   , UnsupportedKind(..)
   )
-import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..), RuleId(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..))
+import Domain.Recorded.Rule (handlerRule, withRule)
 import Domain.Resolved (Expr, HandlerClause, Ty, VarId)
 import Domain.Row (Label(..), closedRow)
 import Domain.Syntax (Span)
@@ -87,7 +88,7 @@ handler
   → Gen s (Ruled s)
 handler recur context path span label@(Label effect _ mark) clauses = do
   sorts ← lifted (effectSorts context.tables effect)
-  inst ← instances path (ExprRule 20) span sorts
+  inst ← instances path handlerRule span sorts
   found ← sequence (Array.mapWithIndex (clauseOf inst.naming) clauses)
   read ← slots path inst.slots
   let markedType = literalType path effect inst.all
@@ -104,11 +105,11 @@ handler recur context path span label@(Label effect _ mark) clauses = do
             <*> traverse _.clause found
         )
     , emits: do
-        emit (at context path (ExprRule 20))
+        emit (at context path handlerRule)
           ( marker true HandlerType 3 span
               <> markersAt InstOrigin span (Array.concatMap _.marks found)
           )
-        literalAt (at context path (ExprRule 20)) span
+        literalAt (at context path handlerRule) span
           (Array.mapWithIndex clauseRow clauses)
         traverse_ _.emits found
     }
@@ -138,14 +139,14 @@ with recur context path span handlerExpr body = do
   -- types name carries its path.
   effected [ MintedPosition (Frame path) ]
   bodyPart ← recur inside bodyPath body
-  res ← nodeRes path (ExprRule 21) span
+  res ← nodeRes path withRule span
   pure
     { ty: flex res
     , marked: markedFlex res
     , node: fixed (Checked.With <$> handlerPart.expr <*> bodyPart.expr)
     , emits: do
-        emit (at context path (ExprRule 21)) (marker true HandlerType 3 span)
-        equalAt (at context path (ExprRule 21)) WithNode span (markedFlex res)
+        emit (at context path withRule) (marker true HandlerType 3 span)
+        equalAt (at context path withRule) WithNode span (markedFlex res)
           bodyPart.marked
         handlerPart.emits
         bodyPart.emits
@@ -158,7 +159,7 @@ with recur context path span handlerExpr body = do
 -- and the outer ambient row ρ.
 install ∷ ∀ s. Context s → Path → Span → MTy → Gen s Unit
 install context path span handlerType =
-  siteAt (at context path (ExprRule 21)) InstallSite span
+  siteAt (at context path withRule) InstallSite span
     ( Install
         { frame: Frame path, handler: handlerType, ambient: context.ambient }
     )
@@ -190,9 +191,9 @@ installed context path span = case _ of
         , marks: true
         , bare: true
         }
-  _ → unsupportedAt (at context path (ExprRule 21)) span UnframedInstall
+  _ → unsupportedAt (at context path withRule) span UnframedInstall
   where
-  site = at context path (ExprRule 21)
+  site = at context path withRule
 
 -- An explicit marker of this rule (origin body), when its condition
 -- holds.

@@ -45,6 +45,20 @@ Negative checks must validate the expected diagnostic, not any failure.
 The mutant must compile before its rejection assertion is tested. Mutations
 run in .build/regression and never change live sources or normal output.
 
+PureScript 0.15.16 does not re-export an imported type by naming it in
+the export list: `module A (T(..)) where import B (T(..))` fails with
+UnknownExport. Re-export through an alias, `import B (T(..)) as Exports`
+and `module Exports` in the list; the compiled module then carries `export
+{ … } from "../B/index.js"`, so JavaScript that loads A still finds T's
+constructors (Waxwing-6: Domain.Recorded.Origin re-exports
+Domain.Recorded.Rule's `RuleId(..)` this way).
+
+Waxwing-6 named rule E1 `literalRule` (recorder-rules.md §3); before
+it, Strategy.Effects.RecordCompanions had a private `literalRule` for
+E20, a handler literal. That module now uses the shared `handlerRule`
+(and `blockRule` for its former `deferRule`); read an old diff's
+`literalRule` there as E20.
+
 ## Reference documentation boundary
 
 The user explicitly authorized a MileAhead guidance amendment. apply_patch

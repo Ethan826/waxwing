@@ -26,7 +26,8 @@ import Domain.Recorded.Effect
   , MarkRef(..)
   , SiteKind(..)
   )
-import Domain.Recorded.Origin (OriginKind(..), Path, RuleId(..), Step(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, Step(..))
+import Domain.Recorded.Rule (failRule, handleRule)
 import Domain.Resolved (Expr, FailClause, Ty, VarId)
 import Domain.Row (EffectRef(..), Label(..))
 import Domain.Syntax (Span)
@@ -67,7 +68,7 @@ handle recur context path span body clauses = do
   inside ← enter bodyPath failures context
   handled ← recur inside bodyPath body
   found ← sequence (Array.mapWithIndex clauseOf clauses)
-  minted ← nodeRes path (ExprRule 22) span
+  minted ← nodeRes path handleRule span
   let res = flex minted
   let markedRes = markedFlex minted
   pure
@@ -75,7 +76,7 @@ handle recur context path span body clauses = do
     , marked: markedFlex minted
     , node: fixed (Checked.Handle <$> handled.expr <*> traverse _.clause found)
     , emits: do
-        emit (at context path (ExprRule 22))
+        emit (at context path handleRule)
           ( marker true FailFamily 4 span
               <> [ agreeEqual span handled.ty res handled.marked markedRes ]
               <> map (clauseEqual res markedRes) found
@@ -89,7 +90,7 @@ handle recur context path span body clauses = do
   clauseEqual res markedRes found =
     agreeEqual span found.ty res found.marked markedRes
   clauseOf place clause = failClause recur context
-    (at context (childAt path "Handle" "clauses" place) (ExprRule 22))
+    (at context (childAt path "Handle" "clauses" place) handleRule)
     clause
 
 type Clause s =
@@ -149,13 +150,13 @@ fail recur context path span family value = do
   translated ← lifted (traverse (translate context.tables Rigidly) family)
   markedFamily ← lifted (traverse (marked context.tables Declared) family)
   let written = familyOf <$> translated <*> markedFamily
-  res ← nodeRes path (ExprRule 23) span
+  res ← nodeRes path failRule span
   pure
     { ty: flex res
     , marked: markedFlex res
     , node: fixed (Checked.Fail <$> paid.expr)
     , emits: do
-        emit (at context path (ExprRule 23))
+        emit (at context path failRule)
           ( map (payloadAtom paid) (Array.fromFoldable written)
               <> marker (maybe true (not <<< plain <<< _.ty) written)
                 FailFamily
@@ -163,8 +164,8 @@ fail recur context path span family value = do
                 span
               <> markersAt Types span (maybe [] _.marks written)
           )
-        payloadAt (at context path (ExprRule 23)) span paid.marked
-        consumeAt (at context path (ExprRule 23)) span
+        payloadAt (at context path failRule) span paid.marked
+        consumeAt (at context path failRule) span
           { site: AtFail, ordinal: 0, source: failRow paid.marked }
           context.ambient
         paid.emits

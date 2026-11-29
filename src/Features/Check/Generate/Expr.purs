@@ -17,7 +17,8 @@ import Domain.Arithmetic (Arithmetic(..), BinaryOp(..))
 import Domain.Checked.Internal as Checked
 import Domain.Recorded.Atom (Base(..), CheckedName(..))
 import Domain.Recorded.Effect (MTy(..))
-import Domain.Recorded.Origin (Path, RuleId(..))
+import Domain.Recorded.Origin (Path)
+import Domain.Recorded.Rule (arithmeticRule, concatRule)
 import Domain.Resolved (Expr(..), LocalId, exprSpan)
 import Domain.Syntax (Span)
 import Domain.Type (Ty(..))
@@ -86,7 +87,7 @@ expr context path found = do
       right
     Arith span (Negate operand) → negation context path span operand
     Concat span left right → arithmetic recur context path span
-      { rule: 8
+      { rule: concatRule
       , label: "Concat"
       , base: TText
       , made: Checked.Concat
@@ -138,10 +139,6 @@ expr context path found = do
     RecordRemoval span value labels → removal recur context path span value
       labels
 
--- E7, the rule number of every Int operator, binary and unary.
-arithmeticRule ∷ Int
-arithmeticRule = 7
-
 -- E7 covers every Int operator with one rule number (design §6): `+`
 -- keeps the path step `Add` its paths were pinned with, `-` is `Sub`
 -- and `*` is `Mul`. Named per operator, so a new one fails to compile
@@ -167,7 +164,7 @@ negation context path span operand = do
     , marked: MBase IntBase
     , node: fixed (negationOf <$> one.expr)
     , emits: do
-        emit (at context path (ExprRule arithmeticRule))
+        emit (at context path arithmeticRule)
           [ agreeEqual span one.ty TInt one.marked (MBase IntBase) ]
         one.emits
     }

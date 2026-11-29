@@ -60,10 +60,10 @@ export const handlerRows = [
     // E4: a handler literal records no HandlerLit (nor its consumptions).
     name: 'r0-amin-handler-lit',
     file: `${generate}Effect.purs`,
-    needle: '        literalAt (at context path (ExprRule 20)) span\n'
+    needle: '        literalAt (at context path handlerRule) span\n'
       + '          (Array.mapWithIndex clauseRow clauses)\n',
     replacement: '        when false\n'
-      + '          ( literalAt (at context path (ExprRule 20)) span\n'
+      + '          ( literalAt (at context path handlerRule) span\n'
       + '              (Array.mapWithIndex clauseRow clauses)\n'
       + '          )\n',
     probe: 'r0-amin-handler-lit',

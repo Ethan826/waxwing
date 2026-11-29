@@ -9,12 +9,16 @@ module Domain.Recorded.Origin
   , Path(..)
   , PathRoot(..)
   , RowGroup(..)
-  , RuleId(..)
   , SpecRow(..)
   , Step(..)
+  , module Exports
   ) where
 
 import Prelude
+import Domain.Recorded.Rule (RuleId)
+-- The rule ids (Domain.Recorded.Rule) are re-exported with their outer
+-- constructors, which the JavaScript encoders read from this module.
+import Domain.Recorded.Rule (RuleId(..)) as Exports
 import Domain.Resolved (FunctionId)
 import Domain.Syntax (Span)
 
@@ -48,9 +52,6 @@ type Origin =
 -- from the role `Inst` (Domain.Recorded.Atom), so both import unqualified.
 data OriginKind = Contract | Types | Body | InstOrigin
 
--- T-R0b §3's rule ids: Sig1-Sig10, E1-E28, P1-P7.
-data RuleId = SigRule Int | ExprRule Int | PatternRule Int
-
 -- Recorder-spec §3's row id (A1-A7, B1-B15, C1-C8, D1-D5, F1-F9, H1-H7,
 -- O1-O9; T-R0b §7), so every existing reference to a row stays meaningful.
 data SpecRow = SpecRow RowGroup Int
@@ -67,6 +68,5 @@ derive instance ordStep ∷ Ord Step
 derive instance eqPath ∷ Eq Path
 derive instance ordPath ∷ Ord Path
 derive instance eqOriginKind ∷ Eq OriginKind
-derive instance eqRuleId ∷ Eq RuleId
 derive instance eqSpecRow ∷ Eq SpecRow
 derive instance eqRowGroup ∷ Eq RowGroup

@@ -10,10 +10,10 @@ export const equalRows = [
     // declared result is not recorded.
     name: 'r0-amin-equal-o1',
     file: `${generate}HandlerClause.purs`,
-    needle: '        equalAt (at context path (ExprRule 20)) ClauseBody'
+    needle: '        equalAt (at context path handlerRule) ClauseBody'
       + ' clause.span\n          body.marked\n          result\n',
     replacement: '        when false\n'
-      + '          ( equalAt (at context path (ExprRule 20)) ClauseBody'
+      + '          ( equalAt (at context path handlerRule) ClauseBody'
       + ' clause.span\n              body.marked\n              result\n'
       + '          )\n',
     probe: 'r0-amin-equal-o1',
@@ -24,10 +24,10 @@ export const equalRows = [
     // not recorded.
     name: 'r0-amin-equal-o2',
     file: `${generate}Effect.purs`,
-    needle: '        equalAt (at context path (ExprRule 21)) WithNode span'
+    needle: '        equalAt (at context path withRule) WithNode span'
       + ' (markedFlex res)\n          bodyPart.marked\n',
     replacement: '        when false\n'
-      + '          ( equalAt (at context path (ExprRule 21)) WithNode span'
+      + '          ( equalAt (at context path withRule) WithNode span'
       + ' (markedFlex res)\n              bodyPart.marked\n          )\n',
     probe: 'r0-amin-equal-o2',
     message: /O2 \(the with node against its body\) is not recorded/
@@ -57,14 +57,15 @@ export const equalRows = [
     // the strict build accepts the mutant.
     name: 'r0-amin-equal-sig3-mark-only',
     file: `${generate}Signature.purs`,
-    needle: '  bodyAt sig written = sigAt (place InBody []) 3\n'
+    needle: '  bodyAt sig written = sigAt (place InBody [])'
+      + ' Rule.bodyResultRule\n'
       + '    [ agreeEqual bodySpan body written markedBody sig.result ]\n',
     replacement: '  bodyAt sig written =\n'
       + '    lifted\n'
       + '      ( marked tables (InAnnotation (place InResult []).path 0)\n'
       + '          function.result <* pure sig.result\n'
       + '      ) >>= \\again →\n'
-      + '      sigAt (place InBody []) 3\n'
+      + '      sigAt (place InBody []) Rule.bodyResultRule\n'
       + '        [ agreeEqual bodySpan body written markedBody again ]\n',
     probe: 'r0-amin-equal-sig3-mark-only',
     message: /marked side matches no recorded type/

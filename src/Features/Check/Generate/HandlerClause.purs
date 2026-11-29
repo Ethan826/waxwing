@@ -21,7 +21,8 @@ import Domain.Checked.Internal as Checked
 import Domain.Ids (EffectId(..))
 import Domain.Recorded.Atom (CheckedName(..))
 import Domain.Recorded.Effect (ERole(..), MTy, SiteRole(..))
-import Domain.Recorded.Origin (Path, RuleId(..), Step(..))
+import Domain.Recorded.Origin (Path, Step(..))
+import Domain.Recorded.Rule (handlerRule)
 import Domain.Resolved (HandlerClause, Ty, VarId(..))
 import Domain.Row (EffectRef(..), Label(..), closedRow)
 import Domain.Type (Ty(..)) as Type
@@ -81,7 +82,7 @@ handlerClause recur context site naming clause = do
     , marks: Array.concatMap _.marks typed
     , marked: map _.marked typed
     , emits: do
-        equalAt (at context path (ExprRule 20)) ClauseBody clause.span
+        equalAt (at context path handlerRule) ClauseBody clause.span
           body.marked
           result
         body.emits

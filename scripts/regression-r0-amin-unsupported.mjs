@@ -17,7 +17,7 @@ export const unsupportedRows = [
     // Ruling 4: a `with` over a non-MHandler records no restriction.
     name: 'r0-amin-unsupported-unframed',
     file: `${generate}Effect.purs`,
-    needle: '  _ → unsupportedAt (at context path (ExprRule 21)) span'
+    needle: '  _ → unsupportedAt (at context path withRule) span'
       + ' UnframedInstall\n',
     replacement: '  _ → pure unit\n',
     probe: 'r0-amin-unsupported-unframed',

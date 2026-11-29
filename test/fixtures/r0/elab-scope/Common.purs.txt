@@ -10,7 +10,8 @@ module Test.ElabScope.Common
 import Data.Set as Set
 import Domain.Recorded.Arity (noDeclarations)
 import Domain.Recorded.Atom (CheckedName(..), Role(..), VarSort(..))
-import Domain.Recorded.Origin (Path(..), PathRoot(..), RuleId(..))
+import Domain.Recorded.Origin (Path(..), PathRoot(..))
+import Domain.Recorded.Rule (literalRule)
 import Domain.Resolved (FunctionId(..))
 import Features.Check.Generate.Assemble (Header)
 import Features.Check.Generate.Gen (Minted)
@@ -31,7 +32,7 @@ minted =
   , role: Res
   , sort: SortType
   , position: site
-  , rule: ExprRule 1
+  , rule: literalRule
   , span: { start: origin, end: origin }
   }
   where

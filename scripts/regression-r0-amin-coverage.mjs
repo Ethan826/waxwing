@@ -62,13 +62,13 @@ export const coverageRows = [
     // "owned C at a use" loses its obligation.
     name: 'r0-amin-coverage-install',
     file: effect,
-    needle: '  siteAt (at context path (ExprRule 21)) InstallSite span\n'
+    needle: '  siteAt (at context path withRule) InstallSite span\n'
       + '    ( Install\n'
       + '        { frame: Frame path, handler: handlerType, ambient:'
       + ' context.ambient }\n'
       + '    )\n',
     replacement: '  when false\n'
-      + '    ( siteAt (at context path (ExprRule 21)) InstallSite span\n'
+      + '    ( siteAt (at context path withRule) InstallSite span\n'
       + '        ( Install\n'
       + '            { frame: Frame path, handler: handlerType, ambient:'
       + ' context.ambient }\n'

@@ -15,7 +15,8 @@ import Data.Tuple (Tuple(..))
 import Domain.Checked.Internal as Checked
 import Domain.Recorded.Atom (Base(..), OutsideKind(..))
 import Domain.Recorded.Effect (ERole(..), EVar(..), MTy(..))
-import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..), RuleId(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..))
+import Domain.Recorded.Rule (blockRule)
 import Domain.Resolved (Expr, LocalId)
 import Domain.Resolved as Resolved
 import Domain.Syntax (Span)
@@ -124,12 +125,12 @@ deferred context path span found =
   { context
   , item: Checked.Defer <$> found.expr
   , emits: do
-      emit (at context path (ExprRule 16))
+      emit (at context path blockRule)
         [ agreeEqual span found.ty TUnit found.marked (MBase UnitBase)
         , tagged (EmitOutside Deferred) RowO 6 Body span
         ]
       effected (mintedAt path [ deferredRow path ] [])
-      deferAt (at context path (ExprRule 16)) span (deferredRow path)
+      deferAt (at context path blockRule) span (deferredRow path)
         context.ambient
       found.emits
   }

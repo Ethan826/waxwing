@@ -31,7 +31,8 @@ import Domain.Recorded.Effect
   , MarkRef(..)
   , SiteKind(..)
   )
-import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..), RuleId(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..))
+import Domain.Recorded.Rule (builtinCallRule, builtinRefRule)
 import Domain.Resolved (Expr, LocalId(..))
 import Domain.Row (EffectRef(..), Label(..), Mark(..), Row(..), closedRow)
 import Domain.Syntax (Span)
@@ -60,7 +61,7 @@ builtinRef context path span builtin = do
   parameter ← fresh
     { path
     , role: Param 0
-    , rule: ExprRule 18
+    , rule: builtinRefRule
     , span
     , sort: SortType
     , position: ParamType path 0
@@ -73,7 +74,7 @@ builtinRef context path span builtin = do
     , marked: MArrow (markedFlex parameter) (markedRowOf path builtin)
         result.marked
     , node: fixed (lambda span builtin <$> read <*> result.read)
-    , emits: emit (at context path (ExprRule 18))
+    , emits: emit (at context path builtinRefRule)
         [ tagged (EmitBQ (GenPrintable (flex parameter))) RowC 1 Body span ]
     }
   where
@@ -87,7 +88,7 @@ builtinRef context path span builtin = do
     crashed ← fresh
       { path
       , role: Res
-      , rule: ExprRule 18
+      , rule: builtinRefRule
       , span
       , sort: SortType
       , position: LambdaBody path
@@ -114,7 +115,7 @@ builtinCall recur context path span builtin arguments = do
     , marked: result.marked
     , node: fixed (called span builtin <$> traverse _.expr generated)
     , emits: do
-        emit (at context path (ExprRule 19))
+        emit (at context path builtinCallRule)
           (map printable (single generated))
         printed context path span builtin (Array.length generated)
         traverse_ _.emits generated
@@ -127,7 +128,7 @@ builtinCall recur context path span builtin arguments = do
   resultOf = case builtin of
     PrintBuiltin → pure { ty: TUnit, marked: MBase UnitBase }
     ShowBuiltin → pure { ty: TText, marked: MBase TextBase }
-    CrashBuiltin → crashed <$> nodeRes path (ExprRule 19) span
+    CrashBuiltin → crashed <$> nodeRes path builtinCallRule span
   crashed handle = { ty: flex handle, marked: markedFlex handle }
 
 -- E2: `print` consumes its declared Console row into the ambient row
@@ -137,7 +138,7 @@ builtinCall recur context path span builtin arguments = do
 printed
   ∷ ∀ s. Context s → Path → Span → Builtin → Int → Gen s Unit
 printed context path span builtin count = case builtin of
-  PrintBuiltin | count == 1 → consumeAt (at context path (ExprRule 19)) span
+  PrintBuiltin | count == 1 → consumeAt (at context path builtinCallRule) span
     { site: AtPerform, ordinal: 0, source: markedRowOf path builtin }
     context.ambient
   _ → pure unit

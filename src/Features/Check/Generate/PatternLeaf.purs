@@ -14,9 +14,13 @@ import Prelude
 import Domain.Checked.Internal as Checked
 import Domain.Recorded.Atom (CheckedName(..))
 import Domain.Recorded.Effect (MTy)
-import Domain.Recorded.Origin
-  ( Path
-  , RuleId(..)
+import Domain.Recorded.Origin (Path)
+import Domain.Recorded.Rule
+  ( RuleId
+  , closedRecordRule
+  , ignoredRestRule
+  , literalPatternRule
+  , namedRestRule
   )
 import Domain.Resolved (Pattern(..), Rest(..))
 import Domain.Syntax (Span)
@@ -42,17 +46,17 @@ literal
 literal context path span typed base markedBase shape =
   { context
   , shape: pure shape
-  , emits: emit (at context path (PatternRule 3))
+  , emits: emit (at context path literalPatternRule)
       [ agreeEqual span typed.ty base typed.marked markedBase ]
   }
 
 -- Each rest form's rule, spec row and rest variable's position.
 restShape
-  ∷ Path → Rest → { rule ∷ Int, row ∷ Int, rest ∷ Array CheckedName }
+  ∷ Path → Rest → { rule ∷ RuleId, row ∷ Int, rest ∷ Array CheckedName }
 restShape path = case _ of
-  NoRest → { rule: 5, row: 12, rest: [] }
-  IgnoredRest → { rule: 6, row: 11, rest: [ Auxiliary ] }
-  NamedRest _ → { rule: 7, row: 10, rest: [ RestType path ] }
+  NoRest → { rule: closedRecordRule, row: 12, rest: [] }
+  IgnoredRest → { rule: ignoredRestRule, row: 11, rest: [ Auxiliary ] }
+  NamedRest _ → { rule: namedRestRule, row: 10, rest: [ RestType path ] }
 
 spanOf ∷ Pattern → Span
 spanOf = case _ of

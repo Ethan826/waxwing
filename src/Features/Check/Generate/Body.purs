@@ -33,7 +33,8 @@ import Domain.Checked.Internal (rigid, rigidRow)
 import Domain.Checked.Internal as Checked
 import Domain.Checked.Unnumbered (unnumbered)
 import Domain.Recorded.Effect (ERole(..), EVar(..), MRow)
-import Domain.Recorded.Origin (Path(..), PathRoot(..), RuleId(..))
+import Domain.Recorded.Origin (Path(..), PathRoot(..))
+import Domain.Recorded.Rule (entryRule)
 import Domain.Resolved (FunctionDecl, VarId(..), exprSpan)
 import Domain.Row (Row(..))
 import Domain.Type (TyRow)
@@ -107,7 +108,7 @@ entered function row = when (isEntry function)
   ( entryAt
       { decl: function.id
       , path: Path { root: InResult, steps: [] }
-      , rule: SigRule 10
+      , rule: entryRule
       }
       function.span
       row

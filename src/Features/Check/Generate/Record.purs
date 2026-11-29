@@ -27,9 +27,9 @@ import Domain.Recorded.Origin
   ( OriginKind(..)
   , Path
   , RowGroup(..)
-  , RuleId(..)
   , Step(..)
   )
+import Domain.Recorded.Rule (fieldAccessRule, recordExtensionRule)
 import Domain.Resolved (Expr, FieldValue, LiteralItem(..))
 import Domain.Syntax (FieldName, Span)
 import Features.Check.Generate.Context (Context, Recur, at)
@@ -99,14 +99,14 @@ extension recur context path span items = do
   let pairs = Array.zip items generated
   spreads ← traverse spreadVar
     (Array.mapWithIndex Tuple (Array.mapMaybe spreading pairs))
-  handle ← nodeRes path (ExprRule 25) span
+  handle ← nodeRes path recordExtensionRule span
   let res = flex handle
   pure
     { ty: res
     , marked: markedFlex handle
     , node: fixed (Checked.RecordExtension <$> traverse checkedItem pairs)
     , emits: do
-        emit (at context path (ExprRule 25))
+        emit (at context path recordExtensionRule)
           ( map spreadAtom spreads
               <>
                 [ equalTagged RowB 2 Body span res
@@ -138,7 +138,8 @@ extension recur context path span items = do
     Spreading itemSpan _ →
       Just { span: itemSpan, ty: result.ty, marked: result.marked }
   spreadVar (Tuple index found) = { found, handle: _ }
-    <$> auxiliary path (ExprRule 25) (Spread (index + 1)) SortRow found.span
+    <$> auxiliary path recordExtensionRule (Spread (index + 1)) SortRow
+      found.span
   tailOf spread = FlexRef spread.handle
   spreadAtom spread = equalTagged RowB 2 Body spread.found.span
     spread.found.ty
@@ -166,18 +167,18 @@ fieldAccess recur context path span value label = do
   field ← fresh
     { path
     , role: Field label.name
-    , rule: ExprRule 26
+    , rule: fieldAccessRule
     , span: label.span
     , sort: SortType
     , position: NodeType path
     }
-  rest ← auxiliary path (ExprRule 26) Rest SortRow span
+  rest ← auxiliary path fieldAccessRule Rest SortRow span
   pure
     { ty: flex field
     , marked: markedFlex field
     , node: fixed (Checked.FieldAccess <@> label.name <$> operand.expr)
     , emits: do
-        emit (at context path (ExprRule 26))
+        emit (at context path fieldAccessRule)
           [ equalTagged RowB 4 Body label.span operand.ty
               (recordOf [ Tuple label.name (flex field) ] [ FlexRef rest ])
               operand.marked

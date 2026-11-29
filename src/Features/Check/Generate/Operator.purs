@@ -23,7 +23,15 @@ import Data.Traversable (sequence, traverse)
 import Domain.Checked.Internal as Checked
 import Domain.Recorded.Atom (Base(..))
 import Domain.Recorded.Effect (MTy(..), SiteKind(..))
-import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..), RuleId(..))
+import Domain.Recorded.Origin (OriginKind(..), Path, RowGroup(..))
+import Domain.Recorded.Rule
+  ( RuleId
+  , applyRule
+  , compareRule
+  , ifRule
+  , interpolateRule
+  , pipeRule
+  )
 import Domain.Resolved (Expr)
 import Domain.Syntax (Operator, Span)
 import Domain.Type (Ty(..))
@@ -60,7 +68,7 @@ arithmetic
   → Context s
   → Path
   → Span
-  → { rule ∷ Int
+  → { rule ∷ RuleId
     , label ∷ String
     , base ∷ GenTy s
     , made ∷ Binary
@@ -77,7 +85,7 @@ arithmetic recur context path span operator left right = do
     , marked: MBase operator.marked
     , node: fixed (operator.made <$> one.expr <*> other.expr)
     , emits: do
-        emit (at context path (ExprRule operator.rule))
+        emit (at context path operator.rule)
           [ agreeEqual span one.ty operator.base one.marked
               (MBase operator.marked)
           , agreeEqual span other.ty operator.base other.marked
@@ -101,7 +109,7 @@ interpolate recur context path span parts = textual
     , marked: MBase TextBase
     , node: fixed (Checked.Interpolate <$> traverse _.expr generated)
     , emits: do
-        emit (at context path (ExprRule 9)) (map textPart generated)
+        emit (at context path interpolateRule) (map textPart generated)
         traverse_ _.emits generated
     }
 
@@ -124,7 +132,7 @@ comparison recur context path span operator left right = do
     , marked: MBase BoolBase
     , node: fixed (Checked.Compare operator <$> one.expr <*> other.expr)
     , emits: do
-        emit (at context path (ExprRule 10))
+        emit (at context path compareRule)
           [ agreeEqual span one.ty other.ty one.marked other.marked
           , tagged (EmitBQ (GenComparable one.ty)) RowC 6 Body span
           ]
@@ -147,7 +155,7 @@ conditional recur context path span condition yes no = do
   tested ← recur context (childOf path "If" "condition") condition
   taken ← recur context (childOf path "If" "then") yes
   other ← recur context (childOf path "If" "else") no
-  handle ← nodeRes path (ExprRule 11) span
+  handle ← nodeRes path ifRule span
   let res = flex handle
   let markedRes = markedFlex handle
   pure
@@ -155,7 +163,7 @@ conditional recur context path span condition yes no = do
     , marked: markedRes
     , node: fixed (Checked.If <$> tested.expr <*> taken.expr <*> other.expr)
     , emits: do
-        emit (at context path (ExprRule 11))
+        emit (at context path ifRule)
           [ agreeEqual span tested.ty TBool tested.marked (MBase BoolBase)
           , agreeEqual span taken.ty res taken.marked markedRes
           , agreeEqual span other.ty res other.marked markedRes
@@ -178,7 +186,8 @@ application
 application recur context path span function arguments = do
   callee ← recur context (childOf path "Apply" "function") function
   generated ← sequence (Array.mapWithIndex argument arguments)
-  applied context path span (calleeSite context AtApply function) 14 callee
+  applied context path span (calleeSite context AtApply function) applyRule
+    callee
     generated
     (Checked.Apply <$> callee.expr <*> traverse _.expr generated)
   where
@@ -191,7 +200,7 @@ pipe ∷ ∀ s. Recur s → Context s → Path → Span → Expr → Expr → Ge
 pipe recur context path span left right = do
   callee ← recur context (childOf path "Pipe" "right") right
   value ← recur context (childOf path "Pipe" "left") left
-  applied context path span (calleeSite context AtPipe right) 15 callee
+  applied context path span (calleeSite context AtPipe right) pipeRule callee
     [ value ]
     (Checked.Pipe <$> value.expr <*> callee.expr)
 
@@ -203,13 +212,13 @@ applied
   → Path
   → Span
   → SiteKind
-  → Int
+  → RuleId
   → Generated s
   → Array (Generated s)
   → Elab s Checked.Node
   → Gen s (Ruled s)
 applied context path span site rule function arguments node = do
-  handle ← nodeRes path (ExprRule rule) span
+  handle ← nodeRes path rule span
   built ← builtArrow path (map _.marked arguments) (markedFlex handle)
   pure (made handle built)
   where
@@ -218,13 +227,13 @@ applied context path span site rule function arguments node = do
     , marked: markedFlex handle
     , node: fixed node
     , emits: do
-        emit (at context path (ExprRule rule))
+        emit (at context path rule)
           [ agreeEqual span function.ty
               (arrowOf (map _.ty arguments) (flex handle))
               function.marked
               built
           ]
-        applyStages context { path, span, rule: ExprRule rule, site }
+        applyStages context { path, span, rule, site }
           (Array.length arguments)
         function.emits
         traverse_ _.emits arguments
