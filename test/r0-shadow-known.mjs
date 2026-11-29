@@ -86,8 +86,9 @@ export const knownValid = {
 
 // Today's defects in `checkFunction`, recorded, not fixed in the
 // tranche (common context: a live-checker defect goes to findings and
-// BACKLOG). `today` is today's first diagnostic there (`null`: today
-// compiles the declaration, which is the defect).
+// BACKLOG), except R020, fixed since and kept as its probe's label.
+// `today` is today's first diagnostic there (`null`: today compiles the
+// declaration, which is the defect).
 const fx030 = 'BACKLOG FX030; findings "Effect and coverage audit"';
 const fx031 = 'BACKLOG FX031; findings "Erased effect rows"';
 const placeholder = 'BACKLOG R005 (Tranche B several-tail placeholders);'
@@ -117,8 +118,9 @@ export const defects = {
     today: 'R005B placeholder: rest binders and removal over several'
       + ' tails are typed in Task 7' },
   'inline:r020#main': { id: 'R020', findings: 'BACKLOG R020; findings'
-    + ' "No catch-all at the end of a body"',
-  today: 'x is not a field of { ..._ }' },
+    + ' "No catch-all at the end of a body"; R020 is fixed (2026-11-28),'
+    + ' the entry kept as its probe\'s label',
+  today: 'Field x is in both records: r disjoint s' },
   'inline:fx032#g': { id: 'FX032', findings: 'BACKLOG FX032; findings'
     + ' "Erased effect rows" (gate probe P6); the author\'s G-erased'
     + ' ruling item 5 makes it a defect', today: null,

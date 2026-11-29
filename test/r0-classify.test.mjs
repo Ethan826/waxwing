@@ -167,22 +167,76 @@ test('later work, body state, a table, input shape, a pass', () => {
 });
 
 // A live-checker defect the review of Record.purs's former catch-all
-// found (BACKLOG R020; docs/findings.md, R0 Task 2.1), pinned, not fixed:
+// found (BACKLOG R020; docs/findings.md, R0 Task 2.1), fixed 2026-11-28:
 // a field selection that breaks a disjointness fact (`Refused Overlap`)
-// is reported as a missing field, without the fact, where a call breaking
-// the same fact gets D2's text.
-test('pinned R020: a broken disjointness at a selection reads as missing',
+// was reported as a missing field, without the fact. It now gives D2's
+// text at the label, as a call breaking the same fact does.
+const position = (line, column, offset) => ({ line, column, offset });
+const between = (start, end) => ({ start, end });
+const pair = 'fn pair(a: { ...r }, b: { ...s }): Int where r disjoint s'
+  + ' = 0;\n';
+
+test('fixed R020: a broken disjointness at a selection names the fact',
   async () => {
     const { compile } = await load('Program.Compile');
-    const pair = 'fn pair(a: { ...r }, b: { ...s }): Int where r disjoint s'
-      + ' = 0;\n';
     const first = 'fn first(a: { ...r }, b: { ...s }): { ...r } where r '
       + 'disjoint s = a;\n';
     const selected = compile(pair + 'fn main(): Int = {\n  let f = fn(p, q)'
       + ' => { let v = q.x; let u = pair(p, q); p.x };\n  0\n};');
-    assert.equal(wire(selected.value0).message, 'x is not a field of { ..._ }');
+    assert.deepEqual(wire(selected.value0), {
+      code: 'E_TYPE',
+      message: 'Field x is in both records: r disjoint s',
+      span: between(position(3, 60, 141), position(3, 61, 142)),
+      related: [
+        { span: between(position(3, 54, 135), position(3, 55, 136)),
+          message: 'first written here' },
+        { span: between(position(1, 46, 45), position(1, 58, 57)),
+          message: 'required here' }
+      ]
+    });
     const called = compile(first
       + 'fn main(): Int = first({ x: 1 }, { x: 2 }).x;');
     assert.equal(wire(called.value0).message,
+      'Field x is in both records: r disjoint s');
+  });
+
+// The span of the `nth` `text` in a one-line source.
+const onLine = (source, text, nth) => {
+  let start = -1;
+  for (let found = 0; found <= nth; found++)
+    start = source.indexOf(text, start + 1);
+  assert.notEqual(start, -1, `${text} occurrence ${nth} not found`);
+  return between(position(1, start + 1, start),
+    position(1, start + 1 + text.length, start + text.length));
+};
+
+// Each broken row fact at a selection reads as Require renders it, at
+// the label: access, update (`replacement`) and removal all select.
+const refusedAtLabel = async (source, nth, message) => {
+  const { compile } = await load('Program.Compile');
+  const found = wire(compile(source).value0);
+  assert.equal(found.code, 'E_TYPE');
+  assert.equal(found.message, message);
+  assert.deepEqual(found.span, onLine(source, 'x', nth));
+};
+
+test('a lacked label at an access gives D1 at the label', async () => {
+  await refusedAtLabel('fn none(a: { ...r }): Int where r lacks { x } = 0; '
+    + 'fn main(): Int = { let f = fn(p) => { let u = none(p); p.x }; 0 };',
+  1, 'x is not allowed here: r lacks { x }');
+});
+
+const disjoint = use => pair.trimEnd() + ' fn main(): Int = { let f = '
+  + `fn(p, q) => { let v = q.x; let u = pair(p, q); ${use} }; 0 };`;
+
+test('a broken disjointness at an update gives D2 at the label',
+  async () => {
+    await refusedAtLabel(disjoint('p { x = 1 }'), 1,
+      'Field x is in both records: r disjoint s');
+  });
+
+test('a broken disjointness at a removal gives D2 at the label',
+  async () => {
+    await refusedAtLabel(disjoint('p without { x }'), 1,
       'Field x is in both records: r disjoint s');
   });

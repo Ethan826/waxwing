@@ -71,5 +71,12 @@ export const r005Probes = {
   'r005-rest-layout': context => expect(context, 'rest layout missing',
     'fn first(p: { a: Int, b: Text }): Int = match p { '
       + '{ a, ...unused } => a }; fn main(): Int = first({ a: 1, b: "x" });',
-    '1\n')
+    '1\n'),
+  // A selection breaking a disjointness names the fact (BACKLOG R020).
+  'r020-selection-refused': context => expect(context,
+    'disjointness unnamed',
+    'fn pair(a: { ...r }, b: { ...s }): Int where r disjoint s = 0;\n'
+      + 'fn main(): Int = {\n  let f = fn(p, q) => { let v = q.x; '
+      + 'let u = pair(p, q); p.x };\n  0\n};',
+    'E_TYPE Field x is in both records: r disjoint s @x')
 };

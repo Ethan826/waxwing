@@ -17,6 +17,7 @@ import Domain.Type (Ty(..))
 import Domain.Type.Record (recordRow)
 import Features.Check.Context (CheckEnv, Infer)
 import Features.Check.FreshRecord (freshRecord)
+import Features.Check.Lacked (refusedAt)
 import Features.Check.Require (bounded, require, tooDeepAt, typeName)
 import Features.Check.Scheme
   ( State
@@ -132,10 +133,11 @@ replacement infer env record state found = do
     { value: { label: found.name, value: checked.value }, state: required }
 
 -- The record's type unifies with `{ l: α, ...ρ }` for a fresh α and a
--- fresh ρ that lacks `l`; the field's type is α. A record without `l`
--- whose tail cannot grow to hold it (closed, rigid, or lacking `l`) is the
--- missing field, at the label; anything else that is no record is reported
--- at the receiver (design §6).
+-- fresh ρ that lacks `l`; the field's type is α. When unification fails
+-- without a row-fact refusal, a record without `l` whose tail cannot grow
+-- to hold it is the missing field, at the label, and anything else that
+-- is no record is reported at the receiver (design §6); a broken row
+-- fact renders as Require renders it, at the label.
 select
   ∷ ∀ r
   . CheckEnv r
@@ -174,7 +176,7 @@ select env state record label = do
     RowSharedTail _ _ → unselected unit
     RowMismatch _ _ → unselected unit
     RowOccurs _ _ → unselected unit
-    Refused _ → unselected unit
+    Refused refusal → Left (refusedAt env state.subst label.span refusal)
     Homeless _ → unselected unit
   unselected _ = notSelected env state record label
 

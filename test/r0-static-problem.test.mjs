@@ -48,7 +48,7 @@ const placed = [
     [`${R}SortConflict.purs:58`]],
   ['NotPrintable', ['CheckSemantic', 'Lowering'], [`${C}Printable.purs:58`,
     'src/Features/Specialize/Printable.purs:113']],
-  ['MissingField', ['CheckSemantic'], [`${C}Record.purs:184`]],
+  ['MissingField', ['CheckSemantic'], [`${C}Record.purs:186`]],
   ['ExpectedRecord', ['ResolveRule StaticSort', 'CheckSemantic'],
     [`${R}TypeArguments.purs:152`, `${C}Extension.purs:100`]],
   ['PatternMissingField', ['CheckSemantic'], [`${C}PatternRow.purs:62`]],

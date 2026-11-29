@@ -107,5 +107,25 @@ export const r005Rows = [
     ],
     probe: 'r005-rest-layout',
     message: /rest layout missing: failed: /
+  },
+  {
+    // A broken row fact at a selection is the missing field, without the
+    // fact (BACKLOG R020); the import the arm alone used goes with it.
+    name: 'r020-selection-refused',
+    edits: [
+      {
+        file: 'src/Features/Check/Record.purs',
+        needle: 'import Features.Check.Lacked (refusedAt)\n',
+        replacement: ''
+      },
+      {
+        file: 'src/Features/Check/Record.purs',
+        needle: '    Refused refusal → Left (refusedAt env state.subst '
+          + 'label.span refusal)\n',
+        replacement: '    Refused _ → unselected unit\n'
+      }
+    ],
+    probe: 'r020-selection-refused',
+    message: /disjointness unnamed: E_TYPE x is not a field of \{ \.\.\._ \} @x/
   }
 ];

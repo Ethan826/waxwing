@@ -1930,6 +1930,12 @@ v.constructor.name, v.value0.constructor.name)` at the top of
 program (`Refused Overlap`), then restoring the file. Pinned by
 test/r0-classify.test.mjs ("pinned R020"); the named arm `Refused _ →
 unselected unit` keeps it.
+Fixed 2026-11-28 (owner ruling, option (a); branch `r020-selection`):
+`select` renders `Refused` with `refusedAt` at the label, so the program
+gives D2's `Field x is in both records: r disjoint s` at the `x` of
+`p.x`, noted `first written here` at the `q` of `pair(p, q)` and
+`required here` at `r disjoint s`; a lacked label gives D1's `x is not
+allowed here: r lacks { x }`, and update and removal give the same texts.
 
 **FX010's constructor.** The same instrumentation at
 output/Features.Check.Reject/index.js `rejected` shows the pinned

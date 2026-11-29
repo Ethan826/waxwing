@@ -1,5 +1,47 @@
 # Bootstrap evidence and current checkpoint
 
+## R020: a broken row fact at a selection names the fact (2026-11-28)
+
+Owner ruling (option (a)): Check/Record.purs `select` renders `Refused
+refusal` with `refusedAt env state.subst label.span refusal`, as
+Require does, so field access, update and removal report a broken row
+fact with its call text at the label (D2 for `r disjoint s`, D1 for a
+written lack) instead of `MissingField`. test/r0-classify.test.mjs's
+pinned R020 test flips to the whole D2 diagnostic; new tests cover D1 at
+an access and D2 at an update and a removal. The MissingField citation
+in test/r0-static-problem.test.mjs moves to Record.purs:186. The
+known-defect entry `inline:r020#main` stays as its probe's label, with
+`today` the D2 text; window.json's row is the coordinator's re-pin. New
+regression row `r020-selection-refused` (scripts/regression-r005.mjs).
+
+### Coordinator's checks, round 1 (2026-11-28)
+
+On the implement step's tree (34631ea9-dirty), load1 about 14-19; log
+~/Desktop/waxwing-checks/20261128-221030. Parallel 3645/3647, only the
+two activation-gate src-freshness tests (records 13, deferred). Serial
+245/246: the one failure was the window table, whose `inline:r020#main`
+row records today's message. The coordinator re-pinned it with
+`node scripts/r0-shadow-pin.mjs`; the diff is that row alone, its
+three fields moving: `today.text` and the embedded `defect.today`, from
+`x is not a field of { ..._ }` to `Field x is in both records: r
+disjoint s`, and `defect.findings`, which gained ruling 5's note that
+R020 is fixed and the entry kept as the probe's label;
+test/r0-shadow.serial.test.mjs then passed 13/13. Regression phase
+556/556 (jobs 1), `r020-selection-refused` included. Test first: on a
+build of 34631ea9's src, test/r0-classify.test.mjs ran 12 tests; the
+four new or flipped R020 tests failed for the right reason (the old
+`x is not a field of` text), the other eight passed.
+
+### Coordinator's checks, round 2 (2026-11-28)
+
+After correction 1 (a stale line removed; the `select` comment
+qualified; comments and docs only), log
+~/Desktop/waxwing-checks/20261128-231744. Parallel 3645/3647, only the
+two activation-gate src-freshness tests (records 13, deferred);
+`r020-selection-refused` 1/1. The serial and full regression phases were
+not rerun: no code or test changed since round 1 (245/246 with the
+window re-pinned, then 13/13; regression 556/556).
+
 ## D001 landing records (2026-11-28)
 
 Rulings and records for landing the arithmetic (Tasks 3 to 7) on main.
