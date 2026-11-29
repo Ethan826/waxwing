@@ -1,5 +1,20 @@
 # Bootstrap evidence and current checkpoint
 
+## R018: the prototype's `no home for undefined` (2026-11-28)
+
+research/open-row-merge/solver-solve.mjs `examine` named the first
+constant of the left side whenever a residue had a side with no home,
+so when only the right side had constants and neither side a meta it
+printed `no home for undefined`. It now names the first constant of
+the homeless side. Verdicts are unaffected. Check: every small run in
+the prototype's README (the perm, programs, shared, both, chain,
+growth, sat13, switch, switch2, removal, annotation, determinate,
+odd-cycle, unresolved, fixtures, diag, `exhaustive.mjs B` and STATE
+runs) before and after the fix; only `diag.mjs` changed, in the eight
+lines that printed `undefined` (now `v`, `z` or `x`), and `chain` and
+`growth` in their timings. The README's `diag.mjs` row records the
+change; the diagnostics plan's Appendix A stays as the 2026-10-17 run.
+
 ## Records 14 at b3b28a07, before the batched landing (2026-11-29)
 
 Records 13 went stale with the arithmetic, R020 and the rule-name src

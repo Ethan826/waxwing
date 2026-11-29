@@ -182,7 +182,10 @@ export const examine = (st, eq, id) => {
     if (!c1.length && !c2.length && !m1.length && !m2.length) return drop();
     if ((m2.length === 0 && c1.length) || (m1.length === 0 && c2.length)) {
       st.stats.noHome++;
-      throw new Fail('mismatch', `no home for ${(m2.length ? c2 : c1)[0]}`);
+      // The side whose constants have no home: the left when the right
+      // has no meta and the left has constants, else the right (R018).
+      const homeless = m2.length === 0 && c1.length ? c1 : c2;
+      throw new Fail('mismatch', `no home for ${homeless[0]}`);
     }
     if (sumRule(st, r)) continue;
     // a side that is one meta and nothing else takes the other side
