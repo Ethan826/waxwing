@@ -633,8 +633,17 @@ H3b left this list on 2026-11-30 (owner ruling): it is a derived statement
 `#print axioms` for every theorem, committed as `effects-axioms.out`, with the
 theorem list read back by check-axioms.sh. No `sorry`, `admit`, `native_decide`
 or declared axiom. `#guard` examples are labeled as resting on the evaluator,
-and kernel `decide` is preferred. `Classical.choice` is expected only in M6 and
-in anything importing Composition's classical `compose` (J2).
+and kernel `decide` is preferred. `Classical.choice` is expected only in M4-M6
+and in anything importing Composition's classical `compose` (J2). M4 and M5
+use it too, because their right-to-left directions build the witness from the
+classical `leastTerms`; a classical witness does not weaken an existence or
+equivalence statement (amended 2026-11-30, owner ruling; revision 3.3 said M6
+only).
+
+Gate (from research/composition-proofs):
+`bash ~/.claude/skills/proof-dossier/check-axioms.sh Effects/Proofs
+Effects/Proofs/Axioms.lean effects-axioms.out effects-theorems.txt`. The
+interface itself holds no theorems.
 
 ## 7. Oracles
 

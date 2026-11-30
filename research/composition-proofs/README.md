@@ -42,6 +42,16 @@ It rebuilds from clean, refuses placeholders, reads the theorems back
 from Lean and diffs the report. Run it after any change to Composition/
 App or the toolchain, and before Scope A's completed-dossier review.
 
+The effects dossier (docs/plans/2026-11-30-effects-proof-dossier.md) is
+the second library, Effects. Effects/Statements and Effects/Model are the
+owner's statements interface, with no proofs; the proofs live under
+Effects/Proofs, one directory per proof agent. effects-axioms.out is
+generated from Effects/Proofs/Axioms.lean, and effects-theorems.txt lists
+every public theorem under Effects/Proofs. The gate:
+
+    bash ~/.claude/skills/proof-dossier/check-axioms.sh Effects/Proofs \
+      Effects/Proofs/Axioms.lean effects-axioms.out effects-theorems.txt
+
 ## Files and theorems
 
 | File | Dossier | Theorems |
