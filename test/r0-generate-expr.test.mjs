@@ -176,6 +176,36 @@ test('E7 for unary minus: one entry, the operand path at Neg', () => {
     `types at Neg/operand: ${JSON.stringify(problem.types)}`);
 });
 
+// Waxwing-7: E7 with an operand whose type is unknown when the entry is
+// recorded, an unannotated lambda parameter (E13's `⟨p, param k⟩`), so
+// each entry's sides are told apart: recorder-rules.md E7 gives
+// `eq τ_l Int`, `eq τ_r Int` (`eq τ_e Int` for `Neg`), the operand
+// first, in that order. The entries sit at the lambda's body.
+const param = index => at([], { param: index });
+const inLambda = ['body', 'Lambda', 'body'];
+test('E7 for `+`, unknown operands: eq τ_l Int, then eq τ_r Int', () => {
+  pinned('fn f(): (Int, Int) -> Int = fn(y, z) => y + z;', 'f', 'E7', [
+    ['b', inLambda, 0, eq(param(0), B('Int'))],
+    ['b', inLambda, 1, eq(param(1), B('Int'))]]);
+});
+
+test('E7 for `-`, an unknown left operand: eq τ_l Int first', () => {
+  pinned('fn f(): (Int) -> Int = fn(y) => y - 1;', 'f', 'E7', [
+    ['b', inLambda, 0, eq(param(0), B('Int'))],
+    ['b', inLambda, 1, eq(B('Int'), B('Int'))]]);
+});
+
+test('E7 for `*`, an unknown right operand: eq τ_r Int second', () => {
+  pinned('fn f(): (Int) -> Int = fn(y) => 2 * y;', 'f', 'E7', [
+    ['b', inLambda, 0, eq(B('Int'), B('Int'))],
+    ['b', inLambda, 1, eq(param(0), B('Int'))]]);
+});
+
+test('E7 for unary minus, an unknown operand: eq τ_e Int', () => {
+  pinned('fn f(): (Int) -> Int = fn(y) => -y;', 'f', 'E7', [
+    ['b', inLambda, 0, eq(param(0), B('Int'))]]);
+});
+
 test('E13: unannotated param k, annotated with its definedness atom', () => {
   const problem = pinned('fn f(): (Int) -> Bool = fn(x, _: Bool) => true;',
     'f', 'E13', [['b', ['body'], 0, eq(B('Bool'), B('Bool'))]]);

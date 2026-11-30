@@ -1,5 +1,34 @@
 # Bootstrap evidence and current checkpoint
 
+## Waxwing-7: the arithmetic landing's two test gaps (2026-11-29)
+
+Tests only; no file under src/ changes, so records 14 stay current.
+- Gap 1: test/r0-generate-expr.test.mjs pins E7 for `+`, `-`, `*` and
+  unary minus with an operand whose type is unknown when the entry is
+  recorded (an unannotated lambda parameter, `⟨p, param k⟩`). The
+  expected entries are recorder-rules.md's E7 rows, `eq τ_l Int`,
+  `eq τ_r Int` (`eq τ_e Int` for `Neg`), the operand first; the unknown
+  operand is both (`+`), left (`-`), right (`*`) and the only one (`-y`).
+- Gap 2: test/r0-static-rules.test.mjs's `cases` gain an over-applied
+  `inc(1, 2)` at `Sub/left`, `Mul/right` and `Neg/operand`, each
+  E_ARITY today, so the walk passes through Static/Rules.purs's new
+  arms; the accepted-program test also checks
+  `-(inc(1) - 2) * 3`.
+
+### Coordinator's checks (2026-11-29)
+
+On the implement step's tree (23b18b77-dirty); log
+~/Desktop/waxwing-checks/20261129-224726. Parallel 3657/3657, serial
+246/246, regression proofs 556/556 (jobs 1); no pin moved. The two
+changed files alone: 23/23, so the compiler's entries match the spec's
+E7 rows. Restored defects, each in an isolated copy rebuilt per
+mutant, each caught by the new tests: the E7 entry's sides swapped for
+the binary operators (Operator.purs; 3 failures) and for unary minus
+(Expr.purs `negation`; 1); Static/Walk.purs not descending into `Sub`,
+`Mul` or `Neg` (1 each); Static/Rules.purs's `Minus` arm refusing (2).
+With the defects removed, 0 failures. No pre-session review (owner,
+2026-11-29: test-only task, these checks in its place).
+
 ## R018: the prototype's `no home for undefined` (2026-11-28)
 
 research/open-row-merge/solver-solve.mjs `examine` named the first

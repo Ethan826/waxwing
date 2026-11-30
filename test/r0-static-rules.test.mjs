@@ -50,6 +50,17 @@ const cases = [
   ['Outcomes.purs:135, main\'s result holds a function',
     'fn main(): (Int) -> Int = fn(x) => x;', 'E_ENTRY',
     [['main', 'StaticRule', 'StaticEntry', 'InResult', []]]],
+  // Waxwing-7: the walk passes through each arithmetic node (Static/
+  // Rules.purs's `Binary Minus`, `Binary Times` and `Negate` arms).
+  ['Call.purs:144, over-applied as the left operand of `-`',
+    'fn f(): Int = inc(1, 2) - 1;' + main, 'E_ARITY',
+    arity(['Sub', 'left'])],
+  ['Call.purs:144, over-applied as the right operand of `*`',
+    'fn f(): Int = 2 * inc(1, 2);' + main, 'E_ARITY',
+    arity(['Mul', 'right'])],
+  ['Call.purs:144, over-applied as the operand of unary minus',
+    'fn f(): Int = -inc(1, 2);' + main, 'E_ARITY',
+    arity(['Neg', 'operand'])],
   ['Pipe.purs:36, an instantiated result: semantic, no static refusal',
     'fn f(): Int = 1 |> id(2);' + main, 'E_ARITY', []]
 ];
@@ -63,7 +74,11 @@ test('each static site is found where today\'s checker raises it', () => {
 });
 
 test('a program today accepts has no static refusal', () => {
-  const source = prelude + 'fn f(): Int = inc(1) |> id;' + main;
-  assert.equal(phaseOf(source).phase, 'compiled');
-  assert.deepEqual(rules(source), []);
+  const sources = ['fn f(): Int = inc(1) |> id;',
+    'fn f(): Int = -(inc(1) - 2) * 3;'];
+  for (const body of sources) {
+    const source = prelude + body + main;
+    assert.equal(phaseOf(source).phase, 'compiled', body);
+    assert.deepEqual(rules(source), [], body);
+  }
 });
