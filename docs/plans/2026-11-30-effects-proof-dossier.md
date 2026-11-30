@@ -1,4 +1,4 @@
-# Effect-validator proof dossier: statements stage, revision 3.1 (draft for statements approval)
+# Effect-validator proof dossier: statements stage, revision 3.3 (draft for statements approval)
 
 I read the repo. The checkout is on `integrate/scope-a` at 2e21c93b, an ancestor
 of main (1218de4f). I checked with `git diff` that main's `src/` equals
@@ -29,6 +29,36 @@ Owner rulings applied (2026-11-30, settled):
 - `Effects` is a second library inside research/composition-proofs, sharing its
   toolchain and axioms gate.
 - Two approvals.
+
+## Revision 3.3 changes
+
+From the recheck of the revision-3.2 interface ("fit after these
+fixes"; it confirmed the H3b finding) and the owner's ruling of
+2026-11-30, applied as labelled amendments:
+1. H3b becomes a positive statement, derived from H2 and its first step
+   `H3b_sourceOnly`; it leaves §4.6 and is scheduled with H2 (owner
+   ruling).
+2. The forcing shape follows record check 2: a forced tail may also end
+   an `AtInstalledC` source (recheck I1).
+3. J5's rationale corrected: the sorts meet in the witness, not in G0's
+   substitution (recheck M1).
+4. I3's separation of sorts cites check (b) `wrongSort` (recheck M2).
+5. Agent C also takes R3 and `EdgePre edgeW` as hypotheses (recheck M3).
+
+## Revision 3.2 changes
+
+From the fidelity review of the Lean interface ("fit after these fixes")
+and the owner's rulings of 2026-11-30, applied as labelled amendments:
+1. J5 restated over type and record-row holes; the package model gains
+   the record-row map (X6 narrowed); J1 covers both halves of `erase`
+   (owner ruling).
+2. D4 reads DesignEq as FX008's structural copy of R (owner ruling).
+3. H3b's forcing is restricted to completion's shape (review I1); the
+   interface writer reports the restricted refutation false (§4.3 H3b).
+4. K3 added, the bridge from the code's checks (review I2).
+5. R3-R and R6 split between agents B and C (review I3); R2's example
+   (iv) needs no D3 (review M1).
+6. §4.3 names its two unlisted conservative positions (review M3).
 
 ## Revision 3.1 changes
 
@@ -398,7 +428,7 @@ def SourceOnly (h : Nat) (os : List Obl) : Prop
 | X3 | P3 constants in M4-M6: one rigid mark per constant | **Ruled by the owner 2026-11-30**: `nofail` carries at most one rigid mark, so M4-M6 may assume this. Several marks per `nofail` is a backlog candidate beside FX014 | `nofail(k, l)` would give the constant `J{k,l}`; excluded by the ruling |
 | X4 | No dynamic semantics | Static theorems only | K1's sim7 |
 | X5 | Failure order and `limit` not modeled | They affect reporting only | A Definition 4.2 failure reported as ordinary |
-| X6 | No record types (O6) | O6 is proposed and unchecked | A handler type in a record field |
+| X6 | No record types (O6), except the package's record-row map (its rows' fields and tails, so record-row holes), modelled for J1 and J5 (amended 2026-11-30, owner ruling); records nested inside types stay omitted | O6 is proposed and unchecked | A handler type in a record field |
 | X7 | Today's checker not modeled | Its compatibility stays tested | D5, J0′ |
 | X8 | **Withdrawn in revision 3.** Revision 2 assumed WFMarks (`Fail` and `Console` labels carry N) but no statement used it | The theorems quantify over every mark on every label, a superset of what generation records (src/Features/Check/Generate/Marked.purs:157) and of what I3 (g) enforces: `Console` and `Fail` labels carry N (MalformedTerms.purs:85-87). WFMarks is therefore a checked invariant that the proofs do not need. No statement's truth depends on these marks: the validator reads them only through `holds`/`sameTerm`, like any other label, and E6 skips `Fail` labels (Sites.purs:96-105). Inferred | It would be needed only for the meaning of a `Fail` label's mark (X4, D6), which stays unresolved |
 
@@ -486,6 +516,11 @@ copies R's tail into an owned ResultC's tail):
   (Sites.purs:128-134), and `typeHead` reads no effect row
   (Package.purs:232-245). Counting such a hole as harmless would strengthen H2,
   and that is not stated.
+- **Unlisted, conservative** (amended 2026-11-30, fidelity review M3):
+  at Install, a handler type's R when it owns a C, and the handler type's
+  own arguments. `framed` reads neither (Sites.purs:75-89, 171-199), so
+  counting them as sources would be sound for Install; they count as not
+  sources, which can only make SourceOnly false more often.
 
 `SourceOnly h os` holds when every occurrence of h is a source occurrence.
 
@@ -495,7 +530,7 @@ copies R's tail into an owned ResultC's tail):
 | H1-R | H1 (d) read as `aborts ⟨l ++ l′, t⟩ → aborts ⟨l, closed⟩` | **refuted** | l = [], l′ = [Fail(Int)], t closed: the big row aborts and the small one does not. `aborts` is antitone in acceptance. By hand | — | negation theorem |
 | H2 | `SourceOnly h os → Pass os (fill[h ↦ b]) → Pass os (fill[h ↦ ⟨⟩])` | derived | as H1, over a list that includes Install and HandlerLit | medium | — |
 | H3 | ⟨⟩ never loses an acceptance, for any hole | **refuted** | target: ⟨Log⟩ into ⟨h⟩; equality: `⟨h⟩ = ⟨Log⟩` | — | negation theorem |
-| H3b | SourceOnly may be judged on P_in | **refuted** | R's tail hole h is a source at `InstallR`, but forcing copies it as the tail of the owned ResultC C, which Definition 4.1 compares as an equality position (C1/C14's shape) | — | negation theorem |
+| H3b | For a forcing of completion's shape, `ForcedOK F os`, SourceOnly may be judged on P_in: `ForcedOK F os → SourceOnly h os → Pass (forced os) (fill[h ↦ b]) → Pass (forced os) (fill[h ↦ ⟨⟩])`. Its first step, `H3b_sourceOnly`: `ForcedOK F os → SourceOnly h os → SourceOnly h (forced os)`. ForcedOK: forced holes distinct, none its own source (Forced.purs:29-36), and each occurrence of a forced hole in P_in placed as record check 2 allows (Record.purs:17-20; RecordRefs.purs:5-8, 121-125): the C tail of a handler type whose R tail is its source, or the tail of an `AtInstalledC` source, the companion every Install emits (RecordCompanions.purs:150-154). The model checks tails, not that the copies are exact (amended 2026-11-30, owner ruling; placement widened 2026-11-30, recheck) | derived (from H2 and `H3b_sourceOnly`) | Revisions 3.1-3.2 claimed a refutation by C1/C14's shape. That witness fails SourceOnly on P_in, because h is also the forced handler type's R tail, which §4.3 never counts as a source. The restriction matters: under an arbitrary renaming, `consume ⟨Log⟩ ⟨f⟩` with F = [(f, h)] satisfies SourceOnly h on P_in, yet forcing makes h a target and ⟨⟩ loses the acceptance. The real installed shape (Install with its InstallR and AtInstalledC companions) is ForcedOK. Checked by `decide` (Effects/Examples/Forcing.lean) | medium | — |
 | H4 | The honest read-back leaves effect holes only in source positions | unresolved; a corpus count by polarity is owed | — | — | would extend test/r0-t2-honest.serial.test.mjs |
 | H5 | Judging at defaults judges what is built (effect rows erased before Go; extends certify-argument C1-C2) | unresolved | Log(h₁) vs Log(h₂) both settle to Int | — | — |
 
@@ -516,7 +551,8 @@ in another order.
 | D1 | `RowEqW full ↔ RowEqW noMarks ∧ RowEqW bareEq`. An instance of R1-conj, since `R_full = R_noMarks ⊓ R_bareEq` extensionally (§2; the key conjunct appears on both sides, so not definitionally); also used inside D3 | derived | `Fail`: noMarks compares the payload, bareEq only the head | small (from R1-conj) | — |
 | D2 | `Def41 h h' ↔ head ∧ SameTerm m m' ∧ args ∧ RowEqW noMarks R R' ∧ RowEqW bareEq (clauseRow h) (clauseRow h')` | derived | H1 owns C=`⟨Log^M⟩` with R=`⟨Log^N⟩`; H2 is unowned with R=`⟨Log^N⟩`. Rule J compares C with H2's R and refuses (M vs N); the variant "compare C only when both sides own one" accepts | small | — |
 | D3 | see §4.2 (PER; reflexive on WellKeyedTy) | derived | Mutant "(d) ignores marks on C": H1=`Log^N` unowned, H2 owned, H3=`Log^M` unowned gives H1≡H2≡H3 but H1≢H3 | (large) | — |
-| D4 (U7) | `Def41 ↔ DesignEq` | derived (from D2) | u7.mjs's two mutants (alias ignoring marks; alias dropping R's tail) each differ on a concrete pair | small | **Supersedes** research/amin-mark-oracle/u7.mjs as evidence; its mutants become Lean negative controls |
+| D4 (U7) | `Def41 ↔ DesignEq`, where DesignEq gives a written handler type its own C as FX008 §3.4's "structural copy of R with the same written marks and the same closed or rigid tail" (quoted at u7.mjs:4-6), keeping R's labels whole, type arguments included, then (d) alone (amended 2026-11-30, owner ruling). Under u7.mjs's literal `bare` copy (u7.mjs:74, arguments dropped) D4 is false: h = `handler Log [] N ⟨Fail(Int)⟩ none` satisfies Def41 h h, but the copied `Fail` has no payload and is keyless, so the copy refuses h against itself (checked by `decide`, Effects/Examples.lean) | derived (from D2) | u7.mjs's two mutants (alias ignoring marks; alias dropping R's tail) each differ on a concrete pair | small | **Supersedes** research/amin-mark-oracle/u7.mjs as evidence; its mutants become Lean negative controls. u7's grammar has no `Fail` label, so it cannot see the difference between the two copies (amended 2026-11-30, owner ruling) |
+| K3 | (a) `rowEqB rd x y = true ↔ RowEqual keyW (pairEqual rd) x y`: the code's row check (Handler.purs `rowEqual`, with the interface's comparison closures) is RowEqual over the code's key-free `pairEqual`; (b) on handler types, `TyEq h h' ↔ Def41 h h'`: E1 (Equal.purs `samePTy`, Handler.purs `handlerEqual`) is Definition 4.1 (added 2026-11-30, fidelity review I2) | derived. Needs small list inductions (`labsC`'s first projections, `group` commuting with `map`, `tysEqB ↔ Pairwise2 TyEq` at equal lengths), not only unfolding | Checked by the reviewer by `decide`/`#eval`: 9×9 rows under three readings, 90×90 handler pairs | small | The proved half of §8's link for E1 |
 | D5 | On ground handler types, today's THandler case of `unifyHeads` succeeds iff Def41 holds | unresolved; proposed differential on compiled `Unify` vs `Effects.Handler`, grammar fixed first | `⟨Log(Int), Log(Text)⟩` vs its swap | large if proved | Keeps test/r0-a2-equal.test.mjs (attempts A and B, C13) |
 | D6 | FX008 §5: m and C are honest at every installation | unresolved (X4) | — | — | — |
 
@@ -532,11 +568,11 @@ means:
 |---|---|---|---|
 | J0 | `Cert d P → Today d` | **refuted** (observed on a fixture) | C6 (spec §12): `k`'s field bound to a hole settles to Int; the validator accepts and today refuses with FailNeedsConcrete (§18.143) |
 | J0′ | J0 without hole-bound `Fail` payloads | unresolved | Candidate counterexamples O5/O7. Evidence: test/r0-t2-compat.serial.test.mjs, the M-C differential, comparisons 11-14 |
-| J1 | `erase (settle (complete P))` extends `erase (settle P)` | derived, small | Currently fixture-level and corpus-observed ("G0 monotonicity") |
+| J1 | `erase (settle (complete P))` extends `erase (settle P)`, both halves of `erase` (types, and record rows of the package's rows map; records nested inside types are omitted, X6), given I3's separation of sorts, check (b) `wrongSort` (Malformed.purs:97-108): a flexible type variable has no record-row binding and vice versa. Without it, completion could give a record-row variable a type binding that `Map.union` (Package.purs:59-63) reads first; J1 needs only that half (amended 2026-11-30, owner ruling; citation 2026-11-30, recheck) | derived, small | Currently fixture-level and corpus-observed ("G0 monotonicity") |
 | J2 | G0's acceptance is stable under default-binding of absent variables | unresolved; to be stated relative to a `PG0Clauses`-style hypothesis, as Scope A's S5′ was | — |
 | J3 | E1/E2 on P_c imply that today's ground row unification succeeds | unresolved; rests on D5 | — |
 | J4 | E12 holds ⇒ FX008's path criterion accepts today's graph | reduces to M5 plus P1 (unresolved; inexact at O5/O7) | — |
-| J5 | No variable is shared across sorts | derived, small (I3's N10) | — |
+| J5 | If no hole number of P_in is both a type hole and a record-row hole (I3 (h), MalformedTerms.purs `twoSortHoles`, lines 95-113, which runs before completion), then none of P_cu = complete P_in is either. The sorts meet in the witness, not in G0's substitution: G0 (`checkSubstitution`) judges `erase (settle P_in)` (Substitution.purs:129), and a settled package holds no holes. `witnessOf` erases the unsettled P_cu (Complete.purs:57-61), and Witness.purs `solvedForm` checks `twoSorts` (line 104), reached through `compiledFrom` (Substitution.purs:143-149). Completion numbers fresh holes past every hole (Complete.purs `nextHole`) and copies effect images whole (amended 2026-11-30, owner ruling; the earlier citation, N10, is about exact domains, r0-amin-statements.md:418, 2322, not sorts; rationale corrected 2026-11-30, recheck) | derived, small | Record-row holes are modelled for the package's rows map only (X6) |
 | J-sound | `Cert` implies declarative well-typing under a stated semantics | unresolved; no model exists | the charter's (C8) open effect-soundness claim |
 
 My recommendation is to prove J1 and J5 and to keep J0′ tested. P-G0 stays
@@ -552,13 +588,16 @@ Each is to be mechanized as a negation theorem:
 - D3-R2 (new)
 - R-dir
 - R4-R
-- R3-R (now per reading)
+- R3-R (now per reading; split 2026-11-30, fidelity review I3: R_key/edgeW
+  part to agent B with no D3, R_noMarks parts to agent C after D3)
 - R5-R (new)
 - H1-R (new)
 - H3
-- H3b
 - J0 (observed on a fixture; stated, not mechanized: it concerns today's whole
   checker)
+
+H3b left this list on 2026-11-30 (owner ruling): it is a derived statement
+(§4.3).
 
 ## 5. Non-vacuity plans
 
@@ -657,29 +696,40 @@ false statements with counterexamples, and take dependencies as hypotheses.
 Order:
 1. M1, M3, M2 (small).
 2. R0, R1-per, R1-conj (small to small-medium) and R1-gen (medium).
-3. K1, K2 (small).
+3. K1, K2 (small); K3 (small-medium, list inductions; amended 2026-11-30,
+   fidelity review I2), before or with D3.
 4. R2, R4, R3, R5 (generic, medium); R6's R_key instances (ClauseIntoC,
    AtInstalledC); F1.
 5. H1 (small).
 6. D3 (large), from R1-per and R1-conj.
-7. R1-W, D1, D2, D4 (small, from R1-gen, R1-conj and D3); R1-R, R5-R and R2's
-   example (iv), which instantiate R with R_full or R_noMarks and so need D3 for
-   KeyPER; R6's argument-reading instances (call sites, InstallR, ClauseIntoR,
-   AtDefer, AtDeferredRow), which need D3 for KeyPER and ReflOn of R_noMarks.
+7. R1-W, D1, D2, D4 (small, from R1-gen, R1-conj and D3); R1-R, R5-R and
+   R3-R's R_noMarks parts, which instantiate R with R_full or R_noMarks and so
+   need D3 for KeyPER; R6's argument-reading part (call sites, InstallR,
+   ClauseIntoR, AtDefer, AtDeferredRow), which needs D3 for KeyPER and ReflOn
+   of R_noMarks (amended 2026-11-30, fidelity review I3). R2's example (iv)
+   as stated needs no D3: it needs only that no label is R_noMarks-related to
+   a⋆ or Ask(arrow Unit ⟨Fail(var 0)⟩ Unit) on either side, which holds
+   because TyEq fails whenever either side's row has a keyless label; it
+   moves to step 4 (amended 2026-11-30, fidelity review M1).
 8. M4-M6 (medium-large).
-9. H2 and H3b (medium).
+9. H2, then `H3b_sourceOnly` and H3b, which follows from H2 and it (medium;
+   amended 2026-11-30, owner ruling).
 10. J1 and J5 (small).
 
 D5, J0′, J2, J3, J-sound, H4 and H5 are not scheduled for proof.
 
 Agents:
 - **A, marks**: M1-M6, M1-R, M-R2.
-- **B, generic rows**: R0, R1-per, R1-conj, R1-gen, R2-R5, R3-R, R4-R, R-dir,
-  R6's R_key instances, F1, H1, H1-R.
-- **C, Waxwing types**: K1, K2, D3, D3-R, D3-R2, R1-W, D1, D2, D4, R1-R, R5-R,
-  R2's example (iv), and R6's argument-reading instances. It takes R1-per,
-  R1-conj, R1-gen, R2 and R4 as hypotheses until B lands them.
-- **D, defaults and packages**: H2, H3, H3b, J1, J5, starting once B's
+- **B, generic rows**: R0, R1-per, R1-conj, R1-gen, R2-R5, R3-R's R_key part,
+  R4-R, R-dir, R6's R_key part (with the site table), F1, H1, H1-R.
+- **C, Waxwing types**: K1, K2, K3, D3, D3-R, D3-R2, R1-W, D1, D2, D4, R1-R,
+  R5-R, R3-R's R_noMarks parts, R2's example (iv) (at step 4, no D3), and R6's
+  argument-reading part (amended 2026-11-30, fidelity review I3). It takes
+  R1-per, R1-conj, R1-gen, R2, R3, R4 and `EdgePre edgeW` as hypotheses
+  until B lands them; R6's argument-reading part uses R3 at the call sites
+  (amended 2026-11-30, recheck).
+- **D, defaults and packages**: H2, H3, `H3b_sourceOnly` and H3b (derived,
+  amended 2026-11-30, owner ruling), J1, J5, starting once B's
   statements are fixed.
 
 The owner integrates, regenerates the axioms report, runs the gate, and

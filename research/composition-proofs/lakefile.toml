@@ -1,5 +1,8 @@
 name = "composition"
-defaultTargets = ["Composition"]
+defaultTargets = ["Composition", "Effects"]
 
 [[lean_lib]]
 name = "Composition"
+
+[[lean_lib]]
+name = "Effects"
