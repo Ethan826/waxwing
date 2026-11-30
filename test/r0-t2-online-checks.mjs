@@ -14,8 +14,12 @@ import { onlineFrom } from './r0-online-support.mjs';
 import { packageCases, sources as packageSources }
   from './r0-t2-package-cases.mjs';
 import { sources as imageSources } from './r0-t2-images-cases.mjs';
+import { decisionText } from './r0-wire.mjs';
 import { shape } from './regression-r0-amin-support.mjs';
 
+// Live values compared with each other, and `describe`'s plain reading
+// with the inline decisions, as plain data (`shape`'s generic walk; no
+// fixture is read through it).
 const text = value => JSON.stringify(shape(value));
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Each fixture's whole `decide` result as plain data (verdict, Solution's
@@ -23,7 +27,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // from a plain-purs build of 8ad30c1, before Task 12; `unframed`, `c7` and
 // `q7` re-pinned at the minting switch (§18.172); `lone` and `held`'s
 // assurance label only, at §18.174; `Valid`'s payload (the kinds a
-// candidate exposes, empty here) at Scope A, §18.200.
+// candidate exposes, empty here) at Scope A, §18.200. Compared through
+// test/r0-wire.mjs `decisionText` (PIN001 step 1), which writes the form
+// `shape` wrote, from explicit arms, and throws on a constructor it does
+// not list.
 export const pinnedDecisions = () => JSON.parse(readFileSync(join(root,
   'test/fixtures/r0/t2-online-decisions.json'), 'utf8')).decisions;
 const named = value => value.constructor.name;
@@ -61,6 +68,7 @@ export const onlineChecks = async load => {
   const online = await onlineFrom(load);
   const cases = await packageCases(load);
   const RB = await load('Features.Check.Strategy.ReadBack');
+  const decided = await decisionText(load);
   const searchOf = fixture => {
     const program = online.programOf(fixture.source);
     return online.search(program, online.problemOf(program, fixture.decl));
@@ -101,8 +109,11 @@ export const onlineChecks = async load => {
     return fixtures.filter(fixture => {
       const program = online.programOf(fixture.source);
       const found = online.decisionOf(program, fixture.decl);
+      // The wire encoding first, for every fixture, so a missing arm
+      // throws even where the inline description already differs.
+      const wire = decided(found);
       return text(describe(found)) !== text(fixture.decision)
-        || text(found) !== JSON.stringify(pinned[fixture.name]);
+        || wire !== JSON.stringify(pinned[fixture.name]);
     }).map(fixture => fixture.name);
   };
 

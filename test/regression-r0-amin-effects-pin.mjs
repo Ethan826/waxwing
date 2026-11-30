@@ -18,8 +18,6 @@ const buildOf = async context => {
   const { load } = await toolkit(context);
   const Parse = await load('Format.Parse');
   const Resolve = await load('Features.Resolve');
-  const Maps = await load('Data.Map.Internal');
-  const Unfoldable = await load('Data.Unfoldable');
   const program = source => {
     const parsed = Parse.parse(source);
     if (parsed.constructor.name !== 'Right') return null;
@@ -31,7 +29,7 @@ const buildOf = async context => {
     Inputs: await load('Features.Check.Generate.Inputs'),
     Recorded: await load('Domain.Recorded'),
     Elaborating: await load('Domain.Elaborating'),
-    encode: encoderFor(Maps, Unfoldable) };
+    encode: await encoderFor(load) };
 };
 
 export const effectsPinProbes = {

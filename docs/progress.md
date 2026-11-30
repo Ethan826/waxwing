@@ -1,5 +1,117 @@
 # Bootstrap evidence and current checkpoint
 
+## Waxwing-8: explicit per-type pin encoders, PIN001 step 1 (2026-11-30)
+
+Tests only; no file under src/ changes, so records 14 stay current, and
+no pin is regenerated. Three pinned walks that named any runtime value
+by its JavaScript constructor now go through test/r0-wire.mjs, whose
+arms (test/r0-wire-recorded.mjs, -verdict, -search, -library; accessors
+in -fields) match each constructor by class against the injected
+build's module and read its fields explicitly. They are meant to write
+today's bytes, and any other constructor throws naming itself and its
+path (`no arm for constructor Ff at flexEff/0/EffFresh[1]`), as does a
+value holding more fields than its arm reads.
+- Walk 1, `effectsEncoder` (test/r0-effects-canonical.mjs
+  `encoderFor(load)`, now async; effects.json, the live side of
+  t2-annotation-row-before.json): 104 constructors of 21 types, from
+  Domain.Recorded.Effect (EVar, ERole, Fixed, Position, MarkRef, MTy,
+  SiteKind, UnsupportedKind, Obligation, Provenance, RecordTable,
+  SiteRole), Origin (PathRoot, Step), Rule (RuleId), Atom (Var, Role,
+  Base), Domain.Row (EffectRef), Maybe and Tuple; Data.Map as pairs.
+- Walk 2, `decisionText` (test/r0-t2-online-checks.mjs's pinned
+  comparison against t2-online-decisions.json): 211 constructors of 50
+  types, the whole closure of `Either InternalFault Decision`: Either,
+  Maybe, Tuple, the Map tree (Leaf, Node), Domain.Verdict's 16 types,
+  Internal `Valid`, Theorem.Internal `TheoremRef`, Unsound, Witness
+  `Binding`, Counter (CXGround, RefuteRefusal), Search (SearchHint,
+  CheckRefusal, Limitation, PackageKey, MalformedReason, Applied), Atom
+  (Var, Role, Base, RTExpr, Head, OutsideKind), Origin, Rule, Effect's
+  eight types that Provenance, PackageKey and Unsupport reach, and
+  EffectRef. The live-vs-live comparisons (now lines 88 and 98-100) and
+  `describe`'s against the inline decisions (115) keep `shape`; the
+  wire encoding is computed first (114), for every fixture, so a
+  missing arm throws even where the inline description differs.
+- Walk 3, `refusalTextOf` (test/r0-t2-honest-report.mjs; t2-honest.json,
+  quoted in t2-gap-verdicts.json): 133 constructors of 24 types: the
+  closure of CheckRefusal, MalformedReason and ReadFault (Search's five
+  types, ReadFault, Trace's TraceKey and TraceFault, the same Effect,
+  Origin, Rule, Atom Var/Role and EffectRef types, Maybe, Tuple). No Map
+  arm: a Map fails loudly. The module-level `refusalText` export is now
+  built inside `honestReport(load)`; nothing else imported it.
+- Census: taken statically, from each walk's root type and the `data`
+  declarations in src, cross-checked against the constructor names in
+  t2-online-decisions.json and t2-honest.json. The `.build/` census
+  script (.build/wire-census.mjs) was written but could not be run in
+  the implement session (its sandbox allowed only the build, width and
+  purs-tidy commands), nor could any test. The coordinator then ran it
+  (read-only) to completion; observed against the arms:
+
+  | Walk | Census saw | Arms |
+  |---|---|---|
+  | 1 | 90 tagged constructors over 3,072 declarations, plus the Map tree classes Leaf and Node | 104 over 21 types |
+  | 2 | 35 constructors over the pinned decision fixtures | 211 over 50 types |
+  | 3 | 17 constructors over 22 refusals | 133 over 24 types |
+
+  The remaining arms cover constructors of the same types that the
+  healthy corpus does not show, for the regression rows.
+- test/r0-wire.test.mjs (ruling 7): each encoder refuses an unlisted
+  constructor by name and path, Domain.Verdict's `Unsupported` is
+  refused where Effect's is accepted, and a grown value is refused.
+
+### Coordinator's checks (2026-11-30)
+
+On the implement step's tree (b0fb210e-dirty); log
+~/Desktop/waxwing-checks/20261130-081855. Parallel 3661/3661, serial
+246/246, regression proofs 556/556 (jobs 1), the rows that render
+values the healthy corpus never shows included; no file under
+test/fixtures changed. The brief's test list plus test/r0-wire.test.mjs:
+50/50. The census script ran (read-only) to completion. Missing arm, in
+an isolated copy, each a pinned comparison failing with the named
+error: walk 1 without `Just` (`no arm for constructor Just at
+obligations/0/value/Equal[0]/MRecord[0]/0/Tuple[1]/MArrow[1]/tail`),
+walk 2 without the Map tree's `Node` (`… Node at decision/Right[0]/
+verdict/Solved[0]/compilation/Witnessed[0]/bindings`), walk 3 without
+`ForcedTail` (`… ForcedTail at refusal/NotCertifiable[0]`); restored,
+0 failures.
+
+### Coordinator's checks, round 2 (2026-11-30)
+
+After correction 1 (F1: the online check encodes each decision before
+the inline comparison; F2: census counts recorded), test/r0-t2-online
+and test/r0-wire 9/9, and the six online regression rows
+(r0-t2-online-dropped, -fault-refuses, -second-read, -validates,
+-takes-validate, -certified-reads) 6/6 (jobs 1). The full verify, rerun
+on this tree (b0fb210e-dirty, after correction 1; log
+~/Desktop/waxwing-checks/20261130-093310): parallel 3661/3661, serial
+246/246, regression proofs 556/556 (jobs 1); no file under
+test/fixtures changed.
+
+### Coordinator's checks, round 3 (2026-11-30)
+
+After correction 3 (F4: walk 1 walks the Map tree itself, classifying
+every node against the build's Leaf and Node arms, so a stray child
+names its path), test/r0-wire 5/5, including the new stray-Map-child
+case; the effects-pin tests (r0-effects-pin.serial,
+r0-effects-pin-keys, r0-t2-annotation-row,
+r0-t2-annotation-repin.serial) 15/15. The full verify on this tree
+(b0fb210e-dirty, after correction 3; log
+~/Desktop/waxwing-checks/20261130-112758): parallel 3662/3662, serial
+246/246, regression proofs 556/556 (jobs 1), the effect-pin row
+included; no file under test/fixtures changed, so effects.json is
+byte-identical.
+
+### Coordinator's checks, round 4 (2026-11-30)
+
+After correction 4 (the reopened F4: `armOf` refuses a null, undefined
+or other non-object value with the ruling-4 error and its path, e.g.
+`no arm for null at table/0/Node[5]`, for every walk; the Map-child
+test gains a null right child and an undefined left child),
+test/r0-wire 5/5 and the same four effects-pin tests 15/15. The full
+verify on this tree (b0fb210e-dirty, after correction 4; log
+~/Desktop/waxwing-checks/20261130-123309): parallel 3662/3662, serial
+246/246, regression proofs 556/556 (jobs 1), the effect-pin row
+included; no file under test/fixtures changed.
+
 ## Waxwing-7: the arithmetic landing's two test gaps (2026-11-29)
 
 Tests only; no file under src/ changes, so records 14 stay current.

@@ -14,38 +14,17 @@
 // claim.
 import { budget, onlineFrom } from './r0-online-support.mjs';
 import { stagesCheck } from './r0-t2-honest-stages.mjs';
+import { refusalTextOf } from './r0-wire.mjs';
 
 const named = value => value.constructor.name;
 
-// A PureScript value as JSON, each data constructor named (a nullary
-// one as its bare name), so a path's root reads `InBody`, not `{}`.
-const tagged = (key, value) => {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)
-    || named(value) === 'Object') return value;
-  const fields = Object.keys(value);
-  return fields.length === 0 ? named(value)
-    : { [named(value)]: fields.map(field => value[field]) };
-};
-
-const isData = value => value !== null && typeof value === 'object'
-  && !Array.isArray(value) && named(value) !== 'Object';
-
-// A data value as `Name arg …`, an argument that is itself data with
-// arguments in parentheses, any other argument as tagged JSON.
-const shown = (value, nested = false) => {
-  if (!isData(value)) return JSON.stringify(value, tagged);
-  const fields = Object.keys(value);
-  if (fields.length === 0) return named(value);
-  const text = [named(value),
-    ...fields.map(field => shown(value[field], true))].join(' ');
-  return nested ? `(${text})` : text;
-};
-
-// A refusal or fault as text, e.g. `Declined UnframedInstall`,
-// `Declined (OperationWithRow 1 0)`, `NotCertifiable ForcedTail {…}`.
-export const refusalText = refusal => shown(refusal);
-
 export const honestReport = async (load, checkStages = stagesCheck) => {
+  // A refusal or fault as text, e.g. `Declined UnframedInstall`,
+  // `Declined (OperationWithRow 1 0)`, `NotCertifiable ForcedTail {…}`:
+  // test/r0-wire.mjs `refusalTextOf` over this build's classes (PIN001
+  // step 1), the text the generic walk it replaced wrote; a constructor
+  // it does not list throws naming its path.
+  const refusalText = await refusalTextOf(load);
   const online = await onlineFrom(load);
   const { parse } = await load('Format.Parse');
   const { resolve } = await load('Features.Resolve');
