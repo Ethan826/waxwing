@@ -13,6 +13,9 @@ field use names the fact), rule ids as named values of opaque types
 14 at b3b28a07; the gate reads as before: criterion 2 not met, the
 A1 ruling). Work was run through tarlatan v0.1.1 sessions; the task
 files and reviews are in ~/Desktop/tarlatan/docs/plans/2026-11-2*.
+Afterwards, R018 (the row-merge prototype names the homeless label;
+research only, so records 14 stay current) was rebased onto main and
+verified (parallel 3653/3653, serial 246/246, regression 556/556).
 
 **Open, each waiting on the author:**
 - The A1 ruling (activation gate criterion 2), live replacement and the
@@ -26,7 +29,6 @@ files and reviews are in ~/Desktop/tarlatan/docs/plans/2026-11-2*.
 - Follow-ups from the landing review (docs/progress.md, D001 landing
   records): generate-expr rows with an unannotated operand, a test
   reaching Static/Rules's new arms.
-- R018 is on its own branch, `r018-no-home`, to rebase onto main.
 
 **Before any src commit:** `purs-tidy check src tools/style/src`;
 `node scripts/width.mjs`; the structural gate; verify with
