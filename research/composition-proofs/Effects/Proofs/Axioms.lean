@@ -4,6 +4,37 @@ import Effects.Proofs
 theorem under Effects/Proofs. Run: `lake env lean Effects/Proofs/Axioms.lean`.
 Regenerated and compared by the proof-dossier gate (README). -/
 
+#print axioms Effects.Controls.C13
+#print axioms Effects.Controls.D3_inhabited
+#print axioms Effects.Controls.D3_mutant
+#print axioms Effects.Controls.H2_entry
+#print axioms Effects.Controls.H2_install_owned
+#print axioms Effects.Controls.H2_install_unowned
+#print axioms Effects.Controls.H3b_inhabited
+#print axioms Effects.Controls.J1_inhabited
+#print axioms Effects.Controls.J1_needs_sorts
+#print axioms Effects.Controls.J5_hypothesis_fails
+#print axioms Effects.Controls.J5_inhabited
+#print axioms Effects.Controls.M6_reach_inhabited
+#print axioms Effects.Controls.R1_W_inhabited
+#print axioms Effects.Controls.R1_conj_matching
+#print axioms Effects.Controls.R1_gen_inhabited
+#print axioms Effects.Controls.R1_gen_multiset
+#print axioms Effects.Controls.R1_per_a_needs_refl
+#print axioms Effects.Controls.R1_per_b_needs_symm
+#print axioms Effects.Controls.R2_ex_ii
+#print axioms Effects.Controls.R2_ex_iii
+#print axioms Effects.Controls.R4b_needs_edge_refl
+#print axioms Effects.Controls.R5_inhabited
+#print axioms Effects.Controls.R5_positional
+#print axioms Effects.Controls.R6_args_closed_inhabited
+#print axioms Effects.Controls.R6_args_rigid_inhabited
+#print axioms Effects.Controls.attempt_A
+#print axioms Effects.Controls.attempt_B
+#print axioms Effects.Controls.closedR_inclusion
+#print axioms Effects.Controls.reflFull_r5S
+#print axioms Effects.Controls.reflFull_r5S'
+#print axioms Effects.Controls.symmetric_edge_mutant
 #print axioms Effects.D1_holds
 #print axioms Effects.D2_holds
 #print axioms Effects.D3_R2_refuted_holds

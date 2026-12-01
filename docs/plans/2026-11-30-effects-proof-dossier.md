@@ -1,4 +1,4 @@
-# Effect-validator proof dossier: statements stage, revision 3.3 (draft for statements approval)
+# Effect-validator proof dossier: completed dossier, revision 4 (awaiting the second approval)
 
 I read the repo. The checkout is on `integrate/scope-a` at 2e21c93b, an ancestor
 of main (1218de4f). I checked with `git diff` that main's `src/` equals
@@ -29,6 +29,23 @@ Owner rulings applied (2026-11-30, settled):
 - `Effects` is a second library inside research/composition-proofs, sharing its
   toolchain and axioms gate.
 - Two approvals.
+
+## Revision 4 changes
+
+(revision 4, 2026-11-30, completed-dossier review) Every statement §10
+schedules is proved in Lean (Effects/Proofs, commit 7b47b2e1), and the
+gate passes. The adversarial review of the proofs found no statement
+proved more weakly than stated, and asked for these text changes:
+1. The title and §4's status line now describe a completed dossier.
+2. §5 names the controls now mechanized (Effects/Proofs/Controls), the
+   items that stay unmechanized and why, and the substitute for the
+   36-pair check.
+3. §6 lists every theorem that uses `Classical.choice`.
+4. §7 records that the mark oracle and u7 are retired as evidence.
+5. §8 adds K3 to the proved link and lists the model transcriptions the
+   new theorems rest on.
+6. §4.3, H2 and H3b state that `Pass` judges E1-E9 only.
+7. §10's unscheduled list gains D6 and J4; §11 is refreshed.
 
 ## Revision 3.3 changes
 
@@ -434,9 +451,18 @@ def SourceOnly (h : Nat) (os : List Obl) : Prop
 
 ## 4. Statements
 
-Labels: published / derived / experimentally checked / unresolved. Status is
-*not started* unless a row is shown as **refuted**. Every refutation's
-counterexample was worked by hand and is to be mechanized as a negation theorem.
+Labels: published / derived / experimentally checked / unresolved.
+(revision 4, 2026-11-30, completed-dossier review) Every statement §10
+schedules is **proved**, and every refutation in §4.6 except J0 is
+mechanized as a negation theorem. Each is proved in Lean as
+`<ID>_holds`, whose type is the interface's `Effects.<ID>` (IDs with
+`-` and `′` spelled `_` and `'`): M1-M6, M1-R and M-R2 in
+Effects/Proofs/Marks (namespace `Effects.MarkProofs`); R0-R5, R4-R,
+R-dir, R3-R's R_key part, R6's R_key part, F1, H1 and H1-R in
+Effects/Proofs/Rows; K1-K3, D1-D4, D3-R, D3-R2, R1-W, R1-R, R5-R, R3-R's
+R_noMarks part, R2's example (iv) and R6's argument-reading part in
+Effects/Proofs/Types; H2, H3, `H3b_sourceOnly`, H3b, J1 and J5 in
+Effects/Proofs/Defaults. The rows marked unresolved stay unproved.
 "Keeps" names the existing test that stays as the link from model to code. "By
 hand" after an example means I worked it by hand in this revision or in revision
 2.
@@ -524,13 +550,19 @@ copies R's tail into an owned ResultC's tail):
 
 `SourceOnly h os` holds when every occurrence of h is a source occurrence.
 
+(revision 4, 2026-11-30, completed-dossier review) `Pass` judges
+obligations E1-E9 only: E1 `equal`, the consumptions, HandlerLit,
+Install, Defer, Entry and FailConcrete (Effects/Model/Holes.lean `Obl`).
+E12, the mark path criterion, is outside `Pass`, so H2 and H3b say
+nothing about whether the ⟨⟩ default keeps the mark graph's acceptance.
+
 | Id | Statement | Label | Distinguishing example | Effort | Supersedes / keeps |
 |---|---|---|---|---|---|
 | H1 | For labels l, l′ and tail t: (a) `E2Row … ⟨l ++ l′, t⟩ ρ → E2Row … ⟨l, closed⟩ ρ`, with Edges a prefix; (b) `DeferOK ⟨l ++ l′, t⟩ → DeferOK ⟨l, closed⟩`; (c) `EntryOK ⟨l ++ l′, t⟩ → EntryOK ⟨l, closed⟩`; (d) `HandlerLitOK m ⟨l ++ l′, t⟩ → HandlerLitOK m ⟨l, closed⟩`, that is, ¬aborts of the big row implies ¬aborts of the small row; (e) `Framed f m ⟨l ++ l′, t⟩ ρ → Framed f m ⟨l, closed⟩ ρ` | derived; counterpart BPPS18 `⟨⟩ ≤ ε` with head and trans | ⟨Log │ h⟩ into ⟨Log⟩ passes at h=⟨⟩ and fails at h=⟨Ask⟩. For (d), see H1-R. By hand | small | — |
 | H1-R | H1 (d) read as `aborts ⟨l ++ l′, t⟩ → aborts ⟨l, closed⟩` | **refuted** | l = [], l′ = [Fail(Int)], t closed: the big row aborts and the small one does not. `aborts` is antitone in acceptance. By hand | — | negation theorem |
-| H2 | `SourceOnly h os → Pass os (fill[h ↦ b]) → Pass os (fill[h ↦ ⟨⟩])` | derived | as H1, over a list that includes Install and HandlerLit | medium | — |
+| H2 | `SourceOnly h os → Pass os (fill[h ↦ b]) → Pass os (fill[h ↦ ⟨⟩])`, with `Pass` over E1-E9 only; E12 is outside it (revision 4, 2026-11-30, completed-dossier review) | derived | as H1, over a list that includes Install and HandlerLit | medium | — |
 | H3 | ⟨⟩ never loses an acceptance, for any hole | **refuted** | target: ⟨Log⟩ into ⟨h⟩; equality: `⟨h⟩ = ⟨Log⟩` | — | negation theorem |
-| H3b | For a forcing of completion's shape, `ForcedOK F os`, SourceOnly may be judged on P_in: `ForcedOK F os → SourceOnly h os → Pass (forced os) (fill[h ↦ b]) → Pass (forced os) (fill[h ↦ ⟨⟩])`. Its first step, `H3b_sourceOnly`: `ForcedOK F os → SourceOnly h os → SourceOnly h (forced os)`. ForcedOK: forced holes distinct, none its own source (Forced.purs:29-36), and each occurrence of a forced hole in P_in placed as record check 2 allows (Record.purs:17-20; RecordRefs.purs:5-8, 121-125): the C tail of a handler type whose R tail is its source, or the tail of an `AtInstalledC` source, the companion every Install emits (RecordCompanions.purs:150-154). The model checks tails, not that the copies are exact (amended 2026-11-30, owner ruling; placement widened 2026-11-30, recheck) | derived (from H2 and `H3b_sourceOnly`) | Revisions 3.1-3.2 claimed a refutation by C1/C14's shape. That witness fails SourceOnly on P_in, because h is also the forced handler type's R tail, which §4.3 never counts as a source. The restriction matters: under an arbitrary renaming, `consume ⟨Log⟩ ⟨f⟩` with F = [(f, h)] satisfies SourceOnly h on P_in, yet forcing makes h a target and ⟨⟩ loses the acceptance. The real installed shape (Install with its InstallR and AtInstalledC companions) is ForcedOK. Checked by `decide` (Effects/Examples/Forcing.lean) | medium | — |
+| H3b | For a forcing of completion's shape, `ForcedOK F os`, SourceOnly may be judged on P_in: `ForcedOK F os → SourceOnly h os → Pass (forced os) (fill[h ↦ b]) → Pass (forced os) (fill[h ↦ ⟨⟩])`, with `Pass` over E1-E9 only, as H2 (revision 4, 2026-11-30, completed-dossier review). Its first step, `H3b_sourceOnly`: `ForcedOK F os → SourceOnly h os → SourceOnly h (forced os)`. ForcedOK: forced holes distinct, none its own source (Forced.purs:29-36), and each occurrence of a forced hole in P_in placed as record check 2 allows (Record.purs:17-20; RecordRefs.purs:5-8, 121-125): the C tail of a handler type whose R tail is its source, or the tail of an `AtInstalledC` source, the companion every Install emits (RecordCompanions.purs:150-154). The model checks tails, not that the copies are exact (amended 2026-11-30, owner ruling; placement widened 2026-11-30, recheck) | derived (from H2 and `H3b_sourceOnly`) | Revisions 3.1-3.2 claimed a refutation by C1/C14's shape. That witness fails SourceOnly on P_in, because h is also the forced handler type's R tail, which §4.3 never counts as a source. The restriction matters: under an arbitrary renaming, `consume ⟨Log⟩ ⟨f⟩` with F = [(f, h)] satisfies SourceOnly h on P_in, yet forcing makes h a target and ⟨⟩ loses the acceptance. The real installed shape (Install with its InstallR and AtInstalledC companions) is ForcedOK. Checked by `decide` (Effects/Examples/Forcing.lean) | medium | — |
 | H4 | The honest read-back leaves effect holes only in source positions | unresolved; a corpus count by polarity is owed | — | — | would extend test/r0-t2-honest.serial.test.mjs |
 | H5 | Judging at defaults judges what is built (effect rows erased before Go; extends certify-argument C1-C2) | unresolved | Log(h₁) vs Log(h₂) both settle to Int | — | — |
 
@@ -628,17 +660,52 @@ H3b left this list on 2026-11-30 (owner ruling): it is a derived statement
   - edgeW and ⊤, preorders (edgeW via M1);
   - `EdgeResp R_full edgeW`.
 
+Status (revision 4, 2026-11-30, completed-dossier review):
+- The 36-pair `decide` for M1-M3 cannot run: `ValidBool` and `ValidAll`
+  quantify over functions. Concrete pairs that separate each statement
+  from its nearest variant replace it (`m1_ctrl`-`m3_ctrl` in
+  Effects/Proofs/Defaults/MarkControls.lean), beside M1-R and the
+  one-ground-valuation mutant.
+- Mechanized by the proof agents: the M4-M6 controls (satisfiable,
+  unsatisfiable, clash graph, PathOK⁻, the least-per-position mutant,
+  M6's least-term example), the refutations, and H2's and H3's controls
+  at consume, HandlerLit and Defer.
+- Mechanized in Effects/Proofs/Controls (namespace `Effects.Controls`):
+  R2 (ii) and (iii), R4 (b)'s Edge reflexivity, R1-per (a) and (b), the
+  matching-based, multiset-pairing and symmetric-edge mutants, R5's
+  positional pairing, the closed-R inclusion, the D3 mutant, attempts A
+  and B, C13, H2 at Install (unowned and owned C) and at Entry, and
+  inhabitants for D3, R1-gen, R1-W, R6's argument-reading part, R5, H3b,
+  J1 and J5, with cases showing that J1's and J5's hypotheses can fail.
+  Each inhabitant applies the proved `_holds` theorem.
+- The remaining items are already in Effects/Examples.lean and
+  Effects/Examples/Forcing.lean (p1, rank pairing, the reverse mark,
+  R2 (iv), F1's rank example, D2, the u7 mutants, D3-R, D3-R2, K2's pair,
+  H1-R, H3, H3b's forcing cases).
+- Not mechanized: c1/c2, which are whole-program cases whose verdicts
+  are failure kinds reached through generation, prerequisites and I3,
+  none of them modeled (X5, U6); and the §12.1 graphs and O1/O2, whose
+  graphs come from the oracle's hand translation of programs (U6), so a
+  Lean copy would be one more hand translation tied to nothing. The
+  generic mark controls cover their cases.
+
 ## 6. Axioms report
 
 `#print axioms` for every theorem, committed as `effects-axioms.out`, with the
 theorem list read back by check-axioms.sh. No `sorry`, `admit`, `native_decide`
 or declared axiom. `#guard` examples are labeled as resting on the evaluator,
 and kernel `decide` is preferred. `Classical.choice` is expected only in M4-M6
-and in anything importing Composition's classical `compose` (J2). M4 and M5
-use it too, because their right-to-left directions build the witness from the
-classical `leastTerms`; a classical witness does not weaken an existence or
+and in the lemmas and controls built on them. M4 and M5 use it too, because
+their right-to-left directions build the witness from the classical
+`leastTerms`; a classical witness does not weaken an existence or
 equivalence statement (amended 2026-11-30, owner ruling; revision 3.3 said M6
-only).
+only). (revision 4, 2026-11-30, completed-dossier review) The report
+confirms it: besides M4-M6, `Classical.choice` appears only in the lemmas
+`class_value`, `least_value`, `least_sol`, `least_le` and `node_value`, and
+in the controls `sandwich_pathOK`, `mBelowN_unsat`, `clashGraph_unsat`,
+`belowN_least`, `clash_minus`, `perPos_breaks_M6` and
+`M6_reach_inhabited`. The earlier clause about Composition's classical
+`compose` (J2) is moot: J2 is not scheduled, and nothing proved imports it.
 
 Gate (from research/composition-proofs):
 `bash ~/.claude/skills/proof-dossier/check-axioms.sh Effects/Proofs
@@ -647,9 +714,14 @@ interface itself holds no theorems.
 
 ## 7. Oracles
 
-- Once proved, M1-M6 and D4 retire research/amin-mark-oracle (run.mjs, u7.mjs)
-  and the semantic side of test/r0-a2-terms.test.mjs as *evidence*. Those stay
-  as history and as sources of mutants.
+- M1-M6 and D4 are proved, so research/amin-mark-oracle (run.mjs for
+  M1-M6, u7.mjs for D4) and the semantic side of
+  test/r0-a2-terms.test.mjs are retired as *evidence* for them (revision 4,
+  2026-11-30, completed-dossier review). They stay as history and as
+  sources of mutants. What remains of the oracle as evidence: its
+  translation of programs into graphs (cases.mjs, equations.mjs), which
+  bears on P1 (U6) and is not proved; and oracle.mjs as the source that
+  `PathOK` and `leastTerms` transcribe (§8).
 - The tests that run PureScript (terms, consume, equal, validate, mb) stay as
   the code link.
 - The D5 differential's grammar, fixed before it runs: ground handler types with
@@ -668,6 +740,13 @@ The link is differential.
 
 A mismatch means either the transcription or the code is wrong; neither side is
 presumed correct. K2 is the proved half of the link for the key conjunct.
+(revision 4, 2026-11-30, completed-dossier review) K3 is the proved half
+of the link for E1: the Lean transcriptions of the code's row check
+(`rowEqB`) and of `samePTy` equal RowEqual over `pairEqual` and
+Definition 4.1. The differential still has to tie those transcriptions to
+the PureScript. It does not yet export `PathOK` and `leastTerms` against
+oracle.mjs (M5, M6), `DesignEq` against FX008 §3.4 (D4), or the package
+functions below.
 
 What stays unproved:
 - I3, record validation, forcing and the failure order, including the bridge "I3
@@ -675,7 +754,16 @@ What stays unproved:
   as a hypothesis;
 - generation's recording (U6/P1);
 - today's checker (D5, J0′);
-- all dynamic properties (X4).
+- all dynamic properties (X4);
+- (revision 4, 2026-11-30, completed-dossier review) the package model
+  that J1 and J5 rest on: `settlePkg`, `eraseSub`, `complete`, `nextHole`
+  and `forceAll` as transcriptions of Package.purs and Complete.purs;
+- that real forcing produces `ForcedOK` (record check 2 and the companion
+  every Install emits), which H3b takes as a hypothesis;
+- which obligations a package produces, and the §4.3 polarity
+  classification (`srcObl`) of their positions, which H2 and H3b read
+  through `Pass` and `SourceOnly`;
+- E12 under the ⟨⟩ default: `Pass` judges E1-E9 only (§4.3).
 
 ## 9. Corrections to existing repo text
 
@@ -725,7 +813,8 @@ Order:
    amended 2026-11-30, owner ruling).
 10. J1 and J5 (small).
 
-D5, J0′, J2, J3, J-sound, H4 and H5 are not scheduled for proof.
+D5, D6, J0′, J2, J3, J4, J-sound, H4 and H5 are not scheduled for proof
+(D6 and J4 added: revision 4, 2026-11-30, completed-dossier review).
 
 Agents:
 - **A, marks**: M1-M6, M1-R, M-R2.
@@ -754,7 +843,15 @@ analogy here, so I give no token figure. The costly parts are:
 
 ## 11. Open items
 
-- Unresolved: P1/P2 (U6), H4, H5, D5, D6, J0′, J2, J3, J-sound.
+- Unresolved: P1/P2 (U6), H4, H5, D5, D6, J0′, J2, J3, J4, J-sound.
+- (revision 4, 2026-11-30, completed-dossier review) Proved: every
+  scheduled statement (§4). Owed outside the proofs: the §8 differential,
+  extended to the package functions, `PathOK`/`leastTerms` and
+  `DesignEq`; the bridges §8 lists as unproved (I3 (j) ⇒ WellKeyedLab,
+  forcing ⇒ `ForcedOK`, obligation extraction and polarity); E12 under
+  the ⟨⟩ default; the §5 items left unmechanized (c1/c2, the §12.1
+  graphs, O1/O2).
+- Awaiting: the owner's second approval of this completed dossier.
 - Ruled 2026-11-30, recorded here and not open:
   - X3 (one rigid mark per `nofail`; several is a backlog candidate beside
     FX014);
