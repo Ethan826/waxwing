@@ -2,101 +2,122 @@
 // (test/r0-wire.mjs `decisionText`): Domain.Verdict, its Internal token
 // `Valid`, Theorem.Internal, Unsound, Witness and Counter. Every
 // constructor of each type, as its `data` declaration in src lists them;
-// each arm is [class, name, fields], the class from the injected build.
-// The Internal modules are loaded for their classes only (the forgery
-// gates scan src and output, not test/). Newtypes (Refuted, CXSubst,
-// CheckedCX, RuleName, RefuterName, StatementRef) erase and have no arm;
-// `Question` and `NameEntry` have no constructors.
-import { none, one, two, three } from './r0-wire-fields.mjs';
+// each arm is [class, wire name, field names] (test/r0-wire-fields.mjs),
+// the class from the injected build. The Internal modules are loaded for
+// their classes only (the forgery gates scan src and output, not test/).
+// Newtypes (Refuted, CXSubst, CheckedCX, RuleName, RefuterName,
+// StatementRef) erase and have no arm; `Question` and `NameEntry` have
+// no constructors.
+import { none } from './r0-wire-fields.mjs';
 
 export const verdictArms = async load => ({
   ...outcomeArms(await load('Domain.Verdict')),
   ...reasonArms(await load('Domain.Verdict')),
   ...attemptArms(await load('Domain.Verdict')),
   'Internal.Valid': [[(await load('Domain.Verdict.Internal')).Valid,
-    'Valid', one]],
+    'Valid', ['exposed']]],
   'Theorem.TheoremRef': [[(await load('Domain.Verdict.Theorem.Internal'))
-    .TheoremRef, 'TheoremRef', one]],
+    .TheoremRef, 'TheoremRef', ['name']]],
   'Unsound.Unsound': unsoundArms(await load('Domain.Verdict.Unsound')),
   'Witness.Binding': bindingArms(await load('Domain.Verdict.Witness')),
   ...counterArms(await load('Domain.Verdict.Counter'))
 });
 
+const strategy = ['strategy'];
+const variable = ['variable'];
+
 // src/Domain/Verdict.purs: the outcome, solution and fault types.
 const outcomeArms = V => ({
-  'Verdict.Verdict': [[V.Solved, 'Solved', one],
-    [V.Contradiction, 'Contradiction', one],
-    [V.Unresolved, 'Unresolved', one]],
-  'Verdict.Assurance': [[V.Proved, 'Proved', one],
-    [V.Pending, 'Pending', one]],
-  'Verdict.Compilation': [[V.Witnessed, 'Witnessed', one],
-    [V.NoWitness, 'NoWitness', one]],
-  'Verdict.NoWitnessReason': [[V.NonConstructive, 'NonConstructive', one],
-    [V.Uncovered, 'Uncovered', one], [V.HoleContract, 'HoleContract', one],
-    [V.UnsolvedImage, 'UnsolvedImage', one]],
-  'Verdict.Evidence': [[V.ByRule, 'ByRule', one],
-    [V.ByCounterInstance, 'ByCounterInstance', one]],
-  'Verdict.InternalFault': [[V.BothVerdicts, 'BothVerdicts', two],
-    [V.DerivationRefused, 'DerivationRefused', two],
-    [V.BrokenInvariant, 'BrokenInvariant', one]],
+  'Verdict.Verdict': [[V.Solved, 'Solved', ['solution']],
+    [V.Contradiction, 'Contradiction', ['evidence']],
+    [V.Unresolved, 'Unresolved', ['unresolved']]],
+  'Verdict.Assurance': [[V.Proved, 'Proved', ['theorem']],
+    [V.Pending, 'Pending', ['statement']]],
+  'Verdict.Compilation': [[V.Witnessed, 'Witnessed', ['witness']],
+    [V.NoWitness, 'NoWitness', ['reason']]],
+  'Verdict.NoWitnessReason': [
+    [V.NonConstructive, 'NonConstructive', strategy],
+    [V.Uncovered, 'Uncovered', variable],
+    [V.HoleContract, 'HoleContract', variable],
+    [V.UnsolvedImage, 'UnsolvedImage', variable]],
+  'Verdict.Evidence': [[V.ByRule, 'ByRule', ['derivation']],
+    [V.ByCounterInstance, 'ByCounterInstance', ['refuted']]],
+  'Verdict.InternalFault': [
+    [V.BothVerdicts, 'BothVerdicts', ['strategy', 'evidence']],
+    [V.DerivationRefused, 'DerivationRefused', ['rule', 'unsound']],
+    [V.BrokenInvariant, 'BrokenInvariant', ['invariant']]],
   'Verdict.StrategyName': [[V.OnlineSolver, 'OnlineSolver', none]]
 });
 
 // src/Domain/Verdict.purs: Unresolved's reasons and limits.
 const reasonArms = V => ({
-  'Verdict.UnresolvedReason': [[V.Inference, 'Inference', one],
-    [V.Unsupported, 'Unsupported', one], [V.Limit, 'Limit', one]],
+  'Verdict.UnresolvedReason': [[V.Inference, 'Inference', ['failure']],
+    [V.Unsupported, 'Unsupported', ['reasons']],
+    [V.Limit, 'Limit', ['limits']]],
   'Verdict.InferenceFailure': [
     [V.NoStrategyApplies, 'NoStrategyApplies', none],
     [V.NoCandidate, 'NoCandidate', none],
     [V.NoAcceptedCertificate, 'NoAcceptedCertificate', none]],
-  'Verdict.Unsupport': [[V.Outside, 'Outside', one],
+  'Verdict.Unsupport': [[V.Outside, 'Outside', ['kind']],
     [V.RequirementAtoms, 'RequirementAtoms', none],
-    [V.GuardOutsideFragment, 'GuardOutsideFragment', one],
+    [V.GuardOutsideFragment, 'GuardOutsideFragment', strategy],
     [V.SeveralTailSubtraction, 'SeveralTailSubtraction', none],
-    [V.SecondSpread, 'SecondSpread', none], [V.ClassF, 'ClassF', one],
-    [V.EffectsUnchecked, 'EffectsUnchecked', one],
-    [V.RecordDefective, 'RecordDefective', one],
-    [V.EffectLimit, 'EffectLimit', one],
-    [V.EffectsUnread, 'EffectsUnread', one]],
-  'Verdict.LimitReached': [[V.InferredTypeDepth, 'InferredTypeDepth', one],
-    [V.SpecializationKeys, 'SpecializationKeys', one],
+    [V.SecondSpread, 'SecondSpread', none],
+    [V.ClassF, 'ClassF', ['question']],
+    [V.EffectsUnchecked, 'EffectsUnchecked', ['kinds']],
+    [V.RecordDefective, 'RecordDefective', ['provenance']],
+    [V.EffectLimit, 'EffectLimit', ['limitation']],
+    [V.EffectsUnread, 'EffectsUnread', ['fault']]],
+  'Verdict.LimitReached': [
+    [V.InferredTypeDepth, 'InferredTypeDepth', ['depth']],
+    [V.SpecializationKeys, 'SpecializationKeys', ['keys']],
     [V.ReexaminationSteps, 'ReexaminationSteps', none],
-    [V.StrategyBudget, 'StrategyBudget', one]]
+    [V.StrategyBudget, 'StrategyBudget', strategy]]
 });
 
 // src/Domain/Verdict.purs: the attempt log and search faults.
 const attemptArms = V => ({
-  'Verdict.Attempt': [[V.Declined, 'Declined', two],
-    [V.Searched, 'Searched', two], [V.CheckFailed, 'CheckFailed', three],
-    [V.Accepted, 'Accepted', three], [V.RefuterEnded, 'RefuterEnded', two],
-    [V.Shadow, 'Shadow', one]],
+  'Verdict.Attempt': [[V.Declined, 'Declined', ['strategy', 'reason']],
+    [V.Searched, 'Searched', ['strategy', 'end']],
+    [V.CheckFailed, 'CheckFailed', ['strategy', 'claim', 'refusal']],
+    [V.Accepted, 'Accepted', ['strategy', 'validity', 'compilation']],
+    [V.RefuterEnded, 'RefuterEnded', ['refuter', 'end']],
+    [V.Shadow, 'Shadow', ['record']]],
   'Verdict.SearchEnd': [[V.Exhausted, 'Exhausted', none],
-    [V.OutOfBudget, 'OutOfBudget', one], [V.Broke, 'Broke', one]],
+    [V.OutOfBudget, 'OutOfBudget', ['limit']],
+    [V.Broke, 'Broke', ['message']]],
   'Verdict.Claim': [[V.ClaimsComplete, 'ClaimsComplete', none],
     [V.Heuristic, 'Heuristic', none]],
-  'Verdict.RefuterEnd': [[V.NoCounterInstance, 'NoCounterInstance', one],
-    [V.CXRefused, 'CXRefused', one]],
-  'Verdict.SearchFault': [[V.CandidateRefused, 'CandidateRefused', two],
-    [V.SearchBroke, 'SearchBroke', two]]
+  'Verdict.RefuterEnd': [[V.NoCounterInstance, 'NoCounterInstance', ['end']],
+    [V.CXRefused, 'CXRefused', ['refusal']]],
+  'Verdict.SearchFault': [
+    [V.CandidateRefused, 'CandidateRefused', ['strategy', 'refusal']],
+    [V.SearchBroke, 'SearchBroke', ['strategy', 'message']]]
 });
 
 const unsoundArms = U => [[U.Unregistered, 'Unregistered', none],
   [U.Unprojectable, 'Unprojectable', none],
-  [U.DAtomPremise, 'DAtomPremise', one], [U.NotOriginal, 'NotOriginal', one],
+  [U.DAtomPremise, 'DAtomPremise', ['atom']],
+  [U.NotOriginal, 'NotOriginal', ['atom']],
   [U.RuleDeclines, 'RuleDeclines', none]];
 
-const bindingArms = W => [[W.Inline, 'Inline', one], [W.Free, 'Free', one]];
+// src/Domain/Verdict/Witness.purs: `Inline` a recorded type, `Free` the
+// hole lowering defaults.
+const bindingArms = W => [[W.Inline, 'Inline', ['type']],
+  [W.Free, 'Free', ['hole']]];
 
 // src/Domain/Verdict/Counter.purs.
 const counterArms = C => ({
-  'Counter.CXGround': [[C.GroundBase, 'GroundBase', one],
-    [C.GroundFresh, 'GroundFresh', one], [C.GroundArrow, 'GroundArrow', two],
-    [C.GroundRecord, 'GroundRecord', one]],
+  'Counter.CXGround': [[C.GroundBase, 'GroundBase', ['base']],
+    [C.GroundFresh, 'GroundFresh', ['index']],
+    [C.GroundArrow, 'GroundArrow', ['parameter', 'result']],
+    [C.GroundRecord, 'GroundRecord', ['fields']]],
   'Counter.RefuteRefusal': [[C.NoProjection, 'NoProjection', none],
-    [C.NotInBody, 'NotInBody', one], [C.Unscoped, 'Unscoped', one],
-    [C.DuplicateKey, 'DuplicateKey', one], [C.NotRigid, 'NotRigid', one],
-    [C.RigidUnbound, 'RigidUnbound', one], [C.IllFormed, 'IllFormed', one],
+    [C.NotInBody, 'NotInBody', ['atom']], [C.Unscoped, 'Unscoped', variable],
+    [C.DuplicateKey, 'DuplicateKey', variable],
+    [C.NotRigid, 'NotRigid', variable],
+    [C.RigidUnbound, 'RigidUnbound', variable],
+    [C.IllFormed, 'IllFormed', variable],
     [C.HypothesisFails, 'HypothesisFails', none],
     [C.BodySatisfiable, 'BodySatisfiable', none]]
 });

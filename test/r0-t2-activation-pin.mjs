@@ -6,8 +6,8 @@
 // gap-verdict file (test/r0-t2-activation-verdicts.mjs). They read the
 // pin as it stands; the live comparison of the corpus with the pin is
 // test/r0-t2-honest.serial.test.mjs's, not this gate's.
-import { forcedTail, isForced, unjudged, unreadImages, unsupported }
-  from './r0-t2-honest-gate.mjs';
+import { forcedTail, isDeclined, isForced, isUnjudged, isUnreadImage,
+  unjudged, unreadImages, unsupported } from './r0-t2-honest-gate.mjs';
 import { citesWhole, result, ruling, section, statusKey }
   from './r0-t2-activation-evidence.mjs';
 import { lossRulings } from './r0-t2-activation-verdicts.mjs';
@@ -52,14 +52,25 @@ const denominatorsOf = (pin, problems) => denominatorNames.flatMap(name => {
 });
 
 // The refusals in one denominator that no ruling names: a refusal not
-// a named RequirementUnjudged, a ForcedTail not one of the four.
-const refusalsUnnamed = (name, d) => [
+// a named RequirementUnjudged, a ForcedTail not one of the four, and
+// any refusal that is not text (ruling 6: `String` would read an array
+// holding the text as the text). A ForcedTail refusal that is not text
+// reaches only that last diagnostic, never `String`, which throws on
+// `{"toString":null}` (review round 3, F2).
+const refusalsUnnamed = (name, whole) => {
+  const isText = entry => typeof entry.refusal === 'string';
+  const d = { ...whole, forcedTail: whole.forcedTail.filter(isText) };
+  return [
   ...d.refusals.filter(entry => !unjudged.includes(entry.at)
-    || !String(entry.refusal).startsWith('RequirementUnjudged '))
+    || !isUnjudged(entry.refusal))
     .map(entry => `${name}: unexpected refusal ${entry.at}`),
   ...d.forcedTail.filter(entry => !forcedTail.includes(entry.at)
     || !isForced(String(entry.refusal)))
-    .map(entry => `${name}: ForcedTail not admitted ${entry.at}`)];
+    .map(entry => `${name}: ForcedTail not admitted ${entry.at}`),
+  ...[...whole.refusals, ...whole.forcedTail]
+    .filter(entry => !isText(entry))
+    .map(entry => `${name}: refusal not text ${entry.at}`)];
+};
 
 const sameSet = (left, right) =>
   JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
@@ -115,11 +126,10 @@ export const pinApproved = evidence => {
 
 // A read fault on a named list: an identified unsupported declaration
 // with its kind, or one of the two UnreadImage declarations (§18.155
-// (6), (7)).
+// (6), (7)), each read in the wire format (test/r0-wire.mjs).
 const faultNamed = entry => (unsupported[entry.at] === undefined
-  ? unreadImages.includes(entry.at)
-    && String(entry.fault).startsWith('UnreadImage ')
-  : entry.fault === `Declined ${unsupported[entry.at]}`);
+  ? unreadImages.includes(entry.at) && isUnreadImage(entry.fault)
+  : isDeclined(entry.fault, unsupported[entry.at]));
 
 // Criterion 2 (A1): each denominator's candidates are the floor
 // (validated) plus its three lists, every listed entry is on a named

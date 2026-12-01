@@ -10,8 +10,15 @@ import { repin } from './r0-t2-honest-repin.mjs';
 
 export { admission };
 
-const refusal = 'RequirementUnjudged {"decl":0}';
-const forced = 'NotCertifiable ForcedTail {"at":0}';
+// Refusals and read faults as the honest report writes them: JSON text
+// in the named wire format (test/r0-wire.mjs, PIN001 step 2).
+const wired = (wire, fields) => JSON.stringify({ [wire]: fields });
+const limited = kind => wired('NotCertifiable',
+  { at: { check: 0 }, limitation: { [kind]: {} } });
+export const refusal = wired('RequirementUnjudged', { atom: { decl: 0 } });
+export const forced = limited('ForcedTail');
+export const forcedX = limited('ForcedTailX');
+export const obligationFailed = wired('ObligationFailed', { at: {} });
 const [u0, u1, u2] = unjudged;
 const row = (at, fields = {}) => ({ at, read: 'package', i3: 'ok',
   validate: 'validated', certify: 'accepted', sameG0: false, ...fields });
@@ -24,8 +31,9 @@ const refused = (at, refusal, certify = refusal, sameG0 = true) =>
 // packages.
 const baseRows = () => [
   ...Object.entries(unsupported).map(([at, kind]) =>
-    faulted(at, `Declined ${kind}`)),
-  ...unreadImages.map(at => faulted(at, 'UnreadImage {"FreshVar":[0]}')),
+    faulted(at, wired('Declined', { kind }))),
+  ...unreadImages.map(at => faulted(at, wired('UnreadImage',
+    { variable: { FreshVar: {} } }))),
   ...unjudged.map(at => refused(at, refusal)),
   ...forcedTail.map(at => refused(at, forced, 'accepted', false)),
   row('v.wxw#a'), row('v.wxw#b'), row('v.wxw#c')];
@@ -60,19 +68,31 @@ export const gateCases = () => ({
   belowFloor: () => gateProblems(pinOf(observe(baseRows())),
     { ...observe(baseRows()), validated: 2 }),
   acceptedRefused: () => against(replaced('v.wxw#b',
-    refused('v.wxw#b', 'NotCertifiable ForcedTail', 'accepted', false))),
+    refused('v.wxw#b', forced, 'accepted', false))),
   admitted: () => admitted(baseRows()),
   malformed: () => admitted(replaced('v.wxw#a',
-    row('v.wxw#a', { i3: 'MissingKey', validate: 'Malformed MissingKey',
+    row('v.wxw#a', { i3: wired('MissingKey', { key: {} }),
+      validate: wired('Malformed', { reason: { MissingKey: { key: {} } } }),
       certify: 'accepted' }))),
   extraFault: () => admitted(replaced('v.wxw#a',
-    faulted('v.wxw#a', 'Unread'))),
+    faulted('v.wxw#a', wired('Unread', { variable: {} })))),
+  // Ruling 6: an approved fault's text held in an array is no text.
+  faultInArray: () => admitted(baseRows().map(entry =>
+    (entry.at === unreadImages[0] ? { ...entry, read: [entry.read] }
+      : entry))),
+  // A fault, or a refusal and certify's verdict, that is JSON but not
+  // text, and that a template could not convert: named, no throw.
+  faultNotText: () => admitted(baseRows().map(entry =>
+    (entry.at === unreadImages[0] ? { ...entry, read: { toString: null } }
+      : entry))),
+  refusalNotText: () => admitted(replaced(u2,
+    refused(u2, { toString: null }))),
   missingFault: () => admitted(baseRows().filter(entry =>
     entry.at !== unreadImages[0])),
   // A named declaration refused otherwise than certify: three refusals
   // still, so only the refusal itself is named.
   otherRefusal: () => admitted(replaced(u2,
-    refused(u2, 'ObligationFailed {}', 'accepted', false))),
+    refused(u2, obligationFailed, 'accepted', false))),
   differentG0: () => admitted(replaced(u0,
     refused(u0, refusal, refusal, false))),
   fourUnjudged: () => admitted([...baseRows(),
@@ -95,14 +115,13 @@ export const gateCases = () => ({
   forcedMissingAdmitted: () => admitted(replaced(forcedTail[1],
     row(forcedTail[1]))),
   forcedChanged: () => against(replaced(forcedTail[2],
-    refused(forcedTail[2], 'ObligationFailed {}', 'accepted', false))),
+    refused(forcedTail[2], obligationFailed, 'accepted', false))),
   forcedCertifyRefuses: () => admitted(replaced(forcedTail[3],
     refused(forcedTail[3], forced, refusal, false))),
   // A refusal whose constructor only starts with ForcedTail's name is
   // not ForcedTail (final review B-M3).
   forcedSuffix: () => admitted(replaced(forcedTail[0],
-    refused(forcedTail[0], 'NotCertifiable ForcedTailX {"at":0}',
-      'accepted', false))),
+    refused(forcedTail[0], forcedX, 'accepted', false))),
   // One declaration's row twice, in place of another validated row, so
   // the counts are unchanged (final review B-M6).
   repeatedAt: () => against(replaced('v.wxw#c', row('v.wxw#b'))),

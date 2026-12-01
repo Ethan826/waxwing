@@ -7,8 +7,8 @@
 // must stay met. `gateCases()` gives, per case, the ids `evaluate` finds
 // unmet.
 import { evaluate, unmet } from './r0-t2-activation-gate.mjs';
-import { lossesOf, met, statements, verdictsOf }
-  from './r0-t2-activation-gate-met.mjs';
+import { declined, limited, lossesOf, met, obligationFailed, statements,
+  unjudgedOf, verdictsOf } from './r0-t2-activation-gate-met.mjs';
 import { laterChanges } from './r0-t2-activation-gate-losses.mjs';
 
 const loader = evidence => evidence.pin.denominators['corpus loader'];
@@ -21,6 +21,9 @@ const lowered = evidence => {
 };
 
 const status = evidence => evidence.status;
+const repinned = cite => evidence => {
+  lowered(evidence);
+  status(evidence).repin = cite; };
 
 // A change to the pin's lists, with the verdict and loss files written
 // again for the changed pin, so only the check the case aims at sees it.
@@ -41,28 +44,19 @@ const effectOnly = evidence =>
 
 // Today's `certify` refusing an entry, its loss marked to agree.
 const refused = entry => {
-  entry.certify = 'RequirementUnjudged {}';
-  entry.loss = 'no';
-};
+  entry.certify = unjudgedOf({});
+  entry.loss = 'no'; };
 
 // Each case: [criteria left unmet, the change].
 const changes = {
   pinMissing: [[1, 2], evidence => { evidence.pin = null; }],
   pinUncited: [[1], evidence => { evidence.pin.ruling = '§18.155'; }],
   pinLowered: [[1], lowered],
-  pinLoweredRepinned: [[], evidence => {
-    lowered(evidence);
-    status(evidence).repin = '§18.304'; }],
+  pinLoweredRepinned: [[], repinned('§18.304')],
   // §18.150 names the lowered figures; only its number is too early.
-  repinEarly: [[1], evidence => {
-    lowered(evidence);
-    status(evidence).repin = '§18.150'; }],
-  repinPartNumber: [[1], evidence => {
-    lowered(evidence);
-    status(evidence).repin = '§18.305'; }],
-  repinOtherDenominator: [[1], evidence => {
-    lowered(evidence);
-    status(evidence).repin = '§18.306'; }],
+  repinEarly: [[1], repinned('§18.150')],
+  repinPartNumber: [[1], repinned('§18.305')],
+  repinOtherDenominator: [[1], repinned('§18.306')],
   pinCitesLonger: [[1], evidence => {
     evidence.pin.ruling = 'dossier §18.155 (7), §18.1570'; }],
   explanationsNotList: [[1], evidence => {
@@ -70,15 +64,24 @@ const changes = {
   fifthForced: [[1, 2], listsChanged(evidence => {
     loader(evidence).forcedTail[0].at = 'examples/other.wxw#main'; })],
   forcedOtherClass: [[1, 2], listsChanged(evidence => {
-    loader(evidence).forcedTail[0].refusal = 'NotCertifiable RigidExact'; })],
+    loader(evidence).forcedTail[0].refusal = limited('RigidExact'); })],
   // A constructor name that only starts with ForcedTail's (review B-M3).
   forcedSuffix: [[1, 2], listsChanged(evidence => {
-    loader(evidence).forcedTail[0].refusal =
-      'NotCertifiable ForcedTailX {}'; })],
+    loader(evidence).forcedTail[0].refusal = limited('ForcedTailX'); })],
+  // Not text, and `String` would throw on it (review round 3, F2).
+  forcedNotText: [[1, 2], listsChanged(evidence => {
+    loader(evidence).forcedTail[0].refusal = { toString: null }; })],
   otherRefusal: [[1, 2], listsChanged(evidence => {
-    loader(evidence).refusals[0].refusal = 'ObligationFailed {}'; })],
+    loader(evidence).refusals[0].refusal = obligationFailed; })],
   unruledFault: [[2], listsChanged(evidence => {
-    loader(evidence).faults[0].fault = 'Declined PositionApart'; })],
+    loader(evidence).faults[0].fault = declined({ PositionApart: {} }); })],
+  // Ruling 6: a fault's text held in an array is no text, pin or file.
+  faultInArray: [[2], listsChanged(evidence => {
+    const [entry] = loader(evidence).faults;
+    entry.fault = [entry.fault]; })],
+  verdictPinnedArray: [[2], evidence => {
+    const [entry] = verdicts(evidence, 'faults');
+    entry.pinned = [entry.pinned]; }],
   // One more named fault than the count allows, figures unchanged.
   uncounted: [[2], listsChanged(evidence => {
     loader(evidence).faults.push(evidence.pin.denominators['effect pin']
@@ -138,8 +141,7 @@ const changes = {
   // The verdict file disagreeing with the pin: a pinned refusal's text,
   // an entry it lacks, an entry the pin lacks.
   verdictsStale: [[2], evidence => {
-    loader(evidence).refusals[0].refusal = 'RequirementUnjudged {"x":1}';
-  }],
+    loader(evidence).refusals[0].refusal = unjudgedOf({ x: 1 }); }],
   verdictLacks: [[2], evidence => {
     evidence.verdicts.denominators['corpus loader'].pop(); }],
   verdictExtra: [[2], evidence => {
@@ -185,8 +187,7 @@ const changes = {
     status(evidence).landed['R036 (3)'] = 'r0-t2-r036-2-r036-3'; }],
   t6Unregistered: [[4], evidence => {
     status(evidence).landed.T6 = 'r0-t6-unregistered'; }],
-  comparisonNotRun: [[5], evidence => {
-    status(evidence).comparison = null; }],
+  comparisonNotRun: [[5], evidence => { status(evidence).comparison = null; }],
   comparisonFile: [[5], evidence => { delete evidence.files['cmp.json']; }],
   comparisonPartial: [[5], evidence => {
     delete evidence.files['cmp.json'].shadow; }],
@@ -210,8 +211,7 @@ const changes = {
   perfUnmeasured: [[6], evidence => {
     status(evidence).performance.measurement = null; }],
   routingUnruled: [[7], evidence => { status(evidence).routing = null; }],
-  routingEarly: [[7], evidence => {
-    status(evidence).routing = '§18.150'; }],
+  routingEarly: [[7], evidence => { status(evidence).routing = '§18.150'; }],
   routingUncited: [[7], evidence => {
     evidence.statements = statements.replace('§18.301', ''); }],
   routingPrefix: [[7], evidence => {

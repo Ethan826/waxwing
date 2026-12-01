@@ -6,79 +6,79 @@
       "faults": [
         {
           "at": "docs/plans/2026-10-21-c001-explicit/baseline/c7-pure-stages-construction.wxw#statsEvidence",
-          "fault": "UnreadImage (FreshVar {\"root\":\"InBody\",\"steps\":[{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Lambda\"]},{\"Named\":[\"body\"]},{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Apply\"]},{\"Named\":[\"function\"]},{\"Named\":[\"FieldAccess\"]},{\"Named\":[\"record\"]}]} Rest)"
+          "fault": "{\"UnreadImage\":{\"variable\":{\"FreshVar\":{\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Lambda\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Apply\"}},{\"Named\":{\"name\":\"function\"}},{\"Named\":{\"name\":\"FieldAccess\"}},{\"Named\":{\"name\":\"record\"}}]},\"role\":{\"Rest\":{}}}}}}"
         },
         {
           "at": "docs/plans/2026-10-21-c001-explicit/baseline/q7-pure-construction.wxw#statsEvidence",
-          "fault": "UnreadImage (FreshVar {\"root\":\"InBody\",\"steps\":[{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Lambda\"]},{\"Named\":[\"body\"]},{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Apply\"]},{\"Named\":[\"function\"]},{\"Named\":[\"FieldAccess\"]},{\"Named\":[\"record\"]}]} Rest)"
+          "fault": "{\"UnreadImage\":{\"variable\":{\"FreshVar\":{\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Lambda\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Apply\"}},{\"Named\":{\"name\":\"function\"}},{\"Named\":{\"name\":\"FieldAccess\"}},{\"Named\":{\"name\":\"record\"}}]},\"role\":{\"Rest\":{}}}}}}"
         },
         {
           "at": "test/fixtures/r0/audit/expected-handler.pinned-selection.json#k",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-defer-programs.mjs:r2#1#run",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-defer-programs.mjs:r9#1#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/f3.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev7/late1.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev7/late2.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev8/one3.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev8/two3.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rigid.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         }
       ],
       "refusals": [
         {
           "at": "examples/records.wxw#details",
-          "refusal": "RequirementUnjudged {\"decl\":5,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"Match\"]},{\"Named\":[\"arms\"]},{\"Index\":[0]},{\"Named\":[\"body\"]},{\"Named\":[\"Interpolate\"]},{\"Named\":[\"parts\"]},{\"Index\":[2]}]},\"index\":0}"
+          "refusal": "{\"RequirementUnjudged\":{\"atom\":{\"decl\":5,\"index\":0,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"Match\"}},{\"Named\":{\"name\":\"arms\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Interpolate\"}},{\"Named\":{\"name\":\"parts\"}},{\"Index\":{\"index\":2}}]}}}}"
         },
         {
           "at": "research/division-campaign/compile/split-selection.md#1#divide",
-          "refusal": "RequirementUnjudged {\"decl\":0,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"Block\"]},{\"Named\":[\"items\"]},{\"Index\":[0]},{\"Named\":[\"Let\"]},{\"Named\":[\"value\"]},{\"Named\":[\"Lambda\"]},{\"Named\":[\"body\"]}]},\"index\":0}"
+          "refusal": "{\"RequirementUnjudged\":{\"atom\":{\"decl\":0,\"index\":0,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"items\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"Let\"}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Lambda\"}},{\"Named\":{\"name\":\"body\"}}]}}}}"
         },
         {
           "at": "research/division-campaign/r0/probes/f05-print-key.wxw#shown",
-          "refusal": "RequirementUnjudged {\"decl\":0,\"path\":{\"root\":\"InBody\",\"steps\":[]},\"index\":0}"
+          "refusal": "{\"RequirementUnjudged\":{\"atom\":{\"decl\":0,\"index\":0,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[]}}}}"
         }
       ],
       "forcedTail": [
         {
           "at": "editors/vscode/fixtures/effect-namespaces.wxw#main",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":11,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]}]},\"rule\":{\"ExprRule\":[21]},\"role\":{\"Consumed\":[\"AtInstalledC\",0]}}]},\"check\":3}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":3,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":11,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}}]},\"role\":{\"Consumed\":{\"ordinal\":0,\"site\":{\"AtInstalledC\":{}}}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         },
         {
           "at": "examples/services.wxw#main",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":8,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]},{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]}]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":2}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":2,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":8,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}},{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}}]},\"role\":{\"InstallSite\":{}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         },
         {
           "at": "test/fx-services-programs.mjs:fake#1#main",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":8,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]},{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]}]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":2}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":2,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":8,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}},{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}}]},\"role\":{\"InstallSite\":{}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         },
         {
           "at": "test/fx008-defer-programs.mjs:aroundBoth#1#around",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":1,\"path\":{\"root\":\"InBody\",\"steps\":[]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":3}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":3,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":1,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[]},\"role\":{\"InstallSite\":{}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         }
       ],
       "floor": 2806
@@ -88,87 +88,92 @@
       "faults": [
         {
           "at": "docs/plans/2026-10-21-c001-explicit/baseline/c7-pure-stages-construction.wxw#statsEvidence",
-          "fault": "UnreadImage (FreshVar {\"root\":\"InBody\",\"steps\":[{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Lambda\"]},{\"Named\":[\"body\"]},{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Apply\"]},{\"Named\":[\"function\"]},{\"Named\":[\"FieldAccess\"]},{\"Named\":[\"record\"]}]} Rest)"
+          "fault": "{\"UnreadImage\":{\"variable\":{\"FreshVar\":{\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Lambda\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Apply\"}},{\"Named\":{\"name\":\"function\"}},{\"Named\":{\"name\":\"FieldAccess\"}},{\"Named\":{\"name\":\"record\"}}]},\"role\":{\"Rest\":{}}}}}}"
         },
         {
           "at": "docs/plans/2026-10-21-c001-explicit/baseline/q7-pure-construction.wxw#statsEvidence",
-          "fault": "UnreadImage (FreshVar {\"root\":\"InBody\",\"steps\":[{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Lambda\"]},{\"Named\":[\"body\"]},{\"Named\":[\"RecordLiteral\"]},{\"Named\":[\"fields\"]},{\"Index\":[0]},{\"Named\":[\"value\"]},{\"Named\":[\"Apply\"]},{\"Named\":[\"function\"]},{\"Named\":[\"FieldAccess\"]},{\"Named\":[\"record\"]}]} Rest)"
+          "fault": "{\"UnreadImage\":{\"variable\":{\"FreshVar\":{\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Lambda\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"RecordLiteral\"}},{\"Named\":{\"name\":\"fields\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Apply\"}},{\"Named\":{\"name\":\"function\"}},{\"Named\":{\"name\":\"FieldAccess\"}},{\"Named\":{\"name\":\"record\"}}]},\"role\":{\"Rest\":{}}}}}}"
         },
         {
           "at": "inline:fx032#g",
-          "fault": "Declined (OperationWithRow 1 0)"
+          "fault": "{\"Declined\":{\"kind\":{\"OperationWithRow\":{\"effect\":1,\"operation\":0}}}}"
         },
         {
           "at": "test/fixtures/r0/audit/expected-handler.pinned-selection.json#k",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-defer-programs.mjs:r2#1#run",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-defer-programs.mjs:r9#1#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/f3.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev7/late1.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev7/late2.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev8/one3.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rev8/two3.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         },
         {
           "at": "test/fx008-probes/rigid.wxw#main",
-          "fault": "Declined UnframedInstall"
+          "fault": "{\"Declined\":{\"kind\":{\"UnframedInstall\":{}}}}"
         }
       ],
       "refusals": [
         {
           "at": "examples/records.wxw#details",
-          "refusal": "RequirementUnjudged {\"decl\":5,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"Match\"]},{\"Named\":[\"arms\"]},{\"Index\":[0]},{\"Named\":[\"body\"]},{\"Named\":[\"Interpolate\"]},{\"Named\":[\"parts\"]},{\"Index\":[2]}]},\"index\":0}"
+          "refusal": "{\"RequirementUnjudged\":{\"atom\":{\"decl\":5,\"index\":0,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"Match\"}},{\"Named\":{\"name\":\"arms\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Interpolate\"}},{\"Named\":{\"name\":\"parts\"}},{\"Index\":{\"index\":2}}]}}}}"
         },
         {
           "at": "research/division-campaign/compile/split-selection.md#1#divide",
-          "refusal": "RequirementUnjudged {\"decl\":0,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"Block\"]},{\"Named\":[\"items\"]},{\"Index\":[0]},{\"Named\":[\"Let\"]},{\"Named\":[\"value\"]},{\"Named\":[\"Lambda\"]},{\"Named\":[\"body\"]}]},\"index\":0}"
+          "refusal": "{\"RequirementUnjudged\":{\"atom\":{\"decl\":0,\"index\":0,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"items\"}},{\"Index\":{\"index\":0}},{\"Named\":{\"name\":\"Let\"}},{\"Named\":{\"name\":\"value\"}},{\"Named\":{\"name\":\"Lambda\"}},{\"Named\":{\"name\":\"body\"}}]}}}}"
         },
         {
           "at": "research/division-campaign/r0/probes/f05-print-key.wxw#shown",
-          "refusal": "RequirementUnjudged {\"decl\":0,\"path\":{\"root\":\"InBody\",\"steps\":[]},\"index\":0}"
+          "refusal": "{\"RequirementUnjudged\":{\"atom\":{\"decl\":0,\"index\":0,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[]}}}}"
         }
       ],
       "forcedTail": [
         {
           "at": "editors/vscode/fixtures/effect-namespaces.wxw#main",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":11,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]}]},\"rule\":{\"ExprRule\":[21]},\"role\":{\"Consumed\":[\"AtInstalledC\",0]}}]},\"check\":3}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":3,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":11,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}}]},\"role\":{\"Consumed\":{\"ordinal\":0,\"site\":{\"AtInstalledC\":{}}}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         },
         {
           "at": "examples/services.wxw#main",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":8,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]},{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]}]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":2}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":2,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":8,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}},{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}}]},\"role\":{\"InstallSite\":{}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         },
         {
           "at": "test/fx-services-programs.mjs:fake#1#main",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":8,\"path\":{\"root\":\"InBody\",\"steps\":[{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]},{\"Named\":[\"With\"]},{\"Named\":[\"body\"]},{\"Named\":[\"Block\"]},{\"Named\":[\"result\"]}]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":2}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":2,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":8,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}},{\"Named\":{\"name\":\"With\"}},{\"Named\":{\"name\":\"body\"}},{\"Named\":{\"name\":\"Block\"}},{\"Named\":{\"name\":\"result\"}}]},\"role\":{\"InstallSite\":{}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         },
         {
           "at": "test/fx008-defer-programs.mjs:aroundBoth#1#around",
-          "refusal": "NotCertifiable ForcedTail {\"provenance\":{\"AtSite\":[{\"decl\":1,\"path\":{\"root\":\"InBody\",\"steps\":[]},\"rule\":{\"ExprRule\":[21]},\"role\":\"InstallSite\"}]},\"check\":3}"
+          "refusal": "{\"NotCertifiable\":{\"at\":{\"check\":3,\"provenance\":{\"AtSite\":{\"site\":{\"decl\":1,\"path\":{\"root\":{\"InBody\":{}},\"steps\":[]},\"role\":{\"InstallSite\":{}},\"rule\":{\"ExprRule\":{\"number\":21}}}}}},\"limitation\":{\"ForcedTail\":{}}}}"
         }
       ],
       "floor": 2814
     }
   },
-  "explanations": []
+  "explanations": [
+    {
+      "explanation": "PIN001 step 2 (waxwing-9, 2026-11-30): the named wire format, format only; the old pin's texts translate to these (.build/translate-check.mjs)",
+      "covers": []
+    }
+  ]
 }

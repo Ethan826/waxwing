@@ -61,18 +61,19 @@ const effectsOf = name => {
 };
 
 // Each annotation as its lambda's path (the key less `Lambda/params/k`),
-// its parameter index and its handler rows.
+// its parameter index and its handler rows, read from the named wire
+// format (test/r0-wire.mjs, PIN001 step 2).
 const annotationsOf = effects => effects.annotations.map(([key, ty]) => ({
   lambda: { ...key, steps: key.steps.slice(0, -3) },
-  index: key.steps.at(-1).Index[0],
-  mark: ty.MHandler[0].mark,
-  rows: ty.MHandler[1],
+  index: key.steps.at(-1).Index.index,
+  mark: ty.MHandler.label.mark,
+  rows: ty.MHandler.rows,
   ty
 }));
 
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
-const effectOf = path => ({ EffFresh: [path, { EffectOf: [] }] });
-const just = value => ({ Just: [value] });
+const effectOf = path => ({ EffFresh: { path, role: { EffectOf: {} } } });
+const just = value => ({ Just: { value } });
 
 const ownRow = (effects, found) => {
   const variable = effectOf(found.lambda);
@@ -86,7 +87,8 @@ test('implicit annotation row is the lambda\'s EffectOf', () => {
   const [found] = annotationsOf(effects);
   ownRow(effects, found);
   const [, node] = effects.nodes.find(([path]) => same(path, found.lambda));
-  assert.deepEqual(node.MArrow[0], found.ty, 'the node type carries it');
+  assert.deepEqual(node.MArrow.parameter, found.ty,
+    'the node type carries it');
 });
 
 // The parameter's local carries the renamed type: `with h { … }` in the
@@ -94,23 +96,24 @@ test('implicit annotation row is the lambda\'s EffectOf', () => {
 test('a use of the annotated parameter carries the renamed row', () => {
   const effects = effectsOf('implicitRow');
   const [found] = annotationsOf(effects);
-  const steps = [{ Named: ['Lambda'] }, { Named: ['body'] }];
+  const steps = [{ Named: { name: 'Lambda' } }, { Named: { name: 'body' } }];
   const body = { ...found.lambda, steps: [...found.lambda.steps, ...steps] };
   const [install] = effects.obligations.filter(item => item.value.Install
-    && same(item.provenance.AtSite?.[0].path, body));
+    && same(item.provenance.AtSite?.site.path, body));
   assert.ok(install !== undefined, 'the body installs h');
-  assert.deepEqual(install.value.Install[0].handler, found.ty);
+  assert.deepEqual(install.value.Install.installation.handler, found.ty);
   assert.deepEqual(found.rows.inference.tail, just(effectOf(found.lambda)));
 });
 
 test('explicit annotation row stays rigid', () => {
   const [found] = annotationsOf(effectsOf('explicitRow'));
-  assert.deepEqual(found.rows.inference.tail, just({ EffRigid: [0] }));
+  assert.deepEqual(found.rows.inference.tail,
+    just({ EffRigid: { variable: 0 } }));
 });
 
 test('closed annotation row stays closed', () => {
   const [found] = annotationsOf(effectsOf('pureRow'));
-  assert.deepEqual(found.rows.inference.tail, { Nothing: [] });
+  assert.deepEqual(found.rows.inference.tail, { Nothing: {} });
 });
 
 test('nested annotations take their own lambda', () => {
@@ -139,11 +142,12 @@ test('annotation clauses unchanged', () => {
     'siblings'];
   for (const found of names.flatMap(name =>
     annotationsOf(effectsOf(name)))) {
-    const clauses = { EffFresh: [found.lambda,
-      { AnnotationClauses: [found.index, 0] }] };
+    const clauses = { EffFresh: { path: found.lambda,
+      role: { AnnotationClauses: { occurrence: 0,
+        parameter: found.index } } } };
     assert.deepEqual(found.rows.clauses,
       just({ labels: [], tail: just(clauses) }));
-    assert.deepEqual(found.mark,
-      { At: [{ Annotation: [found.lambda, found.index, 0] }] });
+    assert.deepEqual(found.mark, { At: { position: { Annotation:
+      { mark: 0, parameter: found.index, path: found.lambda } } } });
   }
 });

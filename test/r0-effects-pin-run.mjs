@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { effectsOf as healthyEncoder } from './r0-effects-canonical.mjs';
+import { wireText } from './r0-wire.mjs';
 import { repoRoot } from './r0-corpus.mjs';
 import { load, resolved }
   from './r0-generate-support.mjs';
@@ -27,7 +28,9 @@ const healthyProgram = source => {
 };
 
 // Resolution, generation, inputs, the problem reader and the encoder of
-// one build: the healthy output/, or a rebuilt copy under a regression
+// one build, and the writer of its encoding's text (`wireText`, the
+// named format's, keys in string order; JSON.stringify for the legacy
+// encoder): the healthy output/, or a rebuilt copy under a regression
 // probe (its constructors differ from the healthy build's, so nothing
 // crosses between builds). `program` gives null for a source that does
 // not resolve.
@@ -37,7 +40,7 @@ export const healthyBuild = async () => ({
   Inputs: await load('Features.Check.Generate.Inputs'),
   Recorded: await load('Domain.Recorded'),
   Elaborating: await load('Domain.Elaborating'),
-  encode: healthyEncoder
+  encode: healthyEncoder, write: wireText
 });
 
 const digestOf = (build, tables, signatures, decl) => {
@@ -45,7 +48,7 @@ const digestOf = (build, tables, signatures, decl) => {
   if (result.constructor.name !== 'Right')
     return sha(`fault:${result.value0.constructor.name}`);
   const problem = build.Elaborating.problem(result.value0);
-  return sha(JSON.stringify(build.encode(
+  return sha(build.write(build.encode(
     build.Recorded.fields(problem).effects)));
 };
 

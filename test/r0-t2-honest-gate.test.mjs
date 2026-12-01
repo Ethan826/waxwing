@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { admission, gateCases } from './r0-t2-honest-gate-cases.mjs';
-import { forcedTail, unjudged } from './r0-t2-honest-gate.mjs';
+import { admission, forced, forcedX, gateCases, obligationFailed, refusal }
+  from './r0-t2-honest-gate-cases.mjs';
+import { forcedTail, unjudged, unreadImages }
+  from './r0-t2-honest-gate.mjs';
 
 // Tranche 2 Task 13's gate on synthetic rows (fixture-level): the
 // must-fail probes (a planted extra refusal, a removed pinned entry, a
@@ -13,9 +15,16 @@ import { forcedTail, unjudged } from './r0-t2-honest-gate.mjs';
 // the re-pin rule refuses a lower floor or candidate count, and a
 // dropped denominator, whatever `--explain` says.
 // test/r0-t2-honest.serial.test.mjs runs the gate's probes on the
-// corpus.
+// corpus. The planted refusals are JSON text in the named wire format
+// (PIN001 step 2); the cases module writes them, and each message names
+// one as written:
+assert.equal(refusal, '{"RequirementUnjudged":{"atom":{"decl":0}}}');
+assert.equal(forced, '{"NotCertifiable":{"at":{"check":0},'
+  + '"limitation":{"ForcedTail":{}}}}');
+assert.equal(forcedX, '{"NotCertifiable":{"at":{"check":0},'
+  + '"limitation":{"ForcedTailX":{}}}}');
+assert.equal(obligationFailed, '{"ObligationFailed":{"at":{}}}');
 const cases = gateCases();
-const forced = 'NotCertifiable ForcedTail';
 const lowered = (key, from, to) => `d: ${key} ${from} to ${to} refused; `
   + 'a lower floor or candidate count needs the author\'s ruling, '
   + 'not --explain';
@@ -30,8 +39,7 @@ test('a planted extra refusal fails the gate', () => {
 
 test('a removed pinned entry fails the gate', () => {
   assert.deepEqual(cases.removedEntry(),
-    [`refusal pinned, not observed: ${unjudged[0]} `
-      + 'RequirementUnjudged {"decl":0}']);
+    [`refusal pinned, not observed: ${unjudged[0]} ${refusal}`]);
 });
 
 test('a validated count one below the floor fails the gate', () => {
@@ -47,10 +55,17 @@ test('ruling (7) admits the identified lists only', () => {
   assert.deepEqual(cases.admitted(), []);
   assert.match(cases.malformed().join('\n'), /^Malformed: /m);
   assert.match(cases.extraFault().join('\n'), /read fault not approved/);
+  assert.match(cases.faultInArray().join('\n'),
+    /read fault not approved: .*statsEvidence \(not text: \["\{\\"Unread/);
+  const odd = '(not text: {"toString":null})';
+  assert.ok(cases.faultNotText().includes(
+    `read fault not approved: ${unreadImages[0]} ${odd}`));
+  assert.deepEqual(cases.refusalNotText(), ['unexpected validator '
+    + `refusal: ${unjudged[2]} ${odd} (certify: ${odd})`]);
   assert.match(cases.missingFault().join('\n'),
     /approved read fault not observed/);
   assert.deepEqual(cases.otherRefusal(), ['unexpected validator '
-    + `refusal: ${unjudged[2]} ObligationFailed {} (certify: accepted)`]);
+    + `refusal: ${unjudged[2]} ${obligationFailed} (certify: accepted)`]);
   assert.match(cases.differentG0().join('\n'),
     /unexpected validator refusal/);
   assert.match(cases.fourUnjudged().join('\n'), /4 refusals, more than 3/);
@@ -61,14 +76,13 @@ test('list (b) holds the three named declarations only', () => {
     [`approved refusal not observed: ${unjudged[1]}`]);
   assert.deepEqual(cases.explainedVanish(), []);
   assert.deepEqual(cases.newRefusal(), ['unexpected validator refusal: '
-    + 'v.wxw#a RequirementUnjudged {"decl":0} (certify: '
-    + 'RequirementUnjudged {"decl":0})']);
+    + `v.wxw#a ${refusal} (certify: ${refusal})`]);
 });
 
 // §18.157: exactly the four named ForcedTail refusals, recorded apart
 // from list (b).
 test('the four admitted ForcedTail refusals, no other', () => {
-  const at = `${forced} {"at":0}`;
+  const at = forced;
   assert.deepEqual(cases.fifthForced(), [`ForcedTail not pinned: `
     + `v.wxw#c ${at}`, 'validated 2 below the floor 3',
     'certify accepts, not validated nor pinned: v.wxw#c']);
@@ -79,13 +93,13 @@ test('the four admitted ForcedTail refusals, no other', () => {
   assert.deepEqual(cases.forcedMissingAdmitted(),
     [`approved refusal not observed: ${forcedTail[1]}`]);
   assert.deepEqual(cases.forcedChanged(), [`refusal not pinned: `
-    + `${forcedTail[2]} ObligationFailed {}`, 'ForcedTail pinned, not '
+    + `${forcedTail[2]} ${obligationFailed}`, 'ForcedTail pinned, not '
     + `observed: ${forcedTail[2]} ${at}`]);
   assert.match(cases.forcedCertifyRefuses().join('\n'),
-    /^ForcedTail not admitted: .*\(certify: RequirementUnjudged/);
+    /^ForcedTail not admitted: .*\(certify: \{"RequirementUnjudged"/);
   assert.deepEqual(cases.forcedSuffix(), ['unexpected validator refusal: '
-    + `${forcedTail[0]} NotCertifiable ForcedTailX {"at":0} (certify: `
-    + 'accepted)', '4 refusals, more than 3']);
+    + `${forcedTail[0]} ${forcedX} (certify: accepted)`,
+  '4 refusals, more than 3']);
 });
 
 test('a declaration met twice fails the gate and admission', () => {

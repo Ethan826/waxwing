@@ -35,18 +35,27 @@ export const statements = ['## 0e. Changes',
   '## 7. Pipeline and routing', 'After activation: dossier §18.301.',
   '## 7a. Trace', ''].join('\n');
 
+// Refusals and read faults as the honest report writes them, JSON text
+// in the named wire format (test/r0-wire.mjs), with placeholder fields.
+const wired = (wire, fields) => JSON.stringify({ [wire]: fields });
+export const declined = kind => wired('Declined', { kind });
+export const limited = kind => wired('NotCertifiable',
+  { at: {}, limitation: { [kind]: {} } });
+export const unjudgedOf = atom => wired('RequirementUnjudged', { atom });
+export const obligationFailed = wired('ObligationFailed', { at: {} });
+
 const faultOf = at => (unsupported[at] === undefined
-  ? { at, fault: 'UnreadImage (FreshVar {} Rest)' }
-  : { at, fault: `Declined ${unsupported[at]}` });
+  ? { at, fault: wired('UnreadImage', { variable: {} }) }
+  : { at, fault: declined(unsupported[at]) });
 
 const faultsAt = [...Object.keys(unsupported), ...unreadImages];
 
 // A denominator as §18.157 pinned it: its candidates, floor and lists.
 const denominator = (candidates, floor, faults) => ({ candidates, floor,
   faults: faultsAt.slice(0, faults).map(faultOf),
-  refusals: unjudged.map(at => ({ at, refusal: 'RequirementUnjudged {}' })),
+  refusals: unjudged.map(at => ({ at, refusal: unjudgedOf({}) })),
   forcedTail: forcedTail.map(at =>
-    ({ at, refusal: 'NotCertifiable ForcedTail {}' })) });
+    ({ at, refusal: limited('ForcedTail') })) });
 
 // The commit both records name; `src` gives it HEAD's src tree.
 export const recordCommit = 'c0ffee0000000000000000000000000000000000';
@@ -61,7 +70,7 @@ const within = () => ({ compileTime: { measured: 1 },
 // RequirementUnjudged (existing refusals), as observed on the corpus.
 const verdictOf = list => ({ decide: 'Unresolved',
   reason: 'Unresolved Unsupported', checker: 'compiles',
-  certify: list === 'refusals' ? 'RequirementUnjudged {}' : 'accepted',
+  certify: list === 'refusals' ? unjudgedOf({}) : 'accepted',
   shadow: 'markers' });
 
 export const verdictsOf = pin => verdictFileOf(pin, new Map(

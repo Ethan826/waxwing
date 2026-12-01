@@ -62,9 +62,13 @@ test('a moved verdict, a relabelled loss and a stale file fail', () => {
   const recorded = json(verdictsFile);
   const loss = Object.values(found.denominators).flat()
     .find(entry => entry.loss === 'yes');
+  // A recognized certify refusal in the named wire format (PIN001
+  // step 2), so only the change itself is named.
+  const planted = JSON.stringify({ RequirementUnjudged:
+    { atom: { Planted: {} } } });
+  assert.ok(isCertifyVerdict(planted));
   const moved = new Map(observed);
-  moved.set(loss.at, { ...observed.get(loss.at),
-    certify: 'RequirementUnjudged planted' });
+  moved.set(loss.at, { ...observed.get(loss.at), certify: planted });
   const lines = apart(recorded, verdictFileOf(pin, moved));
   assert.ok(lines.some(line => line.startsWith('recorded, not observed: ')
     && line.includes(loss.at)), lines.join('\n'));
@@ -73,6 +77,12 @@ test('a moved verdict, a relabelled loss and a stale file fail', () => {
     .find(entry => entry.at === loss.at).loss = 'no';
   assert.match(verdictProblems(relabelled, pin).join('\n'),
     /loss no, but certify accepted/);
+  // A `certify` that is JSON but not text, and that a template could not
+  // convert: the entry's diagnostic names it, and nothing throws.
+  const odd = structuredClone(recorded);
+  Object.values(odd.denominators)[0][0].certify = { toString: null };
+  assert.match(verdictProblems(odd, pin).join('\n'), new RegExp(
+    String.raw`certify \(not text: \{"toString":null\}\) is no verdict`));
   const stale = structuredClone(recorded);
   Object.values(stale.denominators)[0].pop();
   assert.match(verdictProblems(stale, pin).join('\n'),

@@ -9,22 +9,26 @@
 // refusal's own Eq) and `stages` (test/r0-t2-honest-stages.mjs). It
 // takes a loader, so a regression probe reads the compiler under test
 // only, and the stage check to use (`stagesCheck` unless another is
-// injected, as the stage probe does to see every package refused).
+// injected, as the stage probe does to see every package refused), and
+// the refusals' text (`refusalTextOf` unless another is injected, as
+// .build/legacy-check.mjs does to compare the legacy text with the
+// historical pin, PIN001 step 2).
 // Corpus-observed when run over the corpus; nothing here is a soundness
 // claim.
 import { budget, onlineFrom } from './r0-online-support.mjs';
 import { stagesCheck } from './r0-t2-honest-stages.mjs';
 import { refusalTextOf } from './r0-wire.mjs';
+import { wireOf, wireOfValue } from './r0-wire-read.mjs';
 
 const named = value => value.constructor.name;
 
-export const honestReport = async (load, checkStages = stagesCheck) => {
-  // A refusal or fault as text, e.g. `Declined UnframedInstall`,
-  // `Declined (OperationWithRow 1 0)`, `NotCertifiable ForcedTail {…}`:
-  // test/r0-wire.mjs `refusalTextOf` over this build's classes (PIN001
-  // step 1), the text the generic walk it replaced wrote; a constructor
-  // it does not list throws naming its path.
-  const refusalText = await refusalTextOf(load);
+export const honestReport = async (load, checkStages = stagesCheck,
+  textOf = refusalTextOf) => {
+  // A refusal or fault as JSON text in the named wire format, e.g.
+  // `{"Declined":{"kind":{"UnframedInstall":{}}}}`: test/r0-wire.mjs
+  // `refusalTextOf` over this build's classes (PIN001 step 2); a
+  // constructor it does not list throws naming its path.
+  const refusalText = await textOf(load);
   const online = await onlineFrom(load);
   const { parse } = await load('Format.Parse');
   const { resolve } = await load('Features.Resolve');
@@ -115,11 +119,21 @@ export const outcomeCounts = rows => {
     certifyKinds: kinds(rows, 'certify') };
 };
 
-// The same, keyed by the verdict's first two words only.
+// A verdict's kind: its wire name and those of its fields that are
+// constructors (`NotCertifiable ForcedTail`), or the text itself where
+// it is not the wire form (`validated`, `accepted`).
+const kindOf = text => {
+  const found = wireOf(text);
+  return found === null ? String(text) : [found.wire,
+    ...Object.values(found.fields).map(wireOfValue)
+      .filter(inner => inner !== null).map(inner => inner.wire)].join(' ');
+};
+
+// The same, keyed by the verdict's kind only.
 const kinds = (rows, key) => {
   const out = {};
   for (const row of rows) {
-    const value = String(row[key]).split(' ').slice(0, 2).join(' ');
+    const value = kindOf(row[key]);
     out[value] = (out[value] ?? 0) + 1;
   }
   return Object.fromEntries(Object.entries(out).sort());

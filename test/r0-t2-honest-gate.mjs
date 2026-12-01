@@ -20,22 +20,38 @@
 // never adjusts.
 // `gateProblems` compares an observation with a pin in both directions.
 // Both name a declaration the rows hold twice.
-const baseline = 'docs/plans/2026-10-21-c001-explicit/baseline/';
+// Refusals and read faults are JSON text in the named wire format
+// (test/r0-wire.mjs, PIN001 step 2); the predicates parse it
+// (test/r0-wire-read.mjs) and test the wire name and named fields by
+// equality, and text that is not that form matches nothing.
+import { isDeepStrictEqual } from 'node:util';
+import { isWire, wireOf } from './r0-wire-read.mjs';
 
-// The identified unsupported declarations (design §A), their kind.
+const baseline = 'docs/plans/2026-10-21-c001-explicit/baseline/';
+const unframed = { UnframedInstall: {} };
+
+// The identified unsupported declarations (design §A), their kind as
+// the wire format writes it.
 export const unsupported = {
-  'test/fx008-probes/f3.wxw#main': 'UnframedInstall',
-  'test/fx008-probes/rev7/late1.wxw#main': 'UnframedInstall',
-  'test/fx008-probes/rev7/late2.wxw#main': 'UnframedInstall',
-  'test/fx008-probes/rev8/one3.wxw#main': 'UnframedInstall',
-  'test/fx008-probes/rev8/two3.wxw#main': 'UnframedInstall',
-  'test/fx008-probes/rigid.wxw#main': 'UnframedInstall',
+  'test/fx008-probes/f3.wxw#main': unframed,
+  'test/fx008-probes/rev7/late1.wxw#main': unframed,
+  'test/fx008-probes/rev7/late2.wxw#main': unframed,
+  'test/fx008-probes/rev8/one3.wxw#main': unframed,
+  'test/fx008-probes/rev8/two3.wxw#main': unframed,
+  'test/fx008-probes/rigid.wxw#main': unframed,
   'test/fixtures/r0/audit/expected-handler.pinned-selection.json#k':
-    'UnframedInstall',
-  'test/fx008-defer-programs.mjs:r2#1#run': 'UnframedInstall',
-  'test/fx008-defer-programs.mjs:r9#1#main': 'UnframedInstall',
-  'inline:fx032#g': '(OperationWithRow 1 0)'
+    unframed,
+  'test/fx008-defer-programs.mjs:r2#1#run': unframed,
+  'test/fx008-defer-programs.mjs:r9#1#main': unframed,
+  'inline:fx032#g': { OperationWithRow: { effect: 1, operation: 0 } }
 };
+
+// A read fault `Declined` with exactly that kind; an `UnreadImage`,
+// whatever variable it names.
+export const isDeclined = (fault, kind) => isWire(fault, 'Declined',
+  ['kind']) && isDeepStrictEqual(wireOf(fault).fields.kind, kind);
+export const isUnreadImage = fault => isWire(fault, 'UnreadImage',
+  ['variable']);
 
 // The two declarations whose auxiliary images hold an arrow (§18.155
 // (6)); they get no invented effects.
@@ -53,11 +69,12 @@ export const forcedTail = [
   'test/fx-services-programs.mjs:fake#1#main',
   'test/fx008-defer-programs.mjs:aroundBoth#1#around'];
 
-// A `NotCertifiable ForcedTail` refusal, by its whole constructor
-// name: `NotCertifiable ForcedTailX` is not one (final review B-M3).
-const forcedKind = 'NotCertifiable ForcedTail';
-export const isForced = text => text === forcedKind
-  || text.startsWith(`${forcedKind} `);
+// A `NotCertifiable` refusal whose limitation is `ForcedTail`, by its
+// whole wire name: `ForcedTailX` is not one (final review B-M3).
+const forcedKind = { ForcedTail: {} };
+export const isForced = text => isWire(text, 'NotCertifiable',
+  ['limitation', 'at'])
+  && isDeepStrictEqual(wireOf(text).fields.limitation, forcedKind);
 
 const byAt = (left, right) => (left.at < right.at ? -1 : 1);
 
@@ -97,12 +114,13 @@ export const observe = rows => ({
 });
 
 // An approved fault is named by its constructor and, for `Declined`,
-// its kind; an `UnreadImage` names its variable after that.
+// its kind; an `UnreadImage` names its variable (`allowedFaults`).
 const approved = (allowed, fault) => allowed !== undefined
-  && fault !== undefined
-  && (fault === allowed || fault.startsWith(`${allowed} `));
+  && fault !== undefined && allowed.holds(fault);
 
-const isUnjudged = text => text.startsWith('RequirementUnjudged ');
+// A `RequirementUnjudged` refusal, naming its atom.
+export const isUnjudged = text => isWire(text, 'RequirementUnjudged',
+  ['atom']);
 
 // The three candidates `certify` refuses today (`RequirementUnjudged`),
 // the only ones list (b) may hold, each with that same refusal.
@@ -114,11 +132,14 @@ export const unjudged = [
 const inside = origins => at =>
   origins.has(at.slice(0, at.lastIndexOf('#')));
 
-// The approved read faults of a denominator, by declaration.
+// The approved read faults of a denominator, by declaration: each its
+// `name` (for a message) and the test a fault must pass.
 const allowedFaults = origins => new Map([
   ...Object.entries(unsupported).map(([at, kind]) =>
-    [at, `Declined ${kind}`]),
-  ...unreadImages.map(at => [at, 'UnreadImage'])]
+    [at, { name: JSON.stringify({ Declined: { kind } }),
+      holds: fault => isDeclined(fault, kind) }]),
+  ...unreadImages.map(at => [at, { name: 'UnreadImage',
+    holds: isUnreadImage }])]
   .filter(([at]) => inside(origins)(at)));
 
 // The approved entries of (a) and (b) the observation lacks: each a
@@ -132,32 +153,43 @@ export const vanishedApproved = (observed, origins) => {
     ...[...allowedFaults(origins)].filter(([at, fault]) =>
       !approved(fault, faults.get(at)))
       .map(([at, fault]) => `approved read fault not observed: ${at} `
-        + fault),
+        + fault.name),
     ...[...unjudged, ...forcedTail].filter(at => inside(origins)(at)
       && !refused.has(at))
       .map(at => `approved refusal not observed: ${at}`)];
 };
+
+// A fault or refusal that is not text lists apart from any text
+// (ruling 6): a template would print an array holding it as the text,
+// and a value such as `{ toString: null }` would throw.
+const textOf = value => (typeof value === 'string' ? value
+  : `(not text: ${JSON.stringify(value)})`);
+// An entry's declaration, its fault or refusal, and certify's verdict,
+// each as a diagnostic prints it.
+const shown = (entry, text) => `${textOf(entry.at)} ${textOf(text)}`;
+const certified = entry => `(certify: ${textOf(entry.certify)})`;
 
 // Ruling (7)'s condition for initializing the pin from `observed`, for a
 // denominator whose candidates have the origins in `origins`. A
 // disappearance is a problem unless `explained`.
 export const admission = (observed, origins, explained = false) => {
   const problems = [...observed.repeated.map(at =>
-    `declaration repeated: ${at}`), ...observed.malformed.map(entry =>
-    `Malformed: ${entry.at} ${entry.i3}`)];
+    `declaration repeated: ${textOf(at)}`), ...observed.malformed.map(
+    entry => `Malformed: ${textOf(entry.at)} ${textOf(entry.i3)}`)];
   const allowed = allowedFaults(origins);
   for (const entry of observed.faults)
     if (!approved(allowed.get(entry.at), entry.fault))
-      problems.push(`read fault not approved: ${entry.at} ${entry.fault}`);
+      problems.push('read fault not approved: '
+        + shown(entry, entry.fault));
   for (const entry of observed.refusals)
     if (!unjudged.includes(entry.at) || !isUnjudged(entry.refusal)
       || !entry.sameG0 || entry.certify !== entry.refusal)
-      problems.push(`unexpected validator refusal: ${entry.at} `
-        + `${entry.refusal} (certify: ${entry.certify})`);
+      problems.push('unexpected validator refusal: '
+        + `${shown(entry, entry.refusal)} ${certified(entry)}`);
   for (const entry of observed.forcedTail)
     if (!forcedTail.includes(entry.at) || entry.certify !== 'accepted')
-      problems.push(`ForcedTail not admitted: ${entry.at} `
-        + `${entry.refusal} (certify: ${entry.certify})`);
+      problems.push('ForcedTail not admitted: '
+        + `${shown(entry, entry.refusal)} ${certified(entry)}`);
   if (observed.refusals.length > maxUnjudged)
     problems.push(`${observed.refusals.length} refusals, more than `
       + `${maxUnjudged}`);
@@ -178,7 +210,7 @@ export const pinOf = observed => ({
 const pinEntry = entry => ({ at: entry.at, refusal: entry.refusal });
 
 const listed = entries => entries.map(entry =>
-  `${entry.at} ${entry.fault ?? entry.refusal}`);
+  `${textOf(entry.at)} ${textOf(entry.fault ?? entry.refusal)}`);
 
 const apart = (name, pinned, found) => [
   ...found.filter(item => !pinned.includes(item))

@@ -9,12 +9,13 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { describe } from './r0-decide-support.mjs';
 import { onlineFrom } from './r0-online-support.mjs';
 import { packageCases, sources as packageSources }
   from './r0-t2-package-cases.mjs';
 import { sources as imageSources } from './r0-t2-images-cases.mjs';
-import { decisionText } from './r0-wire.mjs';
+import { decisionText, wireText } from './r0-wire.mjs';
 import { shape } from './regression-r0-amin-support.mjs';
 
 // Live values compared with each other, and `describe`'s plain reading
@@ -27,12 +28,52 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // from a plain-purs build of 8ad30c1, before Task 12; `unframed`, `c7` and
 // `q7` re-pinned at the minting switch (§18.172); `lone` and `held`'s
 // assurance label only, at §18.174; `Valid`'s payload (the kinds a
-// candidate exposes, empty here) at Scope A, §18.200. Compared through
-// test/r0-wire.mjs `decisionText` (PIN001 step 1), which writes the form
-// `shape` wrote, from explicit arms, and throws on a constructor it does
-// not list.
-export const pinnedDecisions = () => JSON.parse(readFileSync(join(root,
-  'test/fixtures/r0/t2-online-decisions.json'), 'utf8')).decisions;
+// candidate exposes, empty here) at Scope A, §18.200; all five moved to
+// the named wire format at PIN001 step 2 (Waxwing-9), format only.
+// Compared through test/r0-wire.mjs `decisionText`, which writes that
+// form from explicit arms and throws on a constructor it does not list;
+// written by scripts/r0-t2-online-decisions-pin.mjs.
+export const pinnedFile = () => readFileSync(join(root,
+  'test/fixtures/r0/t2-online-decisions.json'), 'utf8');
+export const pinnedDecisions = () => JSON.parse(pinnedFile()).decisions;
+
+// The pin file's one writer, used by
+// scripts/r0-t2-online-decisions-pin.mjs and by the check below:
+// `pinned`, then one line per decision (` "name": text`), in the order
+// of `decisions`, an object from name to text.
+export const decisionsFileText = ({ pinned, decisions }) => {
+  const lines = Object.entries(decisions).map(([name, decision]) =>
+    ` ${JSON.stringify(name)}: ${decision}`);
+  return `{\n"pinned": ${JSON.stringify(pinned)},`
+    + `\n"decisions": {\n${lines.join(',\n')}\n}\n}\n`;
+};
+// The pinned decisions as text, each its parsed value written by
+// `wireText`, only when the whole file is canonical: its decisions
+// named exactly by `fixtures`, in that order (the pin script's), and
+// the file byte-equal to the writer's text rebuilt from its parse.
+// Reordered keys, an extra, missing, reordered or duplicate decision or
+// member, a copy nested anywhere, or another layout fail (review round
+// 4, F1, F2; round 5, F2); else null.
+export const canonicalDecisions = fileText => {
+  let parsed;
+  try {
+    parsed = JSON.parse(fileText);
+  } catch {
+    return null;
+  }
+  const { pinned, decisions } = parsed ?? {};
+  if (typeof pinned !== 'string' || decisions === null
+    || typeof decisions !== 'object' || Array.isArray(decisions)
+    || !isDeepStrictEqual(Object.keys(decisions),
+      fixtures.map(fixture => fixture.name)))
+    return null;
+  const texts = Object.fromEntries(Object.entries(decisions)
+    .map(([name, value]) => [name, wireText(value)]));
+  return decisionsFileText({ pinned, decisions: texts }) === fileText
+    ? texts : null;
+};
+// `verdictWrong`'s one problem for a pin that is not canonical.
+export const notCanonical = 't2-online-decisions.json is not canonical';
 const named = value => value.constructor.name;
 
 // Each fixture's declaration, the package's outcome (`Right` or the
@@ -104,17 +145,21 @@ export const onlineChecks = async load => {
   // since the switch the verdict reads `effects` (§18.170). Was:
   // build's; no verdict reads `effects`, so a read fault is never shown
   // as effect validation, nor a package as one.
-  const verdictWrong = () => {
-    const pinned = pinnedDecisions();
-    return fixtures.filter(fixture => {
+  // The file is checked whole first: a pin that is not canonical is
+  // reported as `notCanonical` alone. Every fixture's wire encoding is
+  // computed before either, so a missing arm throws.
+  const verdictWrong = (fileText = pinnedFile()) => {
+    const live = fixtures.map(fixture => {
       const program = online.programOf(fixture.source);
       const found = online.decisionOf(program, fixture.decl);
-      // The wire encoding first, for every fixture, so a missing arm
-      // throws even where the inline description already differs.
-      const wire = decided(found);
-      return text(describe(found)) !== text(fixture.decision)
-        || wire !== JSON.stringify(pinned[fixture.name]);
-    }).map(fixture => fixture.name);
+      return { fixture, found, wire: decided(found) };
+    });
+    const pinned = canonicalDecisions(fileText);
+    if (pinned === null) return [notCanonical];
+    return live.filter(({ fixture, found, wire }) =>
+      text(describe(found)) !== text(fixture.decision)
+      || !Object.hasOwn(pinned, fixture.name)
+      || wire !== pinned[fixture.name]).map(({ fixture }) => fixture.name);
   };
 
   return { carriedWrong, keptWrong, verdictWrong };

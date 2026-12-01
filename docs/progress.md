@@ -1,5 +1,121 @@
 # Bootstrap evidence and current checkpoint
 
+## Waxwing-9: the named wire format and one re-pin, PIN001 step 2 (2026-11-30)
+
+Tests only; no file under src/ changes, so records 14 stay current. The
+three pinned walks now write one named wire format: a constructor as
+`{"Wire": {"field": value}}` (nullary `{"Wire": {}}`), keys sorted,
+every `Data.Map` as ascending `[key, value]` pairs, walk 3's refusal
+text as JSON. Wire and field names live in the arms
+(test/r0-wire-recorded.mjs, -verdict, -search, -library), with wire
+names equal to today's constructor names; `wireProblems`
+(test/r0-wire-fields.mjs) checks their uniqueness. Step 1's encoders
+stay as test/r0-wire-legacy.mjs, used only against historical records.
+The gates (r0-t2-honest-gate, r0-t2-gap-verdicts, r0-t2-activation-pin)
+read the new form through test/r0-wire-read.mjs; no regression needle's
+line changed.
+
+### Coordinator's run (2026-11-30)
+
+The implementer's sandbox runs only the build, width and purs-tidy
+commands, so the coordinator ran the rest in the supervisor worktree:
+- Before implement, at base 4e72e3e2: the listed tests 63/63 (old
+  format).
+- `node .build/snapshot-old-pins.mjs`; `node .build/legacy-check.mjs`:
+  the legacy encoders reproduce the old pins (3,072 effect digests,
+  5 decisions, 74 refusal and fault texts).
+- The re-pin, in order: `node scripts/r0-effects-pin.mjs` (3,072 of 999
+  programs); `node scripts/r0-t2-honest-pin.mjs --repin --explain=...`;
+  `node scripts/r0-t2-gap-verdicts-pin.mjs`;
+  `node scripts/r0-t2-online-decisions-pin.mjs` (5 decisions). Only the
+  four pinned fixtures changed.
+- `node .build/translate-check.mjs`: the old pins, translated through
+  the arm tables alone, equal the regenerated values in 9,646
+  comparisons (per declaration: the legacy digest equals the old pin,
+  and the translated legacy JSON equals the new JSON).
+- The listed tests 66/66. In an isolated copy: a planted duplicate wire
+  name fails with `Maybe: wire name Nothing twice`; a removed `Just` arm
+  fails the effect pin with `no arm for constructor Just at
+  ambient/0/value/tail`; restored, it passes.
+- Full verify (log ~/Desktop/waxwing-checks/20261130-202130): parallel
+  3665/3665, serial 246/246, regression proofs 556/556 (jobs 1).
+
+### Coordinator's run, round 2 (2026-11-30)
+
+After correction 1 (F1: walk 3 writes Maps as pairs too; F2: the gate
+readers take strings only, with array-wrapped must-fail cases; F3: keys
+in string order even when integer-like, through `wireText`; F4: the
+moved-verdict plant in the new form; F5: BACKLOG): the legacy check
+passes; the four pin scripts, rerun, leave all four fixtures
+byte-identical to round 1's (checked by hash; a second
+`r0-t2-honest-pin.mjs --repin --explain` appends a duplicate
+explanation entry, which was removed); `translate-check` passes, 9,646
+comparisons; the listed tests 68/68. Full verify (log
+~/Desktop/waxwing-checks/20261130-213527): parallel 3667/3667, serial
+246/246, regression proofs 556/556 (jobs 1).
+
+### Coordinator's run, round 3 (2026-11-30)
+
+After correction 2 (F1: the needled line 61 of r0-t2-activation-pin.mjs
+restored byte for byte, non-string refusals rejected on a separate
+line; F2: the online check compares each stored decision's text as
+written, with a reordered-decision must-fail case; F3: plain records
+classified by prototype; F4: array holes fail with their index path):
+no line removed from the three gate files appears in a regression
+script (checked by the coordinator); the legacy check passes; the four
+pin scripts, rerun, leave all four fixtures byte-identical by hash (the
+honest pin's duplicate explanation entry again removed);
+`translate-check` passes, 9,646 comparisons; the listed tests 71/71.
+Full verify (log ~/Desktop/waxwing-checks/20261130-224422): parallel
+3670/3670, serial 246/246, regression proofs 556/556 (jobs 1).
+
+### Coordinator's run, round 4 (2026-12-01)
+
+After correction 3 (F1: decision texts read only from the `decisions`
+object; F2: non-string ForcedTail refusals routed to the diagnostic
+before the needled filter): no line removed from the three gate files
+appears in a regression script; the legacy check passes; the four pin
+scripts, rerun, leave all four fixtures byte-identical by hash;
+`translate-check` passes, 9,646 comparisons. The listed tests: 71 of 72
+pass. **One fails**: test/r0-t2-online.test.mjs:55, "a pinned decision
+with its keys reordered does not match", at line 78
+(`decisionTextsOf(masked).lone` is `undefined`, expected the reordered
+text). Cause (coordinator, by reading): in the masked file the
+`decisions` object closes with `},`, so `lines.indexOf('}', start + 1)`
+(r0-t2-online-checks.mjs:61) finds the file's last brace, the member
+lines include `},` and the top-level member, and the reader returns
+`{}`. That fails closed (every fixture would mismatch) but not as the
+test expects. The full verify was not run on this tree.
+
+### Coordinator's run, round 5 (2026-12-01)
+
+After correction 4 (owner ruling: `decisionTextsOf` replaced by a
+whole-file canonical check; one writer, `decisionsFileText`, shared by
+scripts/r0-t2-online-decisions-pin.mjs and the check, which rebuilds the
+file from its parsed JSON and requires byte equality before comparing
+live values; reordered, masking and nested plants report "not
+canonical", a writer-made plant reports `lone` only): no line removed
+from the three gate files appears in a regression script; the legacy
+check passes; the four pin scripts, rerun, leave all four fixtures
+byte-identical by hash; `translate-check` passes, 9,646 comparisons; the
+listed tests 73/73. Full verify (log
+~/Desktop/waxwing-checks/20261201-071556): parallel 3672/3672, serial
+246/246, regression proofs 556/556 (jobs 1).
+
+### Coordinator's run, round 6 (2026-12-01)
+
+After correction 5 (F1: the gap-verdict and honest gates format every
+printed value safely, `(not text: ...)`, with must-fail cases for
+`{"toString":null}`; F2: the decisions check requires exactly the
+fixtures' names in their order, with must-fail cases for an extra and a
+swapped decision): no line removed from the three gate files appears in
+a regression script; no file under src/ changed; the legacy check
+passes; the four pin scripts, rerun, leave all four fixtures
+byte-identical by hash; `translate-check` passes, 9,646 comparisons;
+the listed tests 74/74. Full verify (log
+~/Desktop/waxwing-checks/20261201-084739): parallel 3673/3673, serial
+246/246, regression proofs 556/556 (jobs 1).
+
 ## Waxwing-8: explicit per-type pin encoders, PIN001 step 1 (2026-11-30)
 
 Tests only; no file under src/ changes, so records 14 stay current, and

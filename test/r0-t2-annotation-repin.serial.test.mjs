@@ -8,6 +8,8 @@ import { healthyBuild, pinnedEffects, sourcesOf }
   from './r0-effects-pin-run.mjs';
 import { contentsProblems, differences }
   from './r0-t2-annotation-places.mjs';
+import { load } from './r0-generate-support.mjs';
+import { legacyEncoderFor } from './r0-wire-legacy.mjs';
 
 // Tranche 2 Task 3's effect re-pin, contents verified (§18.155 (1)):
 // the generation correction (design §B.2) moved the effect pin of 31
@@ -18,7 +20,11 @@ import { contentsProblems, differences }
 // equal; not read here, since that commit need not survive a rebase).
 // test/r0-t2-annotation-places.mjs states
 // what the old and current encodings may differ by and where; the
-// effect pin holds the digest of the contents checked here.
+// effect pin holds the digest of the contents checked here. The fixture
+// is a historical record in the positional form, so the contents are
+// compared through the legacy encoder (test/r0-wire-legacy.mjs); the
+// pin, re-pinned in the named wire format at PIN001 step 2, through the
+// current one (`build.encode`).
 const fixture = JSON.parse(readFileSync(join(repoRoot,
   'test/fixtures/r0/t2-annotation-row-before.json'), 'utf8')).entries;
 const keys = Object.keys(fixture);
@@ -28,6 +34,7 @@ const nameOf = key => key.slice(key.lastIndexOf('#') + 1);
 const copy = value => JSON.parse(JSON.stringify(value));
 
 const build = await healthyBuild();
+const legacy = await legacyEncoderFor(load);
 const sources = new Map((await sourcesOf()).map(item =>
   [item.origin, item.source]));
 
@@ -37,9 +44,10 @@ const current = key => {
   const decl = program.functions.find(item => item.name === nameOf(key));
   const result = build.Generate.generate(tables)(signatures)(decl);
   assert.equal(result.constructor.name, 'Right', key);
-  return { implicit: decl.variables.length - 1,
-    effects: build.encode(build.Recorded.fields(
-      build.Elaborating.problem(result.value0)).effects) };
+  const effects = build.Recorded.fields(
+    build.Elaborating.problem(result.value0)).effects;
+  return { implicit: decl.variables.length - 1, effects: legacy(effects),
+    wire: build.encode(effects) };
 };
 
 const problemsOf = (key, after) =>
@@ -64,7 +72,7 @@ test('each moved declaration differs only by the implicit tail renamed',
       const counted = renames.map(item => item.trail[0]);
       assert.ok(counted.includes('annotations'), key);
       assert.ok(counted.includes('nodes'), key);
-      assert.equal(pinned[key], sha(JSON.stringify(after.effects)),
+      assert.equal(pinned[key], sha(build.write(after.wire)),
         `${key}: the pin holds these contents`);
       for (const field of counted) fields[field] = (fields[field] ?? 0) + 1;
       t.diagnostic(`${key}: ${renames.length} tails renamed`);

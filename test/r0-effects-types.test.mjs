@@ -8,7 +8,8 @@ import { effectsOf } from './r0-effects-canonical.mjs';
 // empty (Task 19 adds `signature`, A2's arity wave `declarations`, the
 // program's declared arities: twelve keys). Contents are not
 // asserted for generated problems, so a later
-// task that fills `effects` never weakens these tests.
+// task that fills `effects` never weakens these tests. The empty one is
+// written in the named wire format (test/r0-wire.mjs, PIN001 step 2).
 const Recorded = await load('Domain.Recorded');
 const Effect = await load('Domain.Recorded.Effect');
 const Generate = await load('Features.Check.Generate');
@@ -24,8 +25,8 @@ test('emptyEffects is empty', () => {
     obligations: [], instances: [], annotations: [], nodes: [],
     rigidMarks: [], effectRigids: [], arities: [], ambient: [],
     flexEff: [], positions: [],
-    signature: { parameters: [], row: { labels: [], tail: { Nothing: [] } },
-      result: { MBase: [{ UnitBase: [] }] } },
+    signature: { parameters: [], row: { labels: [], tail: { Nothing: {} } },
+      result: { MBase: { base: { UnitBase: {} } } } },
     declarations: { effects: [], types: [] } });
 });
 

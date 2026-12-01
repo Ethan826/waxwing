@@ -1,11 +1,12 @@
 // The contents check of tranche 2 Task 3's effect re-pin (§18.155 (1)),
 // read by test/r0-t2-annotation-repin.serial.test.mjs. Given one
-// declaration's canonical effect encoding (test/r0-effects-canonical.mjs)
-// before and after the generation correction (design §B.2), and its
-// implicit row VarId ι, it walks both together and names every problem:
-// any difference other than the tail `EffRigid ι` become `EffFresh p
-// EffectOf`, or such a rename outside the annotation's places. Pinned per
-// rename, as exactly as the encoding allows:
+// declaration's effect encoding in the positional form of the historical
+// record (test/r0-wire-legacy.mjs `legacyEncoderFor`) before and after
+// the generation correction (design §B.2), and its implicit row VarId ι,
+// it walks both together and names every problem: any difference other
+// than the tail `EffRigid ι` become `EffFresh p EffectOf`, or such a
+// rename outside the annotation's places. Pinned per rename, as exactly
+// as the encoding allows:
 // - `annotations`: the entry's own lambda is p (its key less
 //   `Lambda/params/k`);
 // - `nodes`, `obligations`: the rename lies in a copy of p's lambda node

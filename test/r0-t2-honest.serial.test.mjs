@@ -98,7 +98,10 @@ test('dropped partial stages are bare, settle empty and pass', () => {
 // removed pinned entry (from the pin, and from the observation) and a
 // validated count one below the floor, each the only problem named
 // where it can be; and a planted fifth ForcedTail refusal and a pin
-// lacking one of the four.
+// lacking one of the four. The planted refusals are JSON text in the
+// named wire format (test/r0-wire.mjs), as the report writes them.
+const wired = (wire, fields) => JSON.stringify({ [wire]: fields });
+
 test('the gate fails on each planted departure', () => {
   for (const name of names) {
     const rows = found[name].rows;
@@ -106,11 +109,13 @@ test('the gate fails on each planted departure', () => {
     assert.deepEqual(gateProblems(pin, observed[name]), [], name);
     const first = rows.findIndex(row => row.validate === 'validated');
     const planted = rows.map((row, index) => (index === first
-      ? { ...row, validate: 'ObligationFailed planted' } : row));
+      ? { ...row, validate: wired('ObligationFailed', { at: 'planted' }) }
+      : row));
     assert.match(gateProblems(pin, observe(planted)).join('\n'),
       /refusal not pinned/);
     const forced = rows.map((row, index) => (index === first
-      ? { ...row, validate: 'NotCertifiable ForcedTail planted' } : row));
+      ? { ...row, validate: wired('NotCertifiable',
+        { at: 'planted', limitation: { ForcedTail: {} } }) } : row));
     assert.match(gateProblems(pin, observe(forced)).join('\n'),
       /ForcedTail not pinned: /);
     const fewerForced = { ...pin, forcedTail: pin.forcedTail.slice(1) };

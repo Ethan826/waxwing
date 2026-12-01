@@ -9,6 +9,7 @@
 // hold (scripts/regression-run.mjs `testTreeInputs`), and this module is
 // loaded with every other probe.
 import { encoderFor } from './r0-effects-canonical.mjs';
+import { wireText } from './r0-wire.mjs';
 import { fail, passed, shape, toolkit }
   from './regression-r0-amin-support.mjs';
 
@@ -29,7 +30,7 @@ const buildOf = async context => {
     Inputs: await load('Features.Check.Generate.Inputs'),
     Recorded: await load('Domain.Recorded'),
     Elaborating: await load('Domain.Elaborating'),
-    encode: await encoderFor(load) };
+    encode: await encoderFor(load), write: wireText };
 };
 
 export const effectsPinProbes = {

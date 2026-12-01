@@ -145,6 +145,20 @@ test('criterion 4 names a shared row; met is not a license', () => {
     + ' permission to activate (§18.161 (5))'));
 });
 
+// Review round 3, F2: a ForcedTail refusal `String` cannot coerce gets
+// the "refusal not text" diagnostic, from both criteria, and no throw.
+test('a ForcedTail refusal that is not text is named, not coerced', () => {
+  const evidence = met();
+  const [entry] = evidence.pin.denominators['corpus loader'].forcedTail;
+  entry.refusal = JSON.parse('{"toString":null}');
+  for (const check of [pinApproved, acceptance]) {
+    const found = check(evidence);
+    assert.equal(found.met, false);
+    assert.ok(found.state.includes('corpus loader: refusal not text '
+      + entry.at), found.state.join('\n'));
+  }
+});
+
 test('a section is found by its whole number only', () => {
   const dossier = '### 18.15 a\nx\n### 18.157 b\ny\n## c\nz\n';
   assert.equal(section(dossier, '§18.157'), '### 18.157 b\ny');

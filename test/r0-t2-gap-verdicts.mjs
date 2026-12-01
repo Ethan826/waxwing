@@ -15,6 +15,8 @@
 // `accepted` or its refusal), `shadow` (the shadow differential's
 // window class, or the agreement a row-less declaration stands for)
 // and `loss`.
+import { isWire } from './r0-wire-read.mjs';
+
 export const verdictsFile = 'test/fixtures/r0/t2-gap-verdicts.json';
 export const honestPinFile = 'test/fixtures/r0/t2-honest.json';
 export const gapKeys = ['faults', 'refusals', 'forcedTail'];
@@ -36,19 +38,28 @@ export const lossOf = verdict => (verdict.certify === 'accepted'
 const pinnedOf = entry => entry.fault ?? entry.refusal;
 
 // The constructors of `CheckRefusal` (src/Domain/Verdict/Search.purs),
-// the only refusals `certify` can give, as the honest report renders
-// them (`Name …`; `NotGeneric` bare). Copied by hand: a constructor
-// added there and observed here makes the file unmet until it is
-// listed (fails closed).
-const refusalKinds = ['RequirementOpen', 'Unsatisfied', 'Undefined',
-  'NotEntailed', 'RequirementFails', 'RequirementUnjudged', 'NotGeneric',
-  'RecordDefect', 'Malformed', 'NotCertifiable', 'ObligationFailed'];
+// the only refusals `certify` can give, by wire name with their named
+// fields, as the honest report writes them (test/r0-wire-search.mjs).
+// Copied by hand: a constructor added there and observed here makes
+// the file unmet until it is listed (fails closed).
+const atom = ['atom'];
+const refusalKinds = { RequirementOpen: atom, Unsatisfied: atom,
+  Undefined: atom, NotEntailed: atom, RequirementFails: atom,
+  RequirementUnjudged: atom, NotGeneric: [], RecordDefect: ['at'],
+  Malformed: ['reason'], NotCertifiable: ['limitation', 'at'],
+  ObligationFailed: ['at'] };
 
 // A `certify` verdict the honest report can produce: `accepted`, or
-// a refusal by its whole constructor name.
+// a refusal by its whole wire name and its named fields (text that is
+// not the wire form is none).
 export const isCertifyVerdict = text => text === 'accepted'
-  || refusalKinds.some(kind => text === kind
-    || String(text).startsWith(`${kind} `));
+  || Object.entries(refusalKinds).some(([kind, names]) =>
+    isWire(text, kind, names));
+
+// The form the `pinned` and `certify` texts are written in.
+const wireFormat = 'PIN001 step 2 (waxwing-9, 2026-11-30): pinned and '
+  + 'certify refusals are JSON text in the named wire format '
+  + '(test/r0-wire.mjs)';
 
 // The `certify` verdict the pin fixes for an entry, or null where it
 // fixes none: a RequirementUnjudged entry was pinned with certify's
@@ -70,6 +81,7 @@ const originOf = at => at.slice(0, at.lastIndexOf('#'));
 // verdicts); a listed declaration with no verdict throws.
 export const verdictFileOf = (pin, observed) => ({
   ruling: 'dossier §18.159 criterion 2', pin: honestPinFile, minter,
+  provenance: wireFormat,
   denominators: Object.fromEntries(Object.entries(gapEntriesOf(pin))
     .map(([name, entries]) => [name, entries.map(entry => {
       const verdict = observed.get(entry.at);
@@ -80,7 +92,12 @@ export const verdictFileOf = (pin, observed) => ({
     })]))
 });
 
-const keyOf = entry => `${entry?.list} ${entry?.at} ${entry?.pinned}`;
+// A `pinned` that is not text keys apart from any text (ruling 6): a
+// template would print an array holding the text as that text.
+const textOf = value => (typeof value === 'string' ? value
+  : `(not text: ${JSON.stringify(value)})`);
+const keyOf = entry =>
+  `${textOf(entry?.list)} ${textOf(entry?.at)} ${textOf(entry?.pinned)}`;
 
 const apart = (name, pinned, recorded) => [
   ...pinned.filter(key => !recorded.includes(key))
@@ -101,20 +118,23 @@ const pinCertifyOf = (entries, entry) => {
 // One recorded entry's own problems: a field not text, a `certify`
 // verdict `certify` cannot give or other than the pin fixes, or a loss
 // that is not the one its `certify` verdict gives.
+// Every value a diagnostic prints goes through `textOf`: a value that
+// is not text is named, never coerced (it may not convert at all).
 const entryProblems = (name, entries, entry) => {
   const fixed = pinCertifyOf(entries, entry);
+  const [at, certify] = [textOf(entry?.at), textOf(entry?.certify)];
   return [
     ...textFields.filter(field => typeof entry?.[field] !== 'string')
-      .map(field => `${name}: ${entry?.at} has no ${field} verdict`),
+      .map(field => `${name}: ${at} has no ${field} verdict`),
     ...(isCertifyVerdict(entry?.certify) ? []
-      : [`${name}: ${entry?.at} certify ${entry?.certify} is no `
-        + 'verdict certify gives']),
+      : [`${name}: ${at} certify ${certify} is no verdict certify `
+        + 'gives']),
     ...(fixed === null || entry?.certify === fixed ? []
-      : [`${name}: ${entry?.at} certify ${entry?.certify}, but the pin `
-        + `fixes ${fixed}`]),
+      : [`${name}: ${at} certify ${certify}, but the pin fixes `
+        + textOf(fixed)]),
     ...(entry?.loss === lossOf(entry ?? {}) ? []
-      : [`${name}: ${entry?.at} loss ${entry?.loss}, but certify `
-        + `${entry?.certify}`])];
+      : [`${name}: ${at} loss ${textOf(entry?.loss)}, but certify `
+        + certify])];
 };
 
 // Every way `file` fails to back `pin`'s gap lists; [] holds. Absent
