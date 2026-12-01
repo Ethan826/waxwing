@@ -1,4 +1,4 @@
-# Effect-validator proof dossier: completed dossier, revision 4 (awaiting the second approval)
+# Effect-validator proof dossier: completed dossier, revision 4 (approved)
 
 I read the repo. The checkout is on `integrate/scope-a` at 2e21c93b, an ancestor
 of main (1218de4f). I checked with `git diff` that main's `src/` equals
@@ -19,9 +19,13 @@ Evidence words: **checked** means read at file:line or worked by hand;
 **inferred** means reasoned only.
 
 Approvals: statements, **approved by the owner 2026-11-30 (revision 3.1)**;
-completed dossier, not yet given. The owner ruled that there are two approvals.
+completed dossier, **approved by the owner 2026-11-30 (revision 4)**. The
+owner ruled that there are two approvals.
 Approval of the statements authorizes proving them in Lean and nothing more: no
-checker change, and nothing is adopted before the second approval.
+checker change, and nothing is adopted before the second approval. The
+second approval accepts this dossier as the record of what is proved and
+what is not; it changes nothing in the checker, and §8 and §11 list what
+any reliance on the effect checker still needs.
 
 Owner rulings applied (2026-11-30, settled):
 - `nofail` carries at most one rigid mark (X3).
@@ -851,7 +855,8 @@ analogy here, so I give no token figure. The costly parts are:
   forcing ⇒ `ForcedOK`, obligation extraction and polarity); E12 under
   the ⟨⟩ default; the §5 items left unmechanized (c1/c2, the §12.1
   graphs, O1/O2).
-- Awaiting: the owner's second approval of this completed dossier.
+- Approved: the owner's second approval of this completed dossier,
+  2026-11-30.
 - Ruled 2026-11-30, recorded here and not open:
   - X3 (one rigid mark per `nofail`; several is a backlog candidate beside
     FX014);
