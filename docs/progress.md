@@ -116,6 +116,35 @@ the listed tests 74/74. Full verify (log
 ~/Desktop/waxwing-checks/20261201-084739): parallel 3673/3673, serial
 246/246, regression proofs 556/556 (jobs 1).
 
+### Coordinator's mutation proofs (2026-12-01)
+
+Review 6 (F2) asked for the tests added in corrections 1-5 to be shown
+failing with their defects restored (AGENTS.md). In an isolated copy of
+this tree, each defect restored alone, the named test run, the file put
+back; every one caught:
+- c1 F2, the reader takes strings only (`wireOf` coerces with
+  `String`): r0-t2-honest-gate and r0-t2-activation-gate fail (2).
+- c1 F3, keys in string order (`sort` removed from `wireText`): "every
+  walk writes integer-like keys in string order" fails.
+- c1 F1, walk 3 writes Maps (the reader skipped for `refusals`): "the
+  refusals walk writes a Map as pairs" fails.
+- c2 F3, records by prototype (`value.constructor === Object`): "every
+  walk writes a record holding a `constructor` field" fails.
+- c2 F4, holes visited (`array.map`): "every walk refuses an array
+  hole, naming its index" fails.
+- c4, whole-file byte equality (`return true`): "a pinned decision with
+  its keys reordered does not match" fails.
+- c5 F2, exact names and order (the name check removed): "an extra or
+  reordered pinned decision is not canonical" fails.
+- c5 F1, safe diagnostics (`textOf` as a template) in the gap verdicts
+  and the honest gate: their serial and unit tests fail.
+- c3 F2, non-strings kept from `String` (`d = whole`): "a ForcedTail
+  refusal that is not text is named, not coerced" fails.
+- c2 F1, the refusal-not-text diagnostic (its filter emptied): the
+  activation gate's must-fail cases fail (2).
+Review 6's F1 (a non-string arm field name) is overruled for this task
+by the owner and filed as BACKLOG PIN003.
+
 ## Waxwing-8: explicit per-type pin encoders, PIN001 step 1 (2026-11-30)
 
 Tests only; no file under src/ changes, so records 14 stay current, and
