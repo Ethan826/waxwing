@@ -5,7 +5,7 @@
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stubsFrom } from './r0-stubs.mjs';
-import { describe, sources } from './r0-decide-support.mjs';
+import { describer, sources } from './r0-decide-support.mjs';
 
 const fail = message => {
   console.error(message);
@@ -13,10 +13,13 @@ const fail = message => {
 };
 
 // Task 4.1's probes: the clone's `decide` with stubs minted through the
-// clone's own output, on [the problem's source, the Checking's parts].
+// clone's own output, on [the problem's source, the Checking's parts],
+// described through the clone's own wire arms (PIN002, Waxwing-10
+// ruling 8).
 const decided = async (context, source, parts) => {
   const load = name => import(pathToFileURL(resolve(
     dirname(context.compilerPath), '..', name, 'index.js')));
+  const { describe } = await describer(load);
   const stubs = await stubsFrom(load);
   const modules = { Verdict: await load('Domain.Verdict'),
     Search: await load('Domain.Verdict.Search') };

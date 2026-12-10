@@ -17,7 +17,10 @@ export const boundaryChecks = async load => {
   // every marker removed from the recorded problem, the exposure check
   // alone still blocks Solved where the candidate exposes a shape.
   const { onlineFrom } = await import('./r0-online-support.mjs');
-  const { describe } = await import('./r0-decide-support.mjs');
+  // `describe` over this build's own wire arms (PIN002, Waxwing-10
+  // ruling 8): a probe passes the compiler under test's loader.
+  const { describer } = await import('./r0-decide-support.mjs');
+  const { describe } = await describer(load);
   const online = await onlineFrom(load);
   const log = 'effect Log { fn log(n: Int): Unit; };';
   const tick = 'effect Tick { fn tick(): Unit; };';

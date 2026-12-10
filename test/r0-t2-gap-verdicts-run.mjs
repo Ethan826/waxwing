@@ -15,14 +15,18 @@ import { declarationsOf } from './r0-rt8-run.mjs';
 import { factsOf } from './r0-shadow-run.mjs';
 import { agreementOf, windowClassOf } from './r0-shadow-classes.mjs';
 import { gapEntriesOf } from './r0-t2-gap-verdicts.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 const { generationInputs } = await load('Features.Check.Generate.Inputs');
 const { wire } = await load('Format.Diagnostic');
 
-const named = value => value.constructor.name;
+// PIN002 (Waxwing-10): named and read through the wire arms
+// (test/r0-wire.mjs `readerOf`), never by class name or position.
+const { nameOf: named, fieldOf: field } = await readerOf(load);
 
 const checkerOf = today => (named(today) === 'Right' ? 'compiles'
-  : `${wire(today.value0).code} ${wire(today.value0).message}`);
+  : `${wire(field(today, 'value')).code} `
+    + `${wire(field(today, 'value')).message}`);
 
 // The shadow differential's class: the window's, or the agreement a
 // row-less declaration stands for.

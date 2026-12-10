@@ -16,13 +16,18 @@
 //   reason: a limitation (`EffectLimit`, `EffectsUnchecked`, from
 //   `NotCertifiable`) or a read fault (`EffectsUnread`, §18.170). Any
 //   other decline reason is a defect.
-import { describe } from './r0-decide-support.mjs';
+// PIN002 (Waxwing-10): `named` and `field` read through the wire arms
+// (test/r0-wire.mjs `readerOf`) of the healthy build, never by class
+// name or field position.
+import { describeDecision } from './r0-decide-support.mjs';
 import { load } from './r0-generate-support.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 const { reading } = await load('Features.Check.Decide.Reading');
 
-const named = value => value.constructor.name;
-const refusal = attempt => named(attempt.value2);
+const { nameOf: named, fieldOf: field } = await readerOf(load);
+// A `CheckFailed` attempt's refusal, by name.
+const refusal = attempt => named(field(attempt, 'refusal'));
 
 export const ambiguousClass = 'ambiguous several-tail read-back (Heuristic)';
 export const generationDefect = what => `DEFECT: generation defect, ${what}`;
@@ -44,14 +49,17 @@ export const checkDeclined = new RegExp('^declined by the check, ('
 export const checkDeclinedRefused = new RegExp('^declined by the check, ('
   + `${kindPattern(refusedKinds)}) \\(\\w+\\), today refuses$`);
 
-const verdictOf = decision => describe({ constructor: { name: 'Right' },
-  value0: decision }).verdict;
+// The decision's verdict as `describe` writes it (ruling 9: the record
+// itself, never wrapped in a `Right` made here).
+const verdictOf = decision => describeDecision(decision).verdict;
 
 // A verdict carrying A2's record-defect block.
-const recordBlocked = verdict => named(verdict) === 'Unresolved'
-  && named(verdict.value0.reason) === 'Unsupported'
-  && verdict.value0.reason.value0.some(found =>
-    named(found) === 'RecordDefective');
+const recordBlocked = verdict => {
+  if (named(verdict) !== 'Unresolved') return false;
+  const { reason } = field(verdict, 'unresolved');
+  return named(reason) === 'Unsupported' && field(reason, 'reasons')
+    .some(found => named(found) === 'RecordDefective');
+};
 
 // A generation defect the decision shows, whatever today's result, or
 // null.
@@ -62,6 +70,9 @@ export const generationDefectOf = (decision, attempt) => {
   return recordBlocked(decision.verdict)
     ? generationDefect('RecordDefective block in the verdict') : null;
 };
+
+// A `Declines` reading's reason (an `Unsupport`), by name.
+const declined = read => named(field(read, 'reason'));
 
 const declinedBy = (attempt, kind) =>
   `declined by the check, ${kind} (${refusal(attempt)})`;
@@ -74,11 +85,11 @@ export const checkFailedAccepted = (decision, attempt) => {
   switch (named(read)) {
   case 'Declines': {
     if (refusal(attempt) === 'RequirementOpen'
-      && named(read.value0) === 'RequirementAtoms')
+      && declined(read) === 'RequirementAtoms')
       return '(a) RequirementOpen';
-    const kind = kinds[named(read.value0)];
-    return kind === undefined ? `DEFECT: a decline read as ${named(
-      read.value0)}` : `${declinedBy(attempt, kind)}: ${verdictOf(decision)}`;
+    const kind = kinds[declined(read)];
+    return kind === undefined ? `DEFECT: a decline read as ${declined(
+      read)}` : `${declinedBy(attempt, kind)}: ${verdictOf(decision)}`;
   }
   case 'RefusedHeuristic': return g0Refusals.includes(refusal(attempt))
     ? ambiguousClass : `DEFECT: Heuristic candidate refused, ${refusal(
@@ -97,8 +108,8 @@ export const checkFailedRefused = attempt => {
   if (named(read) !== 'Declines' || refusal(attempt) === 'RequirementUnjudged')
     return 'DEFECT: CheckFailed where today refuses';
   const kind = refusal(attempt) === 'RequirementOpen'
-    && named(read.value0) === 'RequirementAtoms' ? 'an open requirement'
-    : kinds[named(read.value0)];
-  return kind === undefined ? `DEFECT: a decline read as ${named(
-    read.value0)}` : `${declinedBy(attempt, kind)}, today refuses`;
+    && declined(read) === 'RequirementAtoms' ? 'an open requirement'
+    : kinds[declined(read)];
+  return kind === undefined ? `DEFECT: a decline read as ${declined(
+    read)}` : `${declinedBy(attempt, kind)}, today refuses`;
 };

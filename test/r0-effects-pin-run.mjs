@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { effectsOf as healthyEncoder } from './r0-effects-canonical.mjs';
-import { wireText } from './r0-wire.mjs';
+import { readerOf, wireText } from './r0-wire.mjs';
 import { repoRoot } from './r0-corpus.mjs';
 import { load, resolved }
   from './r0-generate-support.mjs';
@@ -33,21 +33,25 @@ const healthyProgram = source => {
 // encoder): the healthy output/, or a rebuilt copy under a regression
 // probe (its constructors differ from the healthy build's, so nothing
 // crosses between builds). `program` gives null for a source that does
-// not resolve.
+// not resolve. `reader` is the build's one-level reader
+// (test/r0-wire.mjs `readerOf`; PIN002, Waxwing-10 ruling 8): a
+// generation result and its fault are named through the wire arms,
+// never by class name or position.
 export const healthyBuild = async () => ({
   program: healthyProgram,
   Generate: await load('Features.Check.Generate'),
   Inputs: await load('Features.Check.Generate.Inputs'),
   Recorded: await load('Domain.Recorded'),
   Elaborating: await load('Domain.Elaborating'),
-  encode: healthyEncoder, write: wireText
+  encode: healthyEncoder, write: wireText, reader: await readerOf(load)
 });
 
 const digestOf = (build, tables, signatures, decl) => {
+  const { nameOf, fieldOf } = build.reader;
   const result = build.Generate.generate(tables)(signatures)(decl);
-  if (result.constructor.name !== 'Right')
-    return sha(`fault:${result.value0.constructor.name}`);
-  const problem = build.Elaborating.problem(result.value0);
+  if (nameOf(result) !== 'Right')
+    return sha(`fault:${nameOf(fieldOf(result, 'value'))}`);
+  const problem = build.Elaborating.problem(fieldOf(result, 'value'));
   return sha(build.write(build.encode(
     build.Recorded.fields(problem).effects)));
 };

@@ -20,6 +20,7 @@ import { defectProbes, defects, falseContradictions, falseEvidence,
   knownValid } from './r0-shadow-known.mjs';
 import { classEntry, windowClassOf } from './r0-shadow-classes.mjs';
 import { summaryOf } from './r0-shadow-summary.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 export const windowFile = 'test/fixtures/r0/window.json';
 export const pinCommand = 'node scripts/r0-shadow-pin.mjs';
@@ -33,16 +34,19 @@ const { generate, staticRules } = await load('Features.Check.Generate');
 const { problem } = await load('Domain.Elaborating');
 const Problem = await load('Domain.Problem');
 
-const named = value => value.constructor.name;
+// PIN002 (Waxwing-10): values named and read through the wire arms
+// (test/r0-wire.mjs `readerOf`), never by class name or position.
+const { nameOf: named, fieldOf: field } = await readerOf(load);
 const digest = source => createHash('sha256').update(source).digest('hex');
 
 const right = (result, what) => {
   if (named(result) !== 'Right') throw new Error(`${what} refused`);
-  return result.value0;
+  return field(result, 'value');
 };
 
 const todayOf = today => (named(today) === 'Right' ? null
-  : { code: wire(today.value0).code, text: wire(today.value0).message });
+  : { code: wire(field(today, 'value')).code,
+    text: wire(field(today, 'value')).message });
 
 // `g0Guard`'s reasons, read only where RT8 says it declined.
 const guardOf = (row, inputs) => (!row.class.includes('declined by g0Guard')
@@ -58,7 +62,7 @@ export const factsOf = (row, inputs) => {
     r0: { verdict: described.verdict, attempt: described.attempts[0] },
     staticRefusals: right(staticRules(inputs.tables)(inputs.signatures)(
       row.decl), `static rules of ${row.at}`).map(found =>
-      `${named(found)} ${named(found.value0)}`),
+      `${named(found)} ${named(field(found, 'code'))}`),
     erased: erasedSources(row.program, row.decl),
     guard: guardOf(row, inputs) };
 };
@@ -88,9 +92,9 @@ const windowRow = (facts, hash, compiles) => {
 const secondSpread = source => {
   const parsed = parse(source);
   if (named(parsed) !== 'Right') return false;
-  const found = resolve(parsed.value0);
+  const found = resolve(field(parsed, 'value'));
   return named(found) === 'Left'
-    && found.value0.problem instanceof Problem.SecondSpread;
+    && field(found, 'value').problem instanceof Problem.SecondSpread;
 };
 
 // Each program: its declarations' facts and rows, and whether it

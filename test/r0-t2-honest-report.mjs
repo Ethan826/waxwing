@@ -17,13 +17,16 @@
 // claim.
 import { budget, onlineFrom } from './r0-online-support.mjs';
 import { stagesCheck } from './r0-t2-honest-stages.mjs';
-import { refusalTextOf } from './r0-wire.mjs';
+import { readerOf, refusalTextOf } from './r0-wire.mjs';
 import { wireOf, wireOfValue } from './r0-wire-read.mjs';
-
-const named = value => value.constructor.name;
 
 export const honestReport = async (load, checkStages = stagesCheck,
   textOf = refusalTextOf) => {
+  // PIN002 (Waxwing-10): this build's values named and read through the
+  // wire arms (test/r0-wire.mjs `readerOf`), never by class name or
+  // position: the certify inputs and the `Either` payloads below.
+  const { nameOf: named, fieldOf: field } = await readerOf(load);
+  const value = result => field(result, 'value');
   // A refusal or fault as JSON text in the named wire format, e.g.
   // `{"Declined":{"kind":{"UnframedInstall":{}}}}`: test/r0-wire.mjs
   // `refusalTextOf` over this build's classes (PIN001 step 2); a
@@ -50,32 +53,32 @@ export const honestReport = async (load, checkStages = stagesCheck,
   const programOf = source => {
     const parsed = parse(source);
     if (named(parsed) !== 'Right') return null;
-    const found = resolve(parsed.value0);
-    return named(found) === 'Right' ? found.value0 : null;
+    const found = resolve(value(parsed));
+    return named(found) === 'Right' ? value(found) : null;
   };
 
   const verdicts = (problem, live, found) => {
     const today = Substitution.substitutionOnly(problem)(found.unsettled);
-    const readBack = RB.readBack(problem)(live.function).value0;
+    const readBack = value(RB.readBack(problem)(live.function));
     const read = Package.readEffects(problem)(readBack)(live.function)(
       live.state.subst.marks)(live.trace);
     const row = { read: 'package', i3: null, validate: null,
       certify: named(today) === 'Right' ? 'accepted'
-        : refusalText(today.value0),
+        : refusalText(value(today)),
       sameG0: false, stages: [] };
     if (named(read) === 'Left')
-      return { ...row, read: refusalText(read.value0) };
-    const pkg = read.value0;
+      return { ...row, read: refusalText(value(read)) };
+    const pkg = value(read);
     const bad = Malformed.malformed(problem)(pkg);
     const checked = Substitution.validate(problem)(pkg);
     const validated = named(checked) === 'Right';
     return { ...row,
-      i3: named(bad) === 'Just' ? refusalText(bad.value0) : 'ok',
-      validate: validated ? 'validated' : refusalText(checked.value0),
+      i3: named(bad) === 'Just' ? refusalText(value(bad)) : 'ok',
+      validate: validated ? 'validated' : refusalText(value(checked)),
       sameG0: !validated && named(today) === 'Left'
-        && sameRefusal(checked.value0, today.value0),
+        && sameRefusal(value(checked), value(today)),
       stages: stages(problem, live, pkg,
-        validated ? checked.value0.completed : null) };
+        validated ? value(checked).completed : null) };
   };
 
   return sources => {
@@ -88,14 +91,14 @@ export const honestReport = async (load, checkStages = stagesCheck,
         const generated = Generate.generate(inputs.tables)(
           inputs.signatures)(decl);
         if (named(generated) !== 'Right') continue;
-        const problem = Elaborating.problem(generated.value0);
+        const problem = Elaborating.problem(value(generated));
         const found = Online.onlineSearch(online.contextOf(program))(
           budget)(problem);
         if (named(found) !== 'Candidate') continue;
-        const live = Function.recheck(functional(program.ctors))(program)(
-          decl).value0;
+        const live = value(Function.recheck(functional(program.ctors))(
+          program)(decl));
         rows.push({ at: `${origin}#${decl.name}`, origin,
-          ...verdicts(problem, live, found.value0) });
+          ...verdicts(problem, live, field(found, 'certificate')) });
       }
     }
     return rows;

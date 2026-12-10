@@ -20,8 +20,8 @@
 // (`flexEff/0/EffFresh/role`).
 // The positional form these replaced is kept, for historical records
 // only, in test/r0-wire-legacy.mjs.
-import { armOf, fail, mapReader, namedStep, rootAt, step, tableOf,
-  walkTypes } from './r0-wire-table.mjs';
+import { armOf, fail, mapReader, namedStep, rootAt, step, tableFrom,
+  tableOf, walkTypes } from './r0-wire-table.mjs';
 
 const plainTypes = new Set(['string', 'number', 'boolean']);
 // A plain record by its prototype, never by its own fields: a record
@@ -98,4 +98,36 @@ export const decisionText = async load => {
 export const refusalTextOf = async load => {
   const render = await namedForm(load, 'refusals');
   return refusal => wireText(render(refusal, rootAt('refusal')));
+};
+
+// The one-level reader (BACKLOG PIN002, Waxwing-10 ruling 7), for the
+// hand-written readers whose output lands in a committed fixture: a
+// constructed value's wire name and its fields by name, from the arms,
+// never its JavaScript class name or field positions. It does not
+// walk: a field's value is returned as it is, the same object. A value
+// of a class no arm lists throws naming the class, as the walks do.
+// - `read(value)`: `{ wire, fields }`, `fields` an object by field name;
+// - `nameOf(value)`: the wire name alone;
+// - `fieldOf(value, name)`: one field; a name its arm lacks throws.
+// `readerOf(load)` reads the injected build's values (the types of
+// `walkTypes.readers`), so a reader comes from the build that made the
+// value (Waxwing-10 ruling 8); `readerOver(arms)` reads over arms given
+// directly (type to arms), as the reader's own tests build them.
+export const readerOf = async load =>
+  readerWith(await tableOf(load, walkTypes.readers));
+
+export const readerOver = arms => readerWith(tableFrom(arms));
+
+const readerWith = table => {
+  const read = value => {
+    const { wire, fields } = armOf(table, value, rootAt('read'));
+    return { wire, fields: Object.fromEntries(fields) };
+  };
+  const fieldOf = (value, name) => {
+    const { wire, fields } = read(value);
+    if (!Object.hasOwn(fields, name))
+      throw new Error(`r0-wire: ${wire} has no field ${name}`);
+    return fields[name];
+  };
+  return { read, nameOf: value => read(value).wire, fieldOf };
 };

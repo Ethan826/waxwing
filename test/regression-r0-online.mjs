@@ -5,7 +5,7 @@
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stubsFrom } from './r0-stubs.mjs';
-import { describe } from './r0-decide-support.mjs';
+import { describer } from './r0-decide-support.mjs';
 import { onlineFrom } from './r0-online-support.mjs';
 
 const fail = message => {
@@ -13,24 +13,26 @@ const fail = message => {
   process.exit(1);
 };
 
+// The clone's modules, and `describe` over the clone's own wire arms
+// (PIN002, Waxwing-10 ruling 8).
 const loaded = async context => {
   const load = name => import(pathToFileURL(resolve(
     dirname(context.compilerPath), '..', name, 'index.js')));
   return { load, online: await onlineFrom(load),
-    stubs: await stubsFrom(load) };
+    stubs: await stubsFrom(load), ...await describer(load) };
 };
 const passed = context =>
   console.log(`${context.probe} regression detects the defect`);
 const main = 'fn main(): Int = 0;\n';
-const decisionText = (online, source, name) => describe(
+const decisionText = ({ online, describe }, source, name) => describe(
   online.decisionOf(online.programOf(source), name));
 
 export const r0OnlineProbes = {
   // Criterion 1: `pr Fn` at a holder type is open, so the assembly's
   // detector blocks the Solved G0's check would give.
   'r0-shadow-detector': async context => {
-    const { online } = await loaded(context);
-    const found = decisionText(online, 'type Fn = Fn(Int -> Int);\n'
+    const found = decisionText(await loaded(context),
+      'type Fn = Fn(Int -> Int);\n'
       + 'fn main(): Fn = Fn(fn(n: Int) => n);\n', 'main');
     if (found.verdict !== 'Unresolved Unsupported RequirementAtoms')
       fail(`the shadow detector let Solved through: ${found.verdict}`);
@@ -38,8 +40,8 @@ export const r0OnlineProbes = {
   },
   // A constructor pattern's `inst` slot reads from its type (P4).
   'r0-ctor-slot': async context => {
-    const { online } = await loaded(context);
-    const found = decisionText(online, 'type List(a) = Nil | Cons(a, '
+    const found = decisionText(await loaded(context),
+      'type List(a) = Nil | Cons(a, '
       + 'List(a));\nfn head(xs: List(Int)): Int = match xs { Cons(x, _) => '
       + `x, Nil => 0 };\n${main}`, 'head');
     if (found.attempts[0] !== 'Accepted')
@@ -48,8 +50,8 @@ export const r0OnlineProbes = {
   },
   // Criterion 5: a hole under `pr` is bound, so no backstop.
   'r0-hole-unbound': async context => {
-    const { online } = await loaded(context);
-    const found = decisionText(online, 'fn f(): Int = { let g = fn(y) => '
+    const found = decisionText(await loaded(context),
+      'fn f(): Int = { let g = fn(y) => '
       + `show(y); 0 };\n${main}`, 'f');
     if (found.verdict !== 'Solved')
       fail(`a hole was left unbound: ${found.attempts}`);
@@ -57,7 +59,7 @@ export const r0OnlineProbes = {
   },
   // Criterion 3: a stopping kind (TableLookup) is never confined.
   'r0-stop-confined': async context => {
-    const { load, online, stubs } = await loaded(context);
+    const { load, online, stubs, describe } = await loaded(context);
     const Problem = await load('Domain.Problem');
     const { Left } = await load('Data.Either');
     const program = online.programOf(`fn f(): Int = 1;\n${main}`);
@@ -75,8 +77,8 @@ export const r0OnlineProbes = {
   },
   // RT8's recorder defect: a partial perform typed as its result.
   'r0-perform-arity': async context => {
-    const { online } = await loaded(context);
-    const found = decisionText(online, 'effect Two { fn two(a: Int, b: '
+    const found = decisionText(await loaded(context),
+      'effect Two { fn two(a: Int, b: '
       + 'Int): Int; };\nfn partly(): Int with Two = { let inc = Two.two(1);'
       + ` inc(41) };\n${main}`, 'partly');
     if (found.verdict !== 'Solved')
@@ -85,7 +87,7 @@ export const r0OnlineProbes = {
   },
   // Ruling R10 (iii): a declaration of another program, matched by id.
   'r0-declaration-by-id': async context => {
-    const { online, stubs } = await loaded(context);
+    const { online, stubs, describe } = await loaded(context);
     const problem = online.problemOf(online.programOf(
       `fn f(): Int = 1;\n${main}`), 'f');
     const other = online.programOf(main);

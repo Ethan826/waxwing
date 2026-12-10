@@ -7,7 +7,9 @@
 // never by name.
 import { fieldsOf, wireProblems } from './r0-wire-fields.mjs';
 import { libraryArms } from './r0-wire-library.mjs';
+import { readerArms } from './r0-wire-readers.mjs';
 import { recordedArms } from './r0-wire-recorded.mjs';
+import { resolvedArms } from './r0-wire-resolved.mjs';
 import { readBackArms, searchArms } from './r0-wire-search.mjs';
 import { verdictArms } from './r0-wire-verdict.mjs';
 
@@ -38,24 +40,46 @@ export const walkTypes = {
     'Theorem.TheoremRef', 'Unsound.Unsound', 'Witness.Binding',
     'Counter.CXGround', 'Counter.RefuteRefusal', 'Search.SearchHint'],
   refusals: [...effectTypes, ...searchTypes, 'Fault.ReadFault',
-    'Trace.TraceKey', 'Trace.TraceFault']
+    'Trace.TraceKey', 'Trace.TraceFault'],
+  // The one-level reader's (test/r0-wire.mjs `readerOf`; PIN002): every
+  // type a fixture reader names a value of or reads a field from.
+  readers: ['Either', 'Maybe', 'Tuple', 'Verdict.Verdict',
+    'Verdict.Compilation', 'Verdict.NoWitnessReason', 'Verdict.Evidence',
+    'Verdict.InternalFault', 'Verdict.UnresolvedReason',
+    'Verdict.InferenceFailure', 'Verdict.Unsupport', 'Verdict.LimitReached',
+    'Verdict.Attempt', 'Verdict.SearchEnd', 'Verdict.Claim',
+    'Verdict.RefuterEnd', 'Verdict.SearchFault', 'Unsound.Unsound',
+    'Search.CheckRefusal', 'Search.Limitation', 'Effect.UnsupportedKind',
+    'Effect.Provenance', 'Origin.PathRoot', 'Atom.Var', 'Atom.Role',
+    'Atom.OutsideKind', 'Row.EffectRef', 'Reading.Reading',
+    'Generate.GenerationFault', 'Strategy.Search', 'Entailed.Reduction',
+    'Walk.Node', 'Checked.Pattern', 'Static.StaticRefusal',
+    'Static.StaticCode', 'Static.PolicyCode', 'Resolved.Expr',
+    'Resolved.Pattern', 'Row.Row', 'Row.Label']
 };
 
 // Every arm of the injected build, by type.
 export const armsOf = async load => ({ ...await libraryArms(load),
   ...await recordedArms(load), ...await verdictArms(load),
-  ...await searchArms(load), ...await readBackArms(load) });
+  ...await searchArms(load), ...await readBackArms(load),
+  ...await readerArms(load), ...await resolvedArms(load) });
 
 // A table of the given types, class to arm. A class the build lacks, or
 // a name that breaks the naming rules (`wireProblems`), fails here.
 export const tableOf = async (load, types) => {
   const arms = await armsOf(load);
-  const chosen = Object.fromEntries(types.map(type => [type, arms[type]]));
+  return tableFrom(Object.fromEntries(types.map(type =>
+    [type, arms[type]])));
+};
+
+// The same from arms given directly (type to arms), as a test builds
+// them around a class of its own.
+export const tableFrom = chosen => {
   const problems = wireProblems(chosen);
   if (problems.length > 0) throw new Error(`r0-wire: ${problems[0]}`);
   const table = new Map();
-  for (const type of types)
-    for (const [of, wire, names] of arms[type]) {
+  for (const [type, list] of Object.entries(chosen))
+    for (const [of, wire, names] of list) {
       if (typeof of !== 'function')
         throw new Error(`r0-wire: the build has no class ${wire} (${type})`);
       table.set(of, { of, wire, names });

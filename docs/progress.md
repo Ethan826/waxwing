@@ -1,5 +1,76 @@
 # Bootstrap evidence and current checkpoint
 
+## Waxwing-10: fixture readers through the wire arms, PIN002 and PIN003 (2026-12-09)
+
+Tests only; no file under src/ changes. The readers whose output lands
+in committed fixtures (rt8, window, census, replacement losses, gap
+verdicts, the `fault:` lines of the effect and problem pins) now name
+values through the wire arms (`readerOf`, test/r0-wire.mjs) instead of
+JavaScript class names and field positions. Every fixture is
+byte-identical; nothing was re-pinned. PIN003: `wireProblems` refuses a
+wire or field name that is not a string, before the spelling and
+uniqueness checks. The rule is in AGENTS.md and BACKLOG (PIN002 done,
+PIN004 filed for the canonical decoder, the census traversal, the
+fail-only survey and two honest-pin helpers). Session mxgrglb0-s6fa72
+under tarlatan v0.3.3; task review mxgr4fur-rnum7t (Codex,
+ChangesRequested F1-F6, folded into the brief).
+
+Coordinator's run after implement (op mxgrgpcp-lzd1mg), in the
+supervisor worktree:
+- step 0: `test/fixtures` clean before implement.
+- step 1 (`.build/waxwing-10-pins.sh`): build, then the rt8, shadow,
+  census, replacement-losses, gap-verdicts, effects (3,072 problems of
+  999 programs) and problem pin scripts; `git diff --exit-code
+  test/fixtures` exit 0: every fixture byte-identical.
+- step 2 (`.build/waxwing-10-tests.sh`): the listed plain tests 105/105,
+  serial 39/39.
+- step 3 (`.build/waxwing-10-mutants.mjs`, a detached worktree with its
+  own build, removed afterwards): (a) `constructor.name` back in
+  r0-t2-gap-verdicts-run.mjs, (b) `today.value0` back there, (c) the old
+  coercive `wireProblems`, (d) wire name `DataOverRecords` →
+  `DataOverRecordz`: each test failed with the expected text.
+- AGENTS.md: the implementer's edit was refused by the sandbox's
+  protected paths; the coordinator added the paragraph with the owner's
+  authorization (`tl change` op mxgskd2j-s22zee).
+- The full verify runs as `tl-waxwing check` on this tree.
+
+`tl check` after implement: op mxgskzvh-legfbg Failed in setup (the
+exported tree was not a git repository; tarlatan added a git setup);
+op mxgtlal8-b1cr1y TimedOut at 7,200 s under load average ~106, nothing
+failed (parallel 3683/3683, serial 246/246, 330 regression proofs);
+op mxgxwoj1-m8js0b **Passed** in 71 min (parallel 3683/3683, serial
+246/246, regression proofs 556/556; performance qualification not run).
+Verify's timeout is now 14,400 s.
+
+Review 1 (Codex, whole tree, op mxh0giyb-eogcv): ChangesRequested, four
+minor findings (F1 sparse field slots, F2 diagnostics losing BigInt and
+non-finite values, F3 the positional pattern matching `.value1Label`,
+F4 the mutants run in one checkout and with `.value0`). Correction 1
+(op mxh0jwgx-mq3snb) fixed all four. Coordinator's rerun:
+- pins: every fixture byte-identical;
+- listed tests: plain 107/107, serial 39/39;
+- mutants, each in its own fresh detached worktree, built and removed
+  before the next: (a) `constructor.name`, (b) a positional `.value1`
+  in r0-decide-support.mjs, (c) the coercive `wireProblems`, (d)
+  `DataOverRecordz`, (e) a sparse slot skipped, (f) the JSON-only
+  diagnostic, (g) the prefix-only pattern: each caught.
+
+`tl check` after correction 1: op mxh14dqe-tzx0z6 **Passed** in 60 min
+(parallel 3685/3685, serial 246/246, regression proofs 556/556).
+Review 2 (Claude, since the last review, op mxh39q9c-epts21): no
+findings. Gate review (Codex, whole tree, op mxh3admw-dm1xu6):
+ChangesRequested, two minor findings (F1 diagnostics still coerced
+through JSON, so `[Infinity]` read as `[null]` and `toJSON` could
+substitute a value; F2 the layout guard matched line by line and missed
+`?.constructor?.name`). Correction 2 (op mxh3ccom-q4fvjj) fixed both:
+one `inspect` renderer with fixed options for every invalid name, and
+whole-text matching with optional chaining and line breaks. Coordinator's
+rerun:
+- pins: every fixture byte-identical;
+- listed tests: plain 108/108, serial 39/39;
+- mutants (a)-(i), each in its own fresh worktree: each caught, among
+  them (h) the JSON-first rendering and (i) line-by-line matching.
+
 ## Waxwing-9: the named wire format and one re-pin, PIN001 step 2 (2026-11-30)
 
 Tests only; no file under src/ changes, so records 14 stay current. The

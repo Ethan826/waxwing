@@ -8,6 +8,7 @@ import { canonicalOf } from './r0-canonical.mjs';
 import { decodePath, decodeType, decodeVar }
   from './r0-canonical-decode.mjs';
 import { stableStringify } from './r0-canonical.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 export const budget = { fuel: 5, depth: 1000, keys: 10000 };
 
@@ -33,11 +34,15 @@ export const onlineFrom = async load => {
   // The renderer the shadow assembly is given for the online search's
   // untrusted hint (Task 4.5 fix round): today's message, as wired.
   const legacyText = diagnostic => wire(diagnostic).message;
+  // PIN002 (Waxwing-10): this build's values named and read through the
+  // wire arms (test/r0-wire.mjs `readerOf`), never by class name or
+  // position; RT8's position findings (rt8.json) are read here.
+  const { nameOf, fieldOf } = await readerOf(load);
 
   const right = (result, phase) => {
-    if (result.constructor.name !== 'Right')
+    if (nameOf(result) !== 'Right')
       throw new Error(`${phase} refused`);
-    return result.value0;
+    return fieldOf(result, 'value');
   };
   const programOf = source =>
     right(resolve(right(parse(source), 'parse')), 'resolve');
@@ -58,7 +63,7 @@ export const onlineFrom = async load => {
   const todayOf = (program, name) => checkProgram(program).outcomes[
     program.functions.indexOf(declOf(program, name))].today;
   const pairs = map => Map.toUnfoldable(unfoldableArray)(map)
-    .map(pair => [pair.value0, pair.value1]);
+    .map(pair => [fieldOf(pair, 'first'), fieldOf(pair, 'second')]);
   // σ as canonical [variable, type] pairs, ordered as Data.Map yields.
   const sigmaOf = substitution => pairs(substitution)
     .map(([variable, ty]) => [decodeVar(variable), decodeType(ty)]);
@@ -80,14 +85,14 @@ export const onlineFrom = async load => {
     const sigma = sigmaMap(sigmaOf(settledOf(certificate)));
     const body = new Walk.AtExpr(certificate.checked.body);
     return pairs(fields(problem).types).flatMap(([path, ty]) => {
-      if (path.root.constructor.name !== 'InBody') return [];
+      if (nameOf(path.root) !== 'InBody') return [];
       const found = Walk.nodeAt(body)(path.steps);
       const where = JSON.stringify(decodePath(path).steps);
-      if (found.constructor.name !== 'Just') return [`no node at ${where}`];
-      const node = found.value0;
+      if (nameOf(found) !== 'Just') return [`no node at ${where}`];
+      const node = fieldOf(found, 'value');
       const settled = settle(decodeType(readType(
-        node instanceof Walk.AtExpr ? typeOf(node.value0)
-          : node.value0.value0.ty)));
+        node instanceof Walk.AtExpr ? typeOf(fieldOf(node, 'expression'))
+          : fieldOf(fieldOf(node, 'pattern'), 'info').ty)));
       return same(under(sigma, decodeType(ty)), settled) ? []
         : [`${where}: ${stableStringify(under(sigma, decodeType(ty)))}`
           + ` against ${stableStringify(settled)}`];

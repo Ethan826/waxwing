@@ -43,7 +43,10 @@ export const realUnreadProbes = {
   'r0-effects-unread-names': async context => {
     const load = loader(context);
     const { outcomeOf } = await forgedFrom(load);
-    const { describe } = await import('./r0-decide-support.mjs');
+    // `describe` over the clone's own wire arms (PIN002, Waxwing-10
+    // ruling 8).
+    const { describer } = await import('./r0-decide-support.mjs');
+    const { describe } = await describer(load);
     const Fault = await load('Features.Check.Strategy.ReadBack.Fault');
     const { Left, Right } = await load('Data.Either');
     const forge = certificate => ({ ...certificate,

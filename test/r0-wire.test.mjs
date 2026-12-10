@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { load } from './r0-generate-support.mjs';
 import { decisionText, effectsEncoder, refusalTextOf, wireText }
   from './r0-wire.mjs';
-import { wireProblems } from './r0-wire-fields.mjs';
+import { none, wireProblems } from './r0-wire-fields.mjs';
 import { armsOf } from './r0-wire-table.mjs';
 import { legacyDecisionText, legacyEffectsEncoder, legacyRefusalTextOf }
   from './r0-wire-legacy.mjs';
@@ -171,6 +171,58 @@ test('wire and field names are unique; a planted duplicate fails', async () => {
   assert.deepEqual(wireProblems(planted), ['T.Type: wire name One twice',
     'T.Type/One: field value twice', 'T.Type: wire name two not '
       + 'capitalized', 'T.Type/two: field Bad not lower camel']);
+});
+
+// PIN003: a name that is not a string is refused, naming the type, the
+// arm and the value, before the spelling and uniqueness checks, which
+// coerce: `null` beside `"null"` would pass them as two fields (one
+// key once written), and `['Just']` as a capitalized wire name.
+test('a field name that is not a string is refused first', () => {
+  const planted = { 'T.Type': [[Object, 'One', [null, 'null']]] };
+  assert.deepEqual(wireProblems(planted),
+    ['T.Type/One: field name not a string (object null)']);
+});
+
+test('a wire name that is not a string is refused first', () => {
+  const named = { toString: () => 'Just' };
+  assert.deepEqual(wireProblems({ 'T.Type': [[Object, ['Just'], ['value']],
+    [Object, named, none]] }), [
+    'T.Type, arm 0: wire name not a string (object [ \'Just\' ])',
+    'T.Type, arm 1: wire name not a string (object { toString: '
+      + '[Function: toString] })']);
+});
+
+// The diagnostic does not go through JSON, which would show `[Infinity]`
+// as `[null]` and an object with `toJSON` as that method's result.
+test('a name JSON misrepresents shows its own value', () => {
+  const posing = { toJSON: () => 'Just' };
+  assert.deepEqual(wireProblems({ 'T.Type': [[Object, [Infinity], none],
+    [Object, [null], none], [Object, posing, none],
+    [Object, 'One', [[posing]]]] }), [
+    'T.Type, arm 0: wire name not a string (object [ Infinity ])',
+    'T.Type, arm 1: wire name not a string (object [ null ])',
+    'T.Type, arm 2: wire name not a string (object { toJSON: '
+      + '[Function: toJSON] })',
+    'T.Type/One: field name not a string (object [ { toJSON: '
+      + '[Function: toJSON] } ])']);
+});
+
+// A sparse list's hole is a slot `filter` skips; it is refused by slot.
+test('an empty field slot is refused, naming its slot', () => {
+  const planted = { 'T.Type': [[Object, 'One', ['first', , 'third']]] };
+  assert.deepEqual(wireProblems(planted),
+    ['T.Type/One: field name not a string (slot 1 empty)']);
+});
+
+// The diagnostic shows the value where JSON cannot: a BigInt (which it
+// refuses) and a non-finite number (which it writes as `null`).
+test('a BigInt or non-finite name shows its value', () => {
+  assert.deepEqual(wireProblems({ 'T.Type': [[Object, 'One', [1n, 2n]],
+    [Object, Infinity, [NaN]]] }), [
+    'T.Type/One: field name not a string (bigint 1n)',
+    'T.Type/One: field name not a string (bigint 2n)',
+    'T.Type, arm 1: wire name not a string (number Infinity)',
+    'T.Type/number Infinity: field name not a string (number NaN)']);
 });
 
 // The legacy encoders (test/r0-wire-legacy.mjs) still write step 1's

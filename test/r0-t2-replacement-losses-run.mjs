@@ -8,9 +8,13 @@
 import { compile } from '../output/Program.Compile/index.js';
 import { describe, verdictClass } from './r0-decide-support.mjs';
 import { sourcesOf } from './r0-effects-pin-run.mjs';
+import { load } from './r0-generate-support.mjs';
 import { declarationsOf } from './r0-rt8-run.mjs';
+import { readerOf } from './r0-wire.mjs';
 
-const named = value => value.constructor.name;
+// PIN002 (Waxwing-10): named through the wire arms (test/r0-wire.mjs
+// `readerOf`), never by class name.
+const { nameOf: named } = await readerOf(load);
 
 // A program with no decided declaration (one that does not resolve)
 // fails closed: one blocker standing for the whole program, never

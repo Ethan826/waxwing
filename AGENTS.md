@@ -138,6 +138,12 @@ within scope and record any earlier guidance they supersede.
   100-line target. Comments and blank lines count. Generated output, locks,
   data fixtures, and generated-Go snapshots are excluded; maintained code
   disguised as a fixture is not exempt.
+- Code whose output is written to or compared against a committed fixture
+  names values through the wire arms (test/r0-wire*.mjs, `readerOf`), never
+  by JavaScript class name or field position, so a rename or a reordered
+  field in src moves no recorded evidence; BACKLOG PIN004 lists the known
+  exceptions. A test that compares live values within one commit may read
+  the runtime layout (BACKLOG PIN002).
 - Every .md, .mjs, .js and .wxw line is at most 80 code points, enforced by
   scripts/width.mjs in verify. Exempt: Markdown table rows, ATX headings,
   single-token or whole-link lines, bare URLs, and generated or vendored

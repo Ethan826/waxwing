@@ -5,6 +5,7 @@
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { canonicalOf } from './r0-canonical.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const output = pathToFileURL(join(root, 'output')).href;
@@ -14,11 +15,16 @@ const { resolve } = await load('Features.Resolve');
 const Generate = await load('Features.Check.Generate');
 const Inputs = await load('Features.Check.Generate.Inputs');
 const Elaborating = await load('Domain.Elaborating');
+// PIN002 (Waxwing-10): results named and read through the wire arms
+// (test/r0-wire.mjs `readerOf`), never by class name or position; the
+// problem and effect pins read their programs and problems here.
+const { nameOf, fieldOf } = await readerOf(load);
 
 const right = (result, phase) => {
-  if (result.constructor.name !== 'Right')
-    throw new Error(`${phase} refused: ${JSON.stringify(result.value0)}`);
-  return result.value0;
+  if (nameOf(result) !== 'Right')
+    throw new Error(`${phase} refused: `
+      + `${JSON.stringify(fieldOf(result, 'value'))}`);
+  return fieldOf(result, 'value');
 };
 
 // The resolved program of a source, or a thrown refusal.
@@ -28,10 +34,10 @@ export const resolved = source =>
 // A generation result's value (`staticRules`' refusals, or D1's
 // `Elaborating`); a generation fault fails the caller.
 export const rightOrThrow = (result, name) => {
-  if (result.constructor.name !== 'Right')
+  if (nameOf(result) !== 'Right')
     throw new Error(`${name}: generation fault`
-      + ` ${result.value0.constructor.name}`);
-  return result.value0;
+      + ` ${nameOf(fieldOf(result, 'value'))}`);
+  return fieldOf(result, 'value');
 };
 
 // A generation result's problem. Since Task 7.1b `generate` gives D1's

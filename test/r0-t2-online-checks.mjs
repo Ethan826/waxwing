@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { describe } from './r0-decide-support.mjs';
+import { describer } from './r0-decide-support.mjs';
 import { onlineFrom } from './r0-online-support.mjs';
 import { packageCases, sources as packageSources }
   from './r0-t2-package-cases.mjs';
@@ -110,6 +110,9 @@ export const onlineChecks = async load => {
   const cases = await packageCases(load);
   const RB = await load('Features.Check.Strategy.ReadBack');
   const decided = await decisionText(load);
+  // `describe` over this build's own wire arms (PIN002, Waxwing-10
+  // ruling 8).
+  const { describe } = await describer(load);
   const searchOf = fixture => {
     const program = online.programOf(fixture.source);
     return online.search(program, online.problemOf(program, fixture.decl));

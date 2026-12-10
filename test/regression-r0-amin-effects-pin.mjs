@@ -9,28 +9,34 @@
 // hold (scripts/regression-run.mjs `testTreeInputs`), and this module is
 // loaded with every other probe.
 import { encoderFor } from './r0-effects-canonical.mjs';
-import { wireText } from './r0-wire.mjs';
+import { readerOf, wireText } from './r0-wire.mjs';
 import { fail, passed, shape, toolkit }
   from './regression-r0-amin-support.mjs';
 
 const sampleSize = 12;
 
+// The compiler under test's build, its one-level reader included
+// (PIN002, Waxwing-10 ruling 8): the pin's `fault:` names and this
+// probe's own resolution read that build's classes through the wire
+// arms, never by class name or position.
 const buildOf = async context => {
   const { load } = await toolkit(context);
   const Parse = await load('Format.Parse');
   const Resolve = await load('Features.Resolve');
+  const reader = await readerOf(load);
+  const { nameOf, fieldOf } = reader;
   const program = source => {
     const parsed = Parse.parse(source);
-    if (parsed.constructor.name !== 'Right') return null;
-    const named = Resolve.resolve(parsed.value0);
-    return named.constructor.name === 'Right' ? named.value0 : null;
+    if (nameOf(parsed) !== 'Right') return null;
+    const named = Resolve.resolve(fieldOf(parsed, 'value'));
+    return nameOf(named) === 'Right' ? fieldOf(named, 'value') : null;
   };
   return { program,
     Generate: await load('Features.Check.Generate'),
     Inputs: await load('Features.Check.Generate.Inputs'),
     Recorded: await load('Domain.Recorded'),
     Elaborating: await load('Domain.Elaborating'),
-    encode: await encoderFor(load), write: wireText };
+    encode: await encoderFor(load), write: wireText, reader };
 };
 
 export const effectsPinProbes = {

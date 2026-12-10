@@ -1,7 +1,7 @@
 // R0 a-min tranche 1 regression probes for Tasks 10 and 11, spread into
 // test/regression-r0-amin.mjs. Each loads modules from the compiler under
 // test only, through `context.compilerPath`.
-import { describe, sources } from './r0-decide-support.mjs';
+import { describer, sources } from './r0-decide-support.mjs';
 import { stubsFrom } from './r0-stubs.mjs';
 import { fail, passed, shape, toolkit } from './regression-r0-amin-support.mjs';
 
@@ -95,6 +95,8 @@ export const miscProbes = {
   'r0-amin-misc-unchecked-block': async context => {
     const { load } = await toolkit(context);
     const stubs = await stubsFrom(load);
+    // The clone's own wire arms (PIN002, Waxwing-10 ruling 8).
+    const { describe } = await describer(load);
     const problem = stubs.recorded.problem(sources.fx032, 'g');
     const found = describe(stubs.decide(stubs.checking({
       strategies: [stubs.behaviours.accepting()] }), problem));

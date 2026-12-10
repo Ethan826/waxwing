@@ -18,6 +18,7 @@ import { repoRoot } from './r0-corpus.mjs';
 import { generatedOrThrow, load, resolved }
   from './r0-generate-support.mjs';
 import { rt8Sources } from './r0-rt8-run.mjs';
+import { readerOf } from './r0-wire.mjs';
 import { defectProbes } from './r0-shadow-known.mjs';
 
 export const problemsFile = 'test/fixtures/r0/problems.json';
@@ -25,11 +26,15 @@ export const pinCommand = 'node scripts/r0-problem-pin.mjs';
 
 const Generate = await load('Features.Check.Generate');
 const Inputs = await load('Features.Check.Generate.Inputs');
+// PIN002 (Waxwing-10): a generation result and its fault named through
+// the wire arms (test/r0-wire.mjs `readerOf`), never by class name or
+// position.
+const { nameOf, fieldOf } = await readerOf(load);
 
 const bytesOf = (tables, signatures, decl) => {
   const result = Generate.generate(tables)(signatures)(decl);
-  if (result.constructor.name !== 'Right')
-    return `fault:${result.value0.constructor.name}`;
+  if (nameOf(result) !== 'Right')
+    return `fault:${nameOf(fieldOf(result, 'value'))}`;
   return encodeProblem(generatedOrThrow(result, decl.name));
 };
 

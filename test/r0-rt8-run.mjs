@@ -16,6 +16,7 @@ import { load } from './r0-generate-support.mjs';
 import { onlineFrom } from './r0-online-support.mjs';
 import { accountFor, isDefect, witnessFor } from './r0-rt8-account.mjs';
 import { r022Probes } from './r0-r022-probes.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 export const rt8File = 'test/fixtures/r0/rt8.json';
 export const pinCommand = 'node scripts/r0-rt8-pin.mjs';
@@ -24,24 +25,28 @@ const online = await onlineFrom(load);
 const { parse } = await load('Format.Parse');
 const { resolve } = await load('Features.Resolve');
 const { checkProgram } = await load('Features.Check.Outcomes');
+// PIN002 (Waxwing-10): values named and read through the wire arms
+// (test/r0-wire.mjs `readerOf`), never by class name or position.
+const { nameOf, fieldOf } = await readerOf(load);
 
 const programOf = source => {
   const parsed = parse(source);
-  if (parsed.constructor.name !== 'Right') return null;
-  const named = resolve(parsed.value0);
-  return named.constructor.name === 'Right' ? named.value0 : null;
+  if (nameOf(parsed) !== 'Right') return null;
+  const named = resolve(fieldOf(parsed, 'value'));
+  return nameOf(named) === 'Right' ? fieldOf(named, 'value') : null;
 };
 
 // Where today accepts: the read-back's candidate, its position findings
 // and the holes it bound (ReadBack step 4, provisional).
 const candidateFacts = (program, decl, today) => {
   const none = { positions: [], holes: [] };
-  if (today.constructor.name !== 'Right') return none;
+  if (nameOf(today) !== 'Right') return none;
   const problem = online.problemOf(program, decl.name);
   const found = online.search(program, problem);
-  if (found.constructor.name !== 'Candidate') return none;
-  return { positions: online.typeFindings(problem, found.value0),
-    holes: found.value0.holes };
+  if (nameOf(found) !== 'Candidate') return none;
+  const certificate = fieldOf(found, 'certificate');
+  return { positions: online.typeFindings(problem, certificate),
+    holes: certificate.holes };
 };
 
 // A row also keeps its program, today's result and the decision, for

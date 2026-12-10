@@ -12,7 +12,12 @@
 // decline (`RequirementOpen`, a limitation, a read fault) is a decline
 // under either claim; a record defect is a generation defect; every
 // other refusal stays a defect.
-import { describe } from './r0-decide-support.mjs';
+// PIN002 (Waxwing-10): values are named and read through the wire arms
+// (test/r0-wire.mjs `readerOf`) of the healthy build, whose values RT8
+// reads, never by class name or field position.
+import { describeDecision } from './r0-decide-support.mjs';
+import { load } from './r0-generate-support.mjs';
+import { readerOf } from './r0-wire.mjs';
 import { checkFailedAccepted, checkFailedRefused, generationDefectOf }
   from './r0-rt8-refusals.mjs';
 
@@ -27,7 +32,7 @@ export const boundHoleClass =
 export const holeContractClass =
   'Solved, no witness: HoleContract (W §1.5\'s check refuses a default)';
 
-const named = value => value.constructor.name;
+const { nameOf: named, fieldOf: field } = await readerOf(load);
 
 // The online attempt is the first: `shadowChecking` has one strategy.
 const onlineAttempt = decision => decision.attempts[0];
@@ -37,7 +42,7 @@ const onlineAttempt = decision => decision.attempts[0];
 // and so is the placeholder it replaced.
 const unwitnessed = compilation => {
   if (named(compilation) === 'Witnessed') return null;
-  const reason = named(compilation.value0);
+  const reason = named(field(compilation, 'reason'));
   if (reason === 'HoleContract') return holeContractClass;
   return `DEFECT: Solved, no witness: ${reason}`;
 };
@@ -47,32 +52,34 @@ const unwitnessed = compilation => {
 // witness names; `null` where no candidate was accepted.
 export const witnessFor = result => {
   if (named(result) === 'Left') return null;
-  const attempt = onlineAttempt(result.value0);
+  const attempt = onlineAttempt(field(result, 'value'));
   if (attempt === undefined || named(attempt) !== 'Accepted') return null;
-  const compilation = attempt.value2;
+  const compilation = field(attempt, 'compilation');
   if (named(compilation) === 'Witnessed') return { class: 'Witnessed' };
-  const reason = compilation.value0;
+  const reason = field(compilation, 'reason');
   // NonConstructive names a strategy, the others a variable.
   return { class: `NoWitness ${named(reason)}`,
-    variable: named(reason) === 'NonConstructive' ? null : reason.value0 };
+    variable: named(reason) === 'NonConstructive' ? null
+      : field(reason, 'variable') };
 };
 
-const verdictOf = decision => describe({ constructor: { name: 'Right' },
-  value0: decision }).verdict;
+// The decision's verdict as `describe` writes it (ruling 9: the record
+// itself, never wrapped in a `Right` made here).
+const verdictOf = decision => describeDecision(decision).verdict;
 
 const accepted = (decision, attempt, holes) => {
   switch (named(attempt)) {
   case 'Accepted': {
     const verdict = verdictOf(decision);
     if (verdict !== 'Solved') return `(a) blocked: ${verdict}`;
-    return unwitnessed(attempt.value2)
+    return unwitnessed(field(attempt, 'compilation'))
       ?? (holes.length > 0 ? boundHoleClass : 'agree: Solved');
   }
   case 'Declined': return '(b) declined by g0Guard';
   case 'CheckFailed': return checkFailedAccepted(decision, attempt);
   case 'Searched':
     return `DEFECT: no candidate where today accepts,`
-      + ` ${named(attempt.value1)}`;
+      + ` ${named(field(attempt, 'end'))}`;
   }
   return `DEFECT: attempt ${named(attempt)}`;
 };
@@ -80,7 +87,7 @@ const accepted = (decision, attempt, holes) => {
 const rejected = attempt => {
   switch (named(attempt)) {
   case 'Searched': {
-    const end = named(attempt.value1);
+    const end = named(field(attempt, 'end'));
     return end === 'Broke' ? "today's own internal failure (SearchBroke)"
       : `agree: no candidate (${end})`;
   }
@@ -97,8 +104,8 @@ const rejected = attempt => {
 // one is its own class.
 export const accountFor = (today, result, holes = []) => {
   if (named(result) === 'Left')
-    return `DEFECT: Faulted ${named(result.value0)}`;
-  const decision = result.value0;
+    return `DEFECT: Faulted ${named(field(result, 'value'))}`;
+  const decision = field(result, 'value');
   if (named(decision.verdict) === 'Contradiction')
     return 'DEFECT: a contradiction with no refuter or rule';
   const attempt = onlineAttempt(decision);

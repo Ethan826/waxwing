@@ -18,14 +18,15 @@ export const t6Rows = [
   // (`NotCertifiable`) labeled DEFECT.
   helper('r0-t6-rt8-declines-defect', refusals,
     "  case 'Declines': {\n",
-    "  case 'Declines': if (named(attempt.value1) !== 'Heuristic')\n"
+    "  case 'Declines': if (named(field(attempt, 'claim')) !== 'Heuristic')\n"
       + '    return `DEFECT: candidate refused, ${refusal(attempt)}`;\n'
       + '  {\n',
     /r0-t6-tooling: .*"NotCertifiable ClaimsComplete: DEFECT/),
   // A Heuristic candidate's decline read as the ambiguous read-back.
   helper('r0-t6-rt8-heuristic-ambiguous', refusals,
     '  switch (named(read)) {\n',
-    "  if (named(attempt.value1) === 'Heuristic') return ambiguousClass;\n"
+    "  if (named(field(attempt, 'claim')) === 'Heuristic') "
+      + 'return ambiguousClass;\n'
       + '  switch (named(read)) {\n',
     /r0-t6-tooling: .*"NotCertifiable Heuristic: ambiguous/),
   // A decline where today refuses labeled DEFECT.

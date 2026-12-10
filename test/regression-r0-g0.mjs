@@ -5,7 +5,7 @@
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stubsFrom } from './r0-stubs.mjs';
-import { describe } from './r0-decide-support.mjs';
+import { describer } from './r0-decide-support.mjs';
 import { d02From, g0From } from './r0-g0-support.mjs';
 
 const fail = message => {
@@ -13,11 +13,13 @@ const fail = message => {
   process.exit(1);
 };
 
+// The clone's modules, and `describe` over the clone's own wire arms
+// (PIN002, Waxwing-10 ruling 8).
 const loaded = async context => {
   const load = name => import(pathToFileURL(resolve(
     dirname(context.compilerPath), '..', name, 'index.js')));
   const stubs = await stubsFrom(load);
-  return { stubs, g0: await g0From(load, stubs) };
+  return { stubs, g0: await g0From(load, stubs), ...await describer(load) };
 };
 const passed = context =>
   console.log(`${context.probe} regression detects the defect`);
@@ -37,8 +39,8 @@ export const r0G0Probes = {
   },
   // §3.2(b): `pr a` at a rigid `a`, with G0 and an accepting stub.
   'r0-g0-limit-global': async context => {
-    const { stubs, g0 } = await loaded(context);
-    const source = 'fn p(item: a): Text = show(item);\nfn main(): Int = 0;\n';
+    const { stubs, g0, describe } = await loaded(context);
+    const source ='fn p(item: a): Text = show(item);\nfn main(): Int = 0;\n';
     const found = describe(stubs.decide(stubs.checking({
       open: g0.open,
       strategies: [g0.g0(), stubs.behaviours.accepting()] }),

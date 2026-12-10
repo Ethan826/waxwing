@@ -8,6 +8,7 @@
 // verdict; it reports what each detector says.
 import { load } from './r0-generate-support.mjs';
 import { erasedSources, inferredRows } from './r0-census-erased.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 const { parse } = await load('Format.Parse');
 const { resolve } = await load('Features.Resolve');
@@ -28,8 +29,12 @@ const Problem = await load('Domain.Problem');
 const MapModule = await load('Data.Map.Internal');
 const { Right } = await load('Data.Either');
 const { unfoldableArray } = await load('Data.Unfoldable');
+// PIN002 (Waxwing-10): values named and read through the wire arms
+// (test/r0-wire.mjs `readerOf`), never by class name or position;
+// `instanceof` against this build's classes stays (class identity).
+const { nameOf, fieldOf } = await readerOf(load);
 const variablesOf = vars => MapModule.toUnfoldable(unfoldableArray)(vars)
-  .map(pair => pair.value0);
+  .map(pair => fieldOf(pair, 'first'));
 
 // The seven `Outside` kinds, in Domain.Recorded.Atom's order.
 export const outsideKinds = ['EffectArgument', 'DataOverRecords',
@@ -46,7 +51,8 @@ export const sectionOf = category =>
   (category === 'BQAtTypeVariable' ? '§3.2(b)' : '§3.2(a)');
 
 const secondSpread = variable => variable instanceof Atom.FreshVar
-  && variable.value1 instanceof Atom.Spread && variable.value1.value0 >= 2;
+  && fieldOf(variable, 'role') instanceof Atom.Spread
+  && fieldOf(fieldOf(variable, 'role'), 'index') >= 2;
 
 // The two `BQ` detectors and, when G0's guard declines, why, atom by
 // atom (Strategy/Guard.purs): a rigid variable after reduction, or
@@ -60,7 +66,7 @@ const reasonUnder = reduce => atom => {
   const recorded = atomType(atom);
   const found = reduce(recorded);
   if (found instanceof Entailed.Reduced)
-    return rigidUnground(found.value0) ? 'rigid' : null;
+    return rigidUnground(fieldOf(found, 'type')) ? 'rigid' : null;
   if (found instanceof Entailed.NoUnifier)
     return rigidUnground(recorded) ? 'rigid' : null;
   return Mentions.isGround(recorded) ? null : 'fragment';
@@ -81,8 +87,7 @@ export const requirementsOf = problem => {
 
 const categoriesOf = (program, decl, problem) => {
   const view = fields(problem);
-  const kinds = new Set(view.outside.map(entry =>
-    entry.value.constructor.name));
+  const kinds = new Set(view.outside.map(entry => nameOf(entry.value)));
   const sources = erasedSources(program, decl);
   const requirements = requirementsOf(problem);
   const found = new Set([...kinds,
@@ -101,7 +106,7 @@ const problemOf = (inputs, decl) => {
   const result = generate(inputs.tables)(inputs.signatures)(decl);
   if (!(result instanceof Right))
     throw new Error(`${decl.name}: generation fault`);
-  return problem(result.value0);
+  return problem(fieldOf(result, 'value'));
 };
 
 // A program's classification: whether it compiles today, whether
@@ -115,11 +120,11 @@ export const classifyProgram = source => {
   if (!(parsed instanceof Right))
     return { accepted, secondSpread: false, declarations: [],
       program: null };
-  const named = resolve(parsed.value0);
+  const named = resolve(fieldOf(parsed, 'value'));
   if (!(named instanceof Right)) return { accepted, declarations: [],
-    program: null,
-    secondSpread: named.value0.problem instanceof Problem.SecondSpread };
-  const program = named.value0;
+    program: null, secondSpread:
+      fieldOf(named, 'value').problem instanceof Problem.SecondSpread };
+  const program = fieldOf(named, 'value');
   const inputs = generationInputs(program);
   const today = checkProgram(program).outcomes;
   const declarations = program.functions.map((decl, index) => ({

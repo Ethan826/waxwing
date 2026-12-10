@@ -2,6 +2,9 @@
 // `describe`, which names a `decide` result's constructors as T-R0a §3
 // writes them (`Unresolved Inference NoAcceptedCertificate`,
 // `CheckFailed ClaimsComplete Unsatisfied`), so a test compares text.
+import { load } from './r0-generate-support.mjs';
+import { readerOf } from './r0-wire.mjs';
+
 const main = 'fn main(): Int = 0;\n';
 export const sources = {
   main,
@@ -22,80 +25,109 @@ export const sources = {
     + `fn g(): Int with Op = Op.op();\n${main}`
 };
 
-const named = value => value.constructor.name;
+// BACKLOG PIN002 (Waxwing-10): the names are the wire arms'
+// (test/r0-wire.mjs `readerOf`), equal to today's constructor names, and
+// each field is read by its arm's name, never by position. The arms
+// match by class, so `describer(load)` reads the values of the build
+// `load` reads; `describe`, `describeDecision` and `verdictClass` below
+// read the healthy output/ (test/r0-generate-support.mjs).
+export const describer = async load => {
+  const { nameOf: named, fieldOf: field } = await readerOf(load);
 
-const operation = kind => (kind.value0 === undefined ? named(kind)
-  : `${named(kind)} ${kind.value0} ${kind.value1}`);
+  // An `UnsupportedKind`: `OperationWithRow` names its effect and
+  // operation.
+  const operation = kind => (named(kind) === 'OperationWithRow'
+    ? `${named(kind)} ${field(kind, 'effect')} ${field(kind, 'operation')}`
+    : named(kind));
 
-const unsupport = value => {
-  switch (named(value)) {
-  case 'Outside': return `Outside ${named(value.value0)}`;
-  case 'EffectsUnchecked':
-    return `EffectsUnchecked [${value.value0.map(operation).join(', ')}]`;
-  // A2: the defect's provenance kind and the limitation (spec §6).
-  case 'RecordDefective': return `RecordDefective ${named(value.value0)}`;
-  case 'EffectLimit': return `EffectLimit ${named(value.value0)}`;
-  // The read fault's name kept (R038 (1)).
-  case 'EffectsUnread': return `EffectsUnread ${value.value0}`;
-  default: return named(value);
-  }
-};
+  const unsupport = value => {
+    switch (named(value)) {
+    case 'Outside': return `Outside ${named(field(value, 'kind'))}`;
+    case 'EffectsUnchecked': return `EffectsUnchecked [${field(value,
+      'kinds').map(operation).join(', ')}]`;
+    // A2: the defect's provenance kind and the limitation (spec §6).
+    case 'RecordDefective':
+      return `RecordDefective ${named(field(value, 'provenance'))}`;
+    case 'EffectLimit':
+      return `EffectLimit ${named(field(value, 'limitation'))}`;
+    // The read fault's name kept (R038 (1)).
+    case 'EffectsUnread': return `EffectsUnread ${field(value, 'fault')}`;
+    default: return named(value);
+    }
+  };
 
-const limit = at => `${named(at.limit)}@${({ InBody: 'body' })[
-  named(at.site.root)] ?? named(at.site.root)}`;
+  const limit = at => `${named(at.limit)}@${({ InBody: 'body' })[
+    named(at.site.root)] ?? named(at.site.root)}`;
 
-const reasons = {
-  Inference: failure => `Inference ${named(failure)}`,
-  Unsupported: all => `Unsupported ${all.map(unsupport).join(', ')}`,
-  Limit: all => `Limit ${all.map(limit).join(', ')}`
-};
+  const reasons = {
+    Inference: failure => `Inference ${named(failure)}`,
+    Unsupported: all => `Unsupported ${all.map(unsupport).join(', ')}`,
+    Limit: all => `Limit ${all.map(limit).join(', ')}`
+  };
+  const reasonField = { Inference: 'failure', Unsupported: 'reasons',
+    Limit: 'limits' };
 
-const verdict = value => {
-  switch (named(value)) {
-  case 'Solved': return 'Solved';
-  case 'Contradiction': return `Contradiction ${named(value.value0)}`;
-  case 'Unresolved': return `Unresolved ${reasons[named(
-    value.value0.reason)](value.value0.reason.value0)}`;
-  }
-  throw new Error(`unknown verdict ${named(value)}`);
-};
+  const verdict = value => {
+    switch (named(value)) {
+    case 'Solved': return 'Solved';
+    case 'Contradiction':
+      return `Contradiction ${named(field(value, 'evidence'))}`;
+    case 'Unresolved': {
+      const { reason } = field(value, 'unresolved');
+      return `Unresolved ${reasons[named(reason)](field(reason,
+        reasonField[named(reason)]))}`;
+    }
+    }
+    throw new Error(`unknown verdict ${named(value)}`);
+  };
 
-const end = value => named(value) === 'NoCounterInstance'
-  ? `NoCounterInstance ${named(value.value0)}` : named(value);
+  const end = value => named(value) === 'NoCounterInstance'
+    ? `NoCounterInstance ${named(field(value, 'end'))}` : named(value);
 
-const attempts = {
-  Declined: value => `Declined ${unsupport(value.value1)}`,
-  Searched: value => `Searched ${named(value.value1)}`,
-  CheckFailed: value =>
-    `CheckFailed ${named(value.value1)} ${named(value.value2)}`,
-  Accepted: () => 'Accepted',
-  RefuterEnded: value => `RefuterEnded ${end(value.value1)}`,
-  Shadow: value => `Shadow ${named(value.value0.result)}`
-};
+  const attempts = {
+    Declined: value => `Declined ${unsupport(field(value, 'reason'))}`,
+    Searched: value => `Searched ${named(field(value, 'end'))}`,
+    CheckFailed: value => `CheckFailed ${named(field(value, 'claim'))} `
+      + `${named(field(value, 'refusal'))}`,
+    Accepted: () => 'Accepted',
+    RefuterEnded: value => `RefuterEnded ${end(field(value, 'end'))}`,
+    Shadow: value => `Shadow ${named(field(value, 'record').result)}`
+  };
 
-const faults = {
-  CandidateRefused: value => `CandidateRefused ${named(value.value1)}`,
-  SearchBroke: () => 'SearchBroke'
-};
+  const faults = {
+    CandidateRefused: value =>
+      `CandidateRefused ${named(field(value, 'refusal'))}`,
+    SearchBroke: () => 'SearchBroke'
+  };
 
-const internal = {
-  BothVerdicts: value => `BothVerdicts ${named(value.value1)}`,
-  DerivationRefused: value => `DerivationRefused ${named(value.value1)}`,
-  BrokenInvariant: () => 'BrokenInvariant'
-};
+  const internal = {
+    BothVerdicts: value => `BothVerdicts ${named(field(value, 'evidence'))}`,
+    DerivationRefused: value =>
+      `DerivationRefused ${named(field(value, 'unsound'))}`,
+    BrokenInvariant: () => 'BrokenInvariant'
+  };
 
-// `{ fault }` for a `Left`, else the decision's three fields.
-export const describe = result => {
-  if (named(result) === 'Left')
-    return { fault: internal[named(result.value0)](result.value0) };
-  const decision = result.value0;
-  return { verdict: verdict(decision.verdict),
+  // A decision record's three fields (no `Either` around it; ruling 9).
+  const describeDecision = decision => ({
+    verdict: verdict(decision.verdict),
     attempts: decision.attempts.map(item => attempts[named(item)](item)),
     searchFaults: decision.searchFaults.map(item =>
-      faults[named(item)](item)) };
+      faults[named(item)](item)) });
+
+  // `{ fault }` for a `Left`, else the decision's three fields.
+  const describe = result => {
+    const value = field(result, 'value');
+    return named(result) === 'Left'
+      ? { fault: internal[named(value)](value) } : describeDecision(value);
+  };
+
+  // The verdict class AT7 compares: Solved, Contradiction, Unresolved or
+  // Faulted.
+  const verdictClass = result => named(result) === 'Left'
+    ? 'Faulted' : named(field(result, 'value').verdict);
+
+  return { describe, describeDecision, verdictClass };
 };
 
-// The verdict class AT7 compares: Solved, Contradiction, Unresolved or
-// Faulted.
-export const verdictClass = result => named(result) === 'Left'
-  ? 'Faulted' : named(result.value0.verdict);
+export const { describe, describeDecision, verdictClass } =
+  await describer(load);
