@@ -3,11 +3,11 @@
 // production `online`, `shadowChecking` and `shadowDecisions`, and a
 // candidate's σ in canonical form (test/r0-canonical.mjs). `onlineFrom`
 // takes a loader and loads nothing itself, so a regression probe reads
-// the clone's output only (`context.compilerPath`).
-import { canonicalOf } from './r0-canonical.mjs';
-import { decodePath, decodeType, decodeVar }
-  from './r0-canonical-decode.mjs';
-import { stableStringify } from './r0-canonical.mjs';
+// the clone's output only (`context.compilerPath`); importing it loads
+// nothing from this checkout's output/ either (PIN004, correction F1;
+// test/r0-canonical-builds.test.mjs).
+import { decoderOf } from './r0-canonical-decoder.mjs';
+import { stableStringify } from './r0-canonical-text.mjs';
 import { readerOf } from './r0-wire.mjs';
 
 export const budget = { fuel: 5, depth: 1000, keys: 10000 };
@@ -38,6 +38,10 @@ export const onlineFrom = async load => {
   // wire arms (test/r0-wire.mjs `readerOf`), never by class name or
   // position; RT8's position findings (rt8.json) are read here.
   const { nameOf, fieldOf } = await readerOf(load);
+  // The canonical decoder over the same build (PIN004): σ, paths and
+  // types decoded with this build's arms, not the main output/'s.
+  const { canonicalOf, decodePath, decodeType, decodeVar } =
+    await decoderOf(load);
 
   const right = (result, phase) => {
     if (nameOf(result) !== 'Right')

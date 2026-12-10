@@ -21,7 +21,7 @@
 // The positional form these replaced is kept, for historical records
 // only, in test/r0-wire-legacy.mjs.
 import { armOf, fail, mapReader, namedStep, rootAt, step, tableFrom,
-  tableOf, walkTypes } from './r0-wire-table.mjs';
+  tableOf, typeIn, walkTypes } from './r0-wire-table.mjs';
 
 const plainTypes = new Set(['string', 'number', 'boolean']);
 // A plain record by its prototype, never by its own fields: a record
@@ -108,7 +108,10 @@ export const refusalTextOf = async load => {
 // of a class no arm lists throws naming the class, as the walks do.
 // - `read(value)`: `{ wire, fields }`, `fields` an object by field name;
 // - `nameOf(value)`: the wire name alone;
-// - `fieldOf(value, name)`: one field; a name its arm lacks throws.
+// - `fieldOf(value, name)`: one field; a name its arm lacks throws;
+// - `typeOf(value)`: the type its arm is listed under, or null (never
+//   throws), so a reader expecting one type refuses a value of another
+//   whose wire name it shares, with its own diagnostic (PIN004).
 // `readerOf(load)` reads the injected build's values (the types of
 // `walkTypes.readers`), so a reader comes from the build that made the
 // value (Waxwing-10 ruling 8); `readerOver(arms)` reads over arms given
@@ -129,5 +132,6 @@ const readerWith = table => {
       throw new Error(`r0-wire: ${wire} has no field ${name}`);
     return fields[name];
   };
-  return { read, nameOf: value => read(value).wire, fieldOf };
+  return { read, nameOf: value => read(value).wire, fieldOf,
+    typeOf: value => typeIn(table, value) };
 };

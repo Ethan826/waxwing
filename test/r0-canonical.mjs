@@ -44,6 +44,7 @@
 // repeated label or tail is out of order.
 // `encodeProblem` is JSON with object keys sorted.
 import { canonicalOf } from './r0-canonical-decode.mjs';
+import { stableStringify } from './r0-canonical-text.mjs';
 
 export { canonicalOf };
 
@@ -91,14 +92,8 @@ export const compareVar = (a, b) => ('rigid' in a) !== ('rigid' in b)
     : comparePath(a.fresh.path, b.fresh.path)
       || compareRole(a.fresh.role, b.fresh.role));
 
-// JSON with every object's keys sorted. Depth follows nesting only:
-// spines are arrays (above).
-export const stableStringify = value => JSON.stringify(value,
-  (key, found) => (found && typeof found === 'object'
-    && !Array.isArray(found)
-    ? Object.fromEntries(Object.keys(found).sort()
-      .map(name => [name, found[name]]))
-    : found));
+// JSON with every object's keys sorted (test/r0-canonical-text.mjs).
+export { stableStringify };
 
 export const entryLists = ['d', 'q', 'b', 'bq', 'outside', 'adm', 'split'];
 

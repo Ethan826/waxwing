@@ -3,12 +3,14 @@
 // source, candidate substitutions built by hand, and a witness's
 // bindings read as [canonical variable, binding] pairs. `witnessFrom`
 // takes a loader and loads nothing itself, so a regression probe reads
-// the clone's output only (`context.compilerPath`).
+// the clone's output only (`context.compilerPath`); importing it loads
+// nothing from this checkout's output/ either (PIN004, correction F1;
+// test/r0-canonical-builds.test.mjs).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stableStringify } from './r0-canonical.mjs';
-import { decodeType, decodeVar } from './r0-canonical-decode.mjs';
+import { stableStringify } from './r0-canonical-text.mjs';
+import { decoderOf } from './r0-canonical-decoder.mjs';
 import { onlineFrom } from './r0-online-support.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,6 +24,8 @@ export const fieldSource = 'fn field(p: { a: Int, ...r }): Int = p.a;\n'
 
 export const witnessFrom = async load => {
   const online = await onlineFrom(load);
+  // The canonical decoder over the same build (PIN004).
+  const { decodeType, decodeVar } = await decoderOf(load);
   const Witness = await load('Features.Check.Strategy.Witness');
   const Atom = await load('Domain.Recorded.Atom');
   const Bound = await load('Domain.Verdict.Witness');
@@ -57,7 +61,7 @@ export const witnessFrom = async load => {
   const bindings = witness => online.pairs(witness.bindings)
     .map(([variable, binding]) => [key(variable), bindingOf(binding)]);
   // By constructor name, then the variable a reason names; the names
-  // alone in a probe, where decoding reads the main output's classes.
+  // alone in a probe (compared live, not a fixture reader: PIN002).
   const reasonName = compilation =>
     compilation.constructor.name === 'NoWitness'
       ? compilation.value0.constructor.name : compilation.constructor.name;

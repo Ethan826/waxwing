@@ -141,7 +141,7 @@ within scope and record any earlier guidance they supersede.
 - Code whose output is written to or compared against a committed fixture
   names values through the wire arms (test/r0-wire*.mjs, `readerOf`), never
   by JavaScript class name or field position, so a rename or a reordered
-  field in src moves no recorded evidence; BACKLOG PIN004 lists the known
+  field in src moves no recorded evidence; BACKLOG PIN005 lists the known
   exceptions. A test that compares live values within one commit may read
   the runtime layout (BACKLOG PIN002).
 - Every .md, .mjs, .js and .wxw line is at most 80 code points, enforced by

@@ -17,22 +17,27 @@
 // per such stage; `completed` is null when the package was refused,
 // and then the consumption is not checked and the stage says so among
 // its problems (it never reads as passing).
-import { finished } from './r0-t2-finished.mjs';
-
-const named = value => value.constructor.name;
-
-const argumentsOf = node => {
-  switch (named(node)) {
-    case 'Call': case 'Construct': return node.value2;
-    case 'Perform': return node.value3;
-    default: return null;
-  }
-};
-
-const bareHole = row => row.labels.length === 0
-  && named(row.tail) === 'Just' && named(row.tail.value0) === 'PTailHole';
+// PIN004 (Waxwing-11): the build's values are named and read through
+// the wire arms (test/r0-wire.mjs `readerOf`, from the injected loader;
+// arms in test/r0-wire-checked.mjs), never by class name or position.
+import { finishedWith } from './r0-t2-finished-with.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 export const stagesCheck = async load => {
+  const reader = await readerOf(load);
+  const { nameOf: named, fieldOf: field } = reader;
+  const finished = finishedWith(reader);
+  // A checked node's arguments: a Call's, Construct's or Perform's.
+  const argumentsOf = node => {
+    switch (named(node)) {
+      case 'Call': case 'Construct': case 'Perform':
+        return field(node, 'arguments');
+      default: return null;
+    }
+  };
+  const bareHole = row => row.labels.length === 0
+    && named(row.tail) === 'Just'
+    && named(field(row.tail, 'value')) === 'PTailHole';
   const { fields } = await load('Domain.Recorded');
   const Origin = await load('Domain.Recorded.Origin');
   const Effect = await load('Domain.Recorded.Effect');
@@ -44,7 +49,8 @@ export const stagesCheck = async load => {
     await load('Features.Check.Strategy.Effects.Consume');
   const lookupPath = (key, map) => Maps.lookup(Origin.ordPath)(key)(map);
   const lookupEVar = (key, map) => Maps.lookup(Effect.ordEVar)(key)(map);
-  const just = found => (named(found) === 'Just' ? found.value0 : null);
+  const just = found => (named(found) === 'Just' ? field(found, 'value')
+    : null);
 
   // A partial use's supplied stage: the obligation's site record, its
   // stage variable and its path, or null for any other obligation.
@@ -53,13 +59,14 @@ export const stagesCheck = async load => {
     const provenance = placed.provenance;
     if (named(obligation) !== 'Consume' || named(provenance) !== 'AtSite')
       return null;
-    const site = obligation.value0;
-    const { path, role } = provenance.value0;
+    const site = field(obligation, 'consumption');
+    const { path, role } = field(provenance, 'site');
     if (named(site.site) !== 'AtStage' || named(role) !== 'Consumed')
       return null;
     const arity = just(lookupPath(path, view.effects.arities));
     const expr = just(Sites.exprAt(body)(path));
-    const given = expr === null ? null : argumentsOf(expr.value0.node);
+    const given = expr === null ? null
+      : argumentsOf(field(expr, 'info').node);
     if (arity === null || given === null || given.length >= arity)
       return null;
     return { site, path, variable: just(site.source.tail) };
@@ -71,9 +78,10 @@ export const stagesCheck = async load => {
     const variable = stage.variable;
     return stage.site.source.labels.length === 0 && variable !== null
       && named(variable) === 'EffFresh'
-      && Origin.eqPath.eq(variable.value0)(stage.path)
-      && named(variable.value1) === 'Stage'
-      && variable.value1.value0 === stage.site.site.value0;
+      && Origin.eqPath.eq(field(variable, 'path'))(stage.path)
+      && named(field(variable, 'role')) === 'Stage'
+      && field(field(variable, 'role'), 'stage')
+        === field(stage.site.site, 'stage');
   };
 
   // The trace's row for the stage, as the read-back finds it: a bare
@@ -82,12 +90,13 @@ export const stagesCheck = async load => {
     const read = Sites.tracedRow(finished(live.trace))(live.function.body)(
       variable);
     if (named(read) !== 'Right') return false;
-    const row = just(read.value0);
+    const row = just(field(read, 'value'));
     return row !== null && unlabelled(row);
   };
   const unlabelled = row => named(row) === 'Row'
-    ? row.value0.length === 0 && named(row.value1) === 'Just'
-      && named(row.value1.value0) === 'Hole'
+    ? field(row, 'labels').length === 0
+      && named(field(row, 'tail')) === 'Just'
+      && named(field(field(row, 'tail'), 'value')) === 'Hole'
     : false;
 
   return (problem, live, pkg, completed) => {

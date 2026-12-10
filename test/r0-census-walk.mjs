@@ -4,173 +4,214 @@
 // reading (r0-erased-criterion.mjs, a generic search by constructor
 // name): each constructor's children are listed, and an unknown one
 // throws rather than being skipped.
+// PIN004 (Waxwing-11): every node, item, type, row and label is named
+// and read through the wire arms (test/r0-wire.mjs `readerOf`; arms in
+// test/r0-wire-resolved.mjs), never by class name or position, after a
+// check of the type expected (`typeOf`), so a value of another type
+// sharing a wire name (a checked `Call`) is refused as before.
+// `censusWalk(reader)` walks the values of the reader's build; the
+// module's own exports walk this checkout's output/.
 import { load } from './r0-generate-support.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 const R = await load('Domain.Resolved');
 const T = await load('Domain.Type');
 const Row = await load('Domain.Row');
 const { Just } = await load('Data.Maybe');
-const { Binary, Minus, Negate, Plus, Times } =
-  await load('Domain.Arithmetic');
 
 const none = () => [];
 const fieldValues = fields => fields.map(field => field.value);
-const item = found => {
-  if (found instanceof R.Let) return found.value2;
-  if (found instanceof R.Defer) return found.value1;
-  if (found instanceof R.Discard) return found.value0;
-  throw new Error(`r0-census-walk: not an Item: ${String(found)}`);
-};
-const literalItem = found => {
-  if (found instanceof R.Given) return found.value0.value;
-  if (found instanceof R.Spreading) return found.value1;
-  throw new Error(`r0-census-walk: not a LiteralItem: ${String(found)}`);
-};
 // `+`, `-` and `*`, the operators today, and unary minus with its one
 // operand; another shape or operator throws until it is listed.
-const operators = [Plus, Minus, Times];
-const isOperator = (arith, operator) => arith.value0 instanceof operator;
-const plus = found => {
-  const arith = found.value1;
-  if (arith instanceof Negate) return [arith.value0];
-  if (arith instanceof Binary
-    && operators.some(operator => isOperator(arith, operator)))
-    return [arith.value1, arith.value2];
-  throw new Error('r0-census-walk: not a Plus, Minus, Times or Negate: '
-    + String(arith));
-};
-
-// Each Expr constructor: its child expressions.
-const children = [
-  [R.Integer, none], [R.Boolean, none], [R.Local, none],
-  [R.FunctionRef, none], [R.CtorRef, none], [R.UnitValue, none],
-  [R.OperationRef, none], [R.PrintRef, none], [R.ShowRef, none],
-  [R.CrashRef, none], [R.TextLiteral, none],
-  [R.Call, e => e.value2], [R.Construct, e => e.value2],
-  [R.Arith, plus], [R.Concat, e => [e.value1, e.value2]],
-  [R.Interpolate, e => e.value1],
-  [R.Compare, e => [e.value2, e.value3]],
-  [R.If, e => [e.value1, e.value2, e.value3]],
-  [R.Match, e => [e.value1, ...e.value2.map(arm => arm.body)]],
-  [R.Lambda, e => [e.value2]],
-  [R.Apply, e => [e.value1, ...e.value2]],
-  [R.Pipe, e => [e.value1, e.value2]],
-  [R.Block, e => [...e.value1.map(item), e.value2]],
-  [R.Perform, e => e.value3],
-  [R.Print, e => e.value1], [R.Show, e => e.value1],
-  [R.Crash, e => e.value1],
-  [R.Handler, e => e.value2.map(clause => clause.body)],
-  [R.With, e => [e.value1, e.value2]],
-  [R.Handle, e => [e.value1, ...e.value2.map(clause => clause.body)]],
-  [R.Fail, e => [e.value2]],
-  [R.RecordLiteral, e => fieldValues(e.value1)],
-  [R.FieldAccess, e => [e.value1]],
-  [R.RecordUpdate, e => [e.value1, ...fieldValues(e.value2)]],
-  [R.RecordExtension, e => e.value1.map(literalItem)],
-  [R.RecordRemoval, e => [e.value1]]
-];
-const childrenOf = expression => {
-  const found = children.find(([ctor]) => expression instanceof ctor);
-  if (found === undefined)
-    throw new Error(`r0-census-walk: not an Expr: ${String(expression)}`);
-  return found[1](expression);
-};
-
-// Every expression of `body`, dead code included, in pre-order.
-export const expressionsOf = body => {
-  const found = [];
-  const pending = [body];
-  while (pending.length > 0) {
-    const next = pending.pop();
-    found.push(next);
-    // A copy: a child list may be the node's own array (Task 4.5).
-    pending.push(...[...childrenOf(next)].reverse());
-  }
-  return found;
-};
-
-const subpatterns = pattern => {
-  if (pattern instanceof R.Ctor) return pattern.value2;
-  if (pattern instanceof R.Record)
-    return pattern.value1.map(field => field.pattern);
-  if ([R.Wildcard, R.Bind, R.IntLit, R.BoolLit]
-    .some(ctor => pattern instanceof ctor)) return [];
-  throw new Error(`r0-census-walk: not a Pattern: ${String(pattern)}`);
-};
-
-// Every pattern of `body`'s match arms, nested ones included.
-export const patternsOf = body => {
-  const found = [];
-  const pending = expressionsOf(body).filter(e => e instanceof R.Match)
-    .flatMap(e => e.value2.map(arm => arm.pattern));
-  while (pending.length > 0) {
-    const next = pending.pop();
-    found.push(next);
-    pending.push(...subpatterns(next));
-  }
-  return found;
-};
-
-const rowLabels = row => row.value0;
-const handlerRows = rows => [rows.inference,
-  ...(rows.clauses instanceof Just ? [rows.clauses.value0] : [])];
-
+const operators = ['Plus', 'Minus', 'Times'];
 // Ty's constructors with no types, rows or labels inside; any other
 // constructor not handled below throws (fail closed).
-const leaves = [T.TInt, T.TBool, T.TVar, T.TUnit, T.TText];
+const leaves = ['TInt', 'TBool', 'TVar', 'TUnit', 'TText'];
 
-// The types and rows directly inside a type (an arrow's spine walked by
-// a loop), and the labels written there.
-const parts = ty => {
-  if (ty instanceof T.TFun) {
-    const types = [];
-    const rows = [];
-    let rest = ty;
-    for (; rest instanceof T.TFun; rest = rest.value2) {
-      types.push(rest.value0);
-      rows.push(rest.value1);
+export const censusWalk = ({ read, typeOf, fieldOf: field }) => {
+  // A value's wire name if it is of `type`, else null.
+  const nameAs = (type, value) => (typeOf(value) === type
+    ? read(value).wire : null);
+  const item = found => {
+    switch (nameAs('Resolved.Item', found)) {
+      case 'Let': return field(found, 'value');
+      case 'Defer': case 'Discard': return field(found, 'expression');
+      default:
+        throw new Error(`r0-census-walk: not an Item: ${String(found)}`);
     }
-    return { types: [...types, rest], rows, labels: [] };
-  }
-  if (ty instanceof T.TData)
-    return { types: ty.value1, rows: ty.value2, labels: [] };
-  if (ty instanceof T.THandler)
-    return { types: [], rows: handlerRows(ty.value1), labels: [ty.value0] };
-  if (ty instanceof T.TRecord)
-    return { types: ty.value0.fields.map(pair => pair.value1), rows: [],
-      labels: [] };
-  if (leaves.some(ctor => ty instanceof ctor))
-    return { types: [], rows: [], labels: [] };
-  throw new Error(`r0-census-walk: not a Ty: ${String(ty)}`);
-};
-
-// Every label of `ty` at any depth, and every row there.
-export const shapeOf = ty => {
-  const labels = [];
-  const rows = [];
-  const pending = [ty];
-  const enterLabel = label => {
-    labels.push(label);
-    pending.push(...label.value1);
   };
-  while (pending.length > 0) {
-    const found = parts(pending.pop());
-    pending.push(...found.types);
-    found.labels.forEach(enterLabel);
-    for (const row of found.rows) {
-      rows.push(row);
-      rowLabels(row).forEach(enterLabel);
+  const literalItem = found => {
+    switch (nameAs('Resolved.LiteralItem', found)) {
+      case 'Given': return field(found, 'field').value;
+      case 'Spreading': return field(found, 'record');
+      default: throw new Error(
+        `r0-census-walk: not a LiteralItem: ${String(found)}`);
     }
-  }
-  return { labels, rows };
+  };
+  const plus = found => {
+    const arith = field(found, 'arithmetic');
+    const shape = nameAs('Arithmetic.Arithmetic', arith);
+    if (shape === 'Negate') return [field(arith, 'operand')];
+    if (shape === 'Binary' && operators.includes(
+      nameAs('Arithmetic.BinaryOp', field(arith, 'operator'))))
+      return [field(arith, 'left'), field(arith, 'right')];
+    throw new Error('r0-census-walk: not a Plus, Minus, Times or Negate: '
+      + String(arith));
+  };
+  const both = (e, one, other) => [field(e, one), field(e, other)];
+
+  // Each Expr constructor, by wire name: its child expressions.
+  const children = {
+    Integer: none, Boolean: none, Local: none, FunctionRef: none,
+    CtorRef: none, UnitValue: none, OperationRef: none, PrintRef: none,
+    ShowRef: none, CrashRef: none, TextLiteral: none,
+    Call: e => field(e, 'arguments'), Construct: e => field(e, 'arguments'),
+    Arith: plus, Concat: e => both(e, 'left', 'right'),
+    Interpolate: e => field(e, 'parts'),
+    Compare: e => both(e, 'left', 'right'),
+    If: e => [field(e, 'condition'), field(e, 'whenTrue'),
+      field(e, 'whenFalse')],
+    Match: e => [field(e, 'scrutinee'),
+      ...field(e, 'arms').map(arm => arm.body)],
+    Lambda: e => [field(e, 'body')],
+    Apply: e => [field(e, 'function'), ...field(e, 'arguments')],
+    Pipe: e => both(e, 'left', 'right'),
+    Block: e => [...field(e, 'items').map(item), field(e, 'result')],
+    Perform: e => field(e, 'arguments'),
+    Print: e => field(e, 'arguments'), Show: e => field(e, 'arguments'),
+    Crash: e => field(e, 'arguments'),
+    Handler: e => field(e, 'clauses').map(clause => clause.body),
+    With: e => both(e, 'handler', 'body'),
+    Handle: e => [field(e, 'body'),
+      ...field(e, 'clauses').map(clause => clause.body)],
+    Fail: e => [field(e, 'payload')],
+    RecordLiteral: e => fieldValues(field(e, 'fields')),
+    FieldAccess: e => [field(e, 'record')],
+    RecordUpdate: e => [field(e, 'record'),
+      ...fieldValues(field(e, 'fields'))],
+    RecordExtension: e => field(e, 'items').map(literalItem),
+    RecordRemoval: e => [field(e, 'record')]
+  };
+  const childrenOf = expression => {
+    const wire = nameAs('Resolved.Expr', expression);
+    if (wire === null || !Object.hasOwn(children, wire))
+      throw new Error(`r0-census-walk: not an Expr: ${String(expression)}`);
+    return children[wire](expression);
+  };
+
+  // Every expression of `body`, dead code included, in pre-order.
+  const expressionsOf = body => {
+    const found = [];
+    const pending = [body];
+    while (pending.length > 0) {
+      const next = pending.pop();
+      found.push(next);
+      // A copy: a child list may be the node's own array (Task 4.5).
+      pending.push(...[...childrenOf(next)].reverse());
+    }
+    return found;
+  };
+
+  const subpatterns = pattern => {
+    switch (nameAs('Resolved.Pattern', pattern)) {
+      case 'Ctor': return field(pattern, 'patterns');
+      case 'Record': return field(pattern, 'fields').map(f => f.pattern);
+      case 'Wildcard': case 'Bind': case 'IntLit': case 'BoolLit': return [];
+      default:
+        throw new Error(`r0-census-walk: not a Pattern: ${String(pattern)}`);
+    }
+  };
+
+  // Every pattern of `body`'s match arms, nested ones included.
+  const patternsOf = body => {
+    const found = [];
+    const pending = expressionsOf(body)
+      .filter(e => nameAs('Resolved.Expr', e) === 'Match')
+      .flatMap(e => field(e, 'arms').map(arm => arm.pattern));
+    while (pending.length > 0) {
+      const next = pending.pop();
+      found.push(next);
+      pending.push(...subpatterns(next));
+    }
+    return found;
+  };
+
+  const rowLabels = row => field(row, 'labels');
+  const handlerRows = rows => [rows.inference,
+    ...(nameAs('Maybe', rows.clauses) === 'Just'
+      ? [field(rows.clauses, 'value')] : [])];
+
+  // A type's constructor's wire name; a value of no Ty arm throws.
+  const tyName = ty => {
+    const wire = nameAs('Type.Ty', ty);
+    if (wire === null)
+      throw new Error(`r0-census-walk: not a Ty: ${String(ty)}`);
+    return wire;
+  };
+
+  // The types and rows directly inside a type (an arrow's spine walked by
+  // a loop), and the labels written there.
+  const parts = ty => {
+    const wire = tyName(ty);
+    if (wire === 'TFun') {
+      const types = [];
+      const rows = [];
+      let rest = ty;
+      for (; nameAs('Type.Ty', rest) === 'TFun';
+        rest = field(rest, 'result')) {
+        types.push(field(rest, 'parameter'));
+        rows.push(field(rest, 'row'));
+      }
+      return { types: [...types, rest], rows, labels: [] };
+    }
+    if (wire === 'TData')
+      return { types: field(ty, 'arguments'), rows: field(ty, 'rows'),
+        labels: [] };
+    if (wire === 'THandler')
+      return { types: [], rows: handlerRows(field(ty, 'rows')),
+        labels: [field(ty, 'label')] };
+    if (wire === 'TRecord')
+      return { types: field(ty, 'row').fields.map(pair =>
+        field(pair, 'second')), rows: [], labels: [] };
+    if (leaves.includes(wire)) return { types: [], rows: [], labels: [] };
+    throw new Error(`r0-census-walk: not a Ty: ${String(ty)}`);
+  };
+
+  // Every label of `ty` at any depth, and every row there.
+  const shapeOf = ty => {
+    const labels = [];
+    const rows = [];
+    const pending = [ty];
+    const enterLabel = label => {
+      labels.push(label);
+      pending.push(...field(label, 'arguments'));
+    };
+    while (pending.length > 0) {
+      const found = parts(pending.pop());
+      pending.push(...found.types);
+      found.labels.forEach(enterLabel);
+      for (const row of found.rows) {
+        rows.push(row);
+        rowLabels(row).forEach(enterLabel);
+      }
+    }
+    return { labels, rows };
+  };
+
+  // Whether `ty`, translated with its effect rows erased (T-R0b §2.2),
+  // holds a record or a type or record variable.
+  const recordOrVariable = ty => {
+    const wire = tyName(ty);
+    if (wire === 'TRecord' || wire === 'TVar') return true;
+    if (wire === 'THandler')
+      return field(field(ty, 'label'), 'arguments').some(recordOrVariable);
+    return parts(ty).types.some(recordOrVariable);
+  };
+
+  return { expressionsOf, patternsOf, shapeOf, recordOrVariable };
 };
 
-// Whether `ty`, translated with its effect rows erased (T-R0b §2.2),
-// holds a record or a type or record variable.
-export const recordOrVariable = ty => {
-  if (ty instanceof T.TRecord || ty instanceof T.TVar) return true;
-  if (ty instanceof T.THandler) return ty.value0.value1.some(recordOrVariable);
-  return parts(ty).types.some(recordOrVariable);
-};
+export const { expressionsOf, patternsOf, shapeOf, recordOrVariable } =
+  censusWalk(await readerOf(load));
 
 export { R, T, Row, Just };

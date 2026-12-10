@@ -5,6 +5,8 @@
 // Data.Map's pairs, and the paths an error names. A constructor is
 // matched by class (`instanceof`) against the injected build's modules,
 // never by name.
+import { canonicalArms } from './r0-wire-canonical.mjs';
+import { checkedArms } from './r0-wire-checked.mjs';
 import { fieldsOf, wireProblems } from './r0-wire-fields.mjs';
 import { libraryArms } from './r0-wire-library.mjs';
 import { readerArms } from './r0-wire-readers.mjs';
@@ -20,6 +22,24 @@ const effectTypes = ['Effect.EVar', 'Effect.ERole', 'Effect.Position',
   'Tuple'];
 const searchTypes = ['Search.CheckRefusal', 'Search.Limitation',
   'Search.PackageKey', 'Search.MalformedReason', 'Search.Applied'];
+// The readers PIN004 moved (test/r0-wire-{canonical,resolved,checked}.mjs
+// hold their new arms): the canonical decoder's, the census walk's, and
+// the honest stages', the effects boundary run's and `finishedWith`'s.
+const canonicalTypes = ['Origin.PathRoot', 'Origin.Step', 'Rule.RuleId',
+  'Atom.Var', 'Atom.Role', 'Atom.RTExpr', 'Atom.Base', 'Atom.Head',
+  'Row.EffectRef', 'Atom.Atom', 'Atom.ReqAtom', 'Atom.OutsideKind',
+  'Atom.Callee', 'Atom.CheckedName', 'Atom.VarSort', 'Atom.Quant',
+  'Origin.OriginKind', 'Origin.SpecRow', 'Origin.RowGroup', 'Maybe',
+  'Tuple'];
+const censusTypes = ['Resolved.Expr', 'Resolved.Pattern', 'Resolved.Item',
+  'Resolved.LiteralItem', 'Arithmetic.Arithmetic', 'Arithmetic.BinaryOp',
+  'Type.Ty', 'Row.Row', 'Row.Label', 'Maybe', 'Tuple'];
+const checkedTypes = ['Checked.Expr', 'Checked.Node', 'Checked.Open',
+  'Package.PTail', 'Effect.Obligation', 'Effect.Provenance',
+  'Effect.SiteKind', 'Effect.SiteRole', 'Effect.EVar', 'Effect.ERole',
+  'Effect.MTy', 'Atom.OutsideKind', 'Trace.TraceFault', 'Row.Row',
+  'Either', 'Maybe'];
+const unique = types => [...new Set(types)];
 
 // The types each walk accepts (the census and its reasons:
 // docs/progress.md, 2026-11-30). Data.Map's tree is no type of any
@@ -41,9 +61,13 @@ export const walkTypes = {
     'Counter.CXGround', 'Counter.RefuteRefusal', 'Search.SearchHint'],
   refusals: [...effectTypes, ...searchTypes, 'Fault.ReadFault',
     'Trace.TraceKey', 'Trace.TraceFault'],
+  canonical: canonicalTypes,
+  census: censusTypes,
+  checked: checkedTypes,
   // The one-level reader's (test/r0-wire.mjs `readerOf`; PIN002): every
-  // type a fixture reader names a value of or reads a field from.
-  readers: ['Either', 'Maybe', 'Tuple', 'Verdict.Verdict',
+  // type a fixture reader names a value of or reads a field from, those
+  // three lists included (PIN004).
+  readers: unique(['Either', 'Maybe', 'Tuple', 'Verdict.Verdict',
     'Verdict.Compilation', 'Verdict.NoWitnessReason', 'Verdict.Evidence',
     'Verdict.InternalFault', 'Verdict.UnresolvedReason',
     'Verdict.InferenceFailure', 'Verdict.Unsupport', 'Verdict.LimitReached',
@@ -55,14 +79,16 @@ export const walkTypes = {
     'Generate.GenerationFault', 'Strategy.Search', 'Entailed.Reduction',
     'Walk.Node', 'Checked.Pattern', 'Static.StaticRefusal',
     'Static.StaticCode', 'Static.PolicyCode', 'Resolved.Expr',
-    'Resolved.Pattern', 'Row.Row', 'Row.Label']
+    'Resolved.Pattern', 'Row.Row', 'Row.Label', ...canonicalTypes,
+    ...censusTypes, ...checkedTypes])
 };
 
 // Every arm of the injected build, by type.
 export const armsOf = async load => ({ ...await libraryArms(load),
   ...await recordedArms(load), ...await verdictArms(load),
   ...await searchArms(load), ...await readBackArms(load),
-  ...await readerArms(load), ...await resolvedArms(load) });
+  ...await readerArms(load), ...await resolvedArms(load),
+  ...await canonicalArms(load), ...await checkedArms(load) });
 
 // A table of the given types, class to arm. A class the build lacks, or
 // a name that breaks the naming rules (`wireProblems`), fails here.
@@ -82,9 +108,20 @@ export const tableFrom = chosen => {
     for (const [of, wire, names] of list) {
       if (typeof of !== 'function')
         throw new Error(`r0-wire: the build has no class ${wire} (${type})`);
-      table.set(of, { of, wire, names });
+      table.set(of, { of, wire, names, type });
     }
   return table;
+};
+
+// The type a value's arm is listed under in `table`, or null: a value
+// that is not an object, or of a class the table does not list, has
+// none (nothing here throws). The table resolves classes globally and
+// wire names are unique per type only, so a reader that expects one
+// type checks it here before reading the wire name (PIN004, ruling 6).
+export const typeIn = (table, value) => {
+  if (value === null || typeof value !== 'object') return null;
+  const arm = table.get(value.constructor);
+  return arm !== undefined && value instanceof arm.of ? arm.type : null;
 };
 
 // A path is built lazily, as a chain of steps, and printed only in an

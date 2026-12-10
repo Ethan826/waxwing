@@ -12,7 +12,7 @@
 // arm's field names (test/r0-wire.mjs `readerOf`; the resolved arms in
 // test/r0-wire-resolved.mjs), never by position; `instanceof` against
 // the build's classes stays (class identity). The walk it reads through
-// (r0-census-walk.mjs) is BACKLOG PIN004's.
+// (r0-census-walk.mjs) reads through the arms too (PIN004, Waxwing-11).
 import { R, Row, Just, expressionsOf, patternsOf, recordOrVariable,
   shapeOf } from './r0-census-walk.mjs';
 import { load } from './r0-generate-support.mjs';

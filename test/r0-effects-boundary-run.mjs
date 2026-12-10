@@ -1,21 +1,33 @@
 import { load } from './r0-generate-support.mjs';
 import { describe } from './r0-decide-support.mjs';
 import { declarationsOf, rt8Sources } from './r0-rt8-run.mjs';
+import { readerOf } from './r0-wire.mjs';
 
 // The corpus survey behind the effects boundary test
 // (r0-effects-boundary.serial.test.mjs) and the fail-only cohort writer
 // (scripts/r0-fail-only-pin.mjs): each corpus declaration's recorded
 // handler facts, its handler constructs read from resolved source, and
 // its shadow verdict.
+// PIN004 (Waxwing-11): values are named through the wire arms
+// (test/r0-wire.mjs `readerOf`), never by class name or position. The
+// generic walks below visit every field of every object (`Object.values`,
+// no position read) and name a value only where its type (`typeOf`) is
+// one of the arms': a value of a class no arm lists is walked, unnamed.
 const Generate = await load('Features.Check.Generate');
 const Inputs = await load('Features.Check.Generate.Inputs');
 const Recorded = await load('Domain.Recorded');
 const Elaborating = await load('Domain.Elaborating');
 const Maps = await load('Data.Map.Internal');
 const Unfoldable = await load('Data.Unfoldable');
-const named = value => value.constructor.name;
+const { read, typeOf, nameOf, fieldOf } = await readerOf(load);
+// A value's type and wire name, as `Type/Wire`, or null where no arm
+// lists its class.
+const typed = value => {
+  const type = typeOf(value);
+  return type === null ? null : `${type}/${read(value).wire}`;
+};
 const valuesOf = map => Maps.toUnfoldable(Unfoldable.unfoldableArray)(map)
-  .map(pair => pair.value1);
+  .map(pair => fieldOf(pair, 'second'));
 
 // Whether any `MHandler` sits anywhere in the values, by explicit stack.
 const holdsHandler = values => {
@@ -23,18 +35,21 @@ const holdsHandler = values => {
   while (pending.length > 0) {
     const value = pending.pop();
     if (value === null || typeof value !== 'object') continue;
-    if (named(value) === 'MHandler') return true;
+    if (typed(value) === 'Effect.MTy/MHandler') return true;
     pending.push(...Object.values(value));
   }
   return false;
 };
 
-const constructs = { Handler: 'literal', With: 'with', Handle: 'handle',
-  Fail: 'fail', THandler: 'type' };
+// Each construct by its type and wire name: resolved syntax's handler
+// literal, `with`, `handle` and `fail`, and a written handler type.
+const constructs = { 'Resolved.Expr/Handler': 'literal',
+  'Resolved.Expr/With': 'with', 'Resolved.Expr/Handle': 'handle',
+  'Resolved.Expr/Fail': 'fail', 'Type.Ty/THandler': 'type' };
 export const sourceKinds = Object.values(constructs);
 
 // Which handler constructs occur in a resolved declaration, by an
-// explicit stack over the value, matching constructor names.
+// explicit stack over the value, matching their wire names.
 const constructsOf = decl => {
   const found = new Set();
   const seen = new Set();
@@ -44,21 +59,23 @@ const constructsOf = decl => {
     if (value === null || typeof value !== 'object' || seen.has(value))
       continue;
     seen.add(value);
-    const construct = constructs[named(value)];
-    if (construct !== undefined) found.add(construct);
+    const kind = typed(value);
+    if (kind !== null && Object.hasOwn(constructs, kind))
+      found.add(constructs[kind]);
     pending.push(...Object.values(value));
   }
   return [...found].sort();
 };
 
-const kindsOf = entries => entries.map(entry => named(entry.value));
+const kindsOf = entries => entries.map(entry => nameOf(entry.value));
 
 const factsOf = row => {
   const { tables, signatures } = Inputs.generationInputs(row.program);
   const generated = Generate.generate(tables)(signatures)(row.decl);
-  if (named(generated) !== 'Right') return { at: row.at, refused: true };
+  if (nameOf(generated) !== 'Right') return { at: row.at, refused: true };
   const source = constructsOf(row.decl);
-  const fields = Recorded.fields(Elaborating.problem(generated.value0));
+  const fields = Recorded.fields(Elaborating.problem(
+    fieldOf(generated, 'value')));
   const { effects } = fields;
   const kinds = kindsOf(fields.outside);
   const written = constructsOf({ parameters: row.decl.parameters,

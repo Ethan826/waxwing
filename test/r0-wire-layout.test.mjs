@@ -14,7 +14,11 @@ import { fileURLToPath } from 'node:url';
 // those. Rule 1 (AGENTS.md; owner ruling 2026-12-09) limits it to the
 // readers whose output is written to or compared against a committed
 // fixture, listed here; a test comparing live values within one commit
-// may read the runtime layout, and PIN004 lists the known exceptions.
+// may read the runtime layout, and PIN005 lists the known exceptions.
+// PIN004 (Waxwing-11) added the canonical decoder, the census walk, the
+// effects boundary run, the honest stages and `finishedWith`; its
+// correction round moved the decoder's body to
+// test/r0-canonical-decoder.mjs.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const fixtureReaders =['test/r0-decide-support.mjs',
@@ -25,7 +29,10 @@ const fixtureReaders =['test/r0-decide-support.mjs',
   'test/r0-t2-gap-verdicts-run.mjs', 'test/r0-t2-honest-report.mjs',
   'test/r0-effects-pin-run.mjs', 'test/r0-problem-pin-run.mjs',
   'test/r0-generate-support.mjs',
-  'test/regression-r0-amin-effects-pin.mjs'];
+  'test/regression-r0-amin-effects-pin.mjs', 'test/r0-canonical-decode.mjs',
+  'test/r0-census-walk.mjs', 'test/r0-effects-boundary-run.mjs',
+  'test/r0-t2-honest-stages.mjs', 'test/r0-t2-finished-with.mjs',
+  'test/r0-canonical-decoder.mjs'];
 
 // Every match of `pattern` in a file's whole text, not line by line, so a
 // form split across lines (`row.\n  value1`) is found; each as

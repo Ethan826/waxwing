@@ -6,9 +6,18 @@
 // of each type, as its `data` declaration lists them; each arm is
 // [class, wire name, field names] (test/r0-wire-fields.mjs), the class
 // from the injected build. A `Span` is every expression's first field.
+// The census walk's own types (test/r0-census-walk.mjs; BACKLOG PIN004):
+// a block's items, a record literal's items, arithmetic and its
+// operators (src/Domain/Arithmetic.purs) and types
+// (src/Domain/Type/Core.purs), listed in `walkTypes.census`.
+import { none } from './r0-wire-fields.mjs';
+
 export const resolvedArms = async load => ({
   'Resolved.Expr': exprArms(await load('Domain.Resolved')),
   'Resolved.Pattern': patternArms(await load('Domain.Resolved')),
+  ...itemArms(await load('Domain.Resolved')),
+  ...arithmeticArms(await load('Domain.Arithmetic')),
+  'Type.Ty': tyArms(await load('Domain.Type')),
   ...rowArms(await load('Domain.Row'))
 });
 
@@ -56,6 +65,36 @@ const patternArms = R => [[R.Wildcard, 'Wildcard', span],
   [R.BoolLit, 'BoolLit', spanAnd('value')],
   [R.Ctor, 'Ctor', spanAnd('ctor', 'patterns')],
   [R.Record, 'Record', spanAnd('fields', 'rest')]];
+
+// A block item: `let` (its span, the local or `_`, the bound value),
+// `defer` (its span, the deferred expression) or a discarded value; a
+// record literal's item: a given field, or a spread (its span, the
+// spread record).
+const itemArms = R => ({
+  'Resolved.Item': [[R.Let, 'Let', spanAnd('local', 'value')],
+    [R.Defer, 'Defer', spanAnd('expression')],
+    [R.Discard, 'Discard', ['expression']]],
+  'Resolved.LiteralItem': [[R.Given, 'Given', ['field']],
+    [R.Spreading, 'Spreading', spanAnd('record')]]
+});
+
+// `Binary op left right` or unary minus with its one operand.
+const arithmeticArms = M => ({
+  'Arithmetic.Arithmetic': [[M.Binary, 'Binary', ['operator', 'left',
+    'right']], [M.Negate, 'Negate', ['operand']]],
+  'Arithmetic.BinaryOp': [[M.Plus, 'Plus', none], [M.Minus, 'Minus', none],
+    [M.Times, 'Times', none]]
+});
+
+// A type: a data type's id, type arguments and row arguments; an arrow's
+// parameter, effect row and result; a handler type's label and rows; a
+// record's row.
+const tyArms = T => [[T.TInt, 'TInt', none], [T.TBool, 'TBool', none],
+  [T.TData, 'TData', ['type', 'arguments', 'rows']],
+  [T.TVar, 'TVar', ['variable']],
+  [T.TFun, 'TFun', ['parameter', 'row', 'result']],
+  [T.TUnit, 'TUnit', none], [T.THandler, 'THandler', ['label', 'rows']],
+  [T.TText, 'TText', none], [T.TRecord, 'TRecord', ['row']]];
 
 // A row: its labels in order and its tail variable, if open; a label:
 // the effect, its type arguments and its mark.

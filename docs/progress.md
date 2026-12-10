@@ -1,5 +1,84 @@
 # Bootstrap evidence and current checkpoint
 
+## Waxwing-11: the last fixture readers through the wire arms, PIN004 (2026-12-10)
+
+Tests only; no file under src/ changes. The canonical decoder
+(`decoderOf(load)`), the census traversal (`censusWalk(reader)`), the
+effects boundary run and the honest stages now name values through the
+wire arms; in-scope callers of `finished` moved to `finishedWith`
+(test/r0-t2-finished-with.mjs), while `finished` stays for the
+trace-inert pin, now BACKLOG PIN005 with that pin's encoder. New arm
+modules test/r0-wire-canonical.mjs and -checked.mjs; reader-only type
+lists. Every fixture byte-identical; nothing re-pinned; the owner's
+fail-only and honest pins were not run (their comparison tests pass).
+Session mxhmnhcl-juycwp under tarlatan v0.3.4; task review
+mxhirenk-h11ule (Codex, ChangesRequested F1-F9, folded into the brief).
+
+Coordinator's run after implement (op mxhmnnms-dg4o2x):
+- step 0: `test/fixtures` clean before implement.
+- step 1: build, then the problem, rt8, census, shadow and
+  online-decisions pin scripts; `git diff --exit-code test/fixtures`
+  exit 0: every fixture byte-identical.
+- step 2: plain tests 126/126 (20 files, with the four new tests and
+  the witness, readback and rt7 suites), serial 49/49 (8 files,
+  trace-inert's included).
+- step 3 (`.build/waxwing-11-mutants.mjs`, each mutant healthy first,
+  then planted, in its own fresh detached worktree with the change
+  applied, removed and checked gone): (a) `constructor.name` and (b) a
+  positional read in a reader, (c) a decoder wire name, (d) a wrong
+  decoder field, (e) a wrong census field, (f) a wrong cohort word, (g)
+  the stage path read as its role, (h) `finishedWith` returning the
+  `Either`, (i) the decoder given the healthy reader: each caught. The
+  first run reported g-i unproved because the script's patterns expected
+  TAP's `not ok N -` while the spec reporter prints `✖ name`; the
+  coordinator corrected the three patterns and the rerun of g-i proved
+  each.
+- AGENTS.md: "BACKLOG PIN004 lists the known exceptions" now names
+  PIN005 (coordinator, `tl change`).
+- The full verify ran as `tl-waxwing check` on this tree.
+
+Functional acceptance after implement: `tl-waxwing check` op
+mxhognrj-rsle2e **Passed** (exit 0, 84 min): parallel 3701/3701, serial
+246/246, regression proofs 556/556. Performance qualification
+(`npm run perf`) was not run.
+
+Review 1 (Codex, whole tree, op mxhrgto4-gjafnu): ChangesRequested, F1
+importing `decoderOf` still loaded `../output`; F2 mutant (c) renamed a
+wire name without class-name dispatch; F3 mutant (f) changed rendered
+text, not a field read; F4 this record lacked the check's result.
+Correction 1 (op mxhrjs5k-wbyku): `decoderOf` moved to
+test/r0-canonical-decoder.mjs, which loads nothing (the old names stay
+in test/r0-canonical-decode.mjs over `../output`; `stableStringify`
+moved to test/r0-canonical-text.mjs); a caller-level test
+(test/r0-canonical-callers.test.mjs) runs `witnessFrom` over a copied
+build in a child process that refuses any module under the checkout's
+`output/`. Coordinator's rerun:
+- pins: every fixture byte-identical;
+- listed tests: plain 129/129 (21 files), serial 49/49;
+- mutants (a)-(i), healthy then planted, each in its own fresh worktree:
+  each proved. (c) now swaps the IntBase and BoolBase wire names and
+  dispatches IntBase by class name: 606 programs' problems moved (first:
+  docs/plans/2026-10-21-c001-explicit/baseline/a3-fixed-carriers.wxw).
+  (f) reads `whenTrue` for `whenFalse` in the walk that builds each
+  cohort fact's source: the boundary serial test fails. While wire names
+  equal class names, class-name dispatch alone moves no bytes; only the
+  layout test catches it by itself.
+
+Functional acceptance after correction 1: `tl-waxwing check` op
+mxhsricj-d910o9 **Passed** (exit 0, 74 min): parallel 3704/3704, serial
+246/246, regression proofs 556/556. Performance qualification not run.
+Review 2 (Claude, since the last review, op mxhvf67s-762rbl): no
+findings. Gate review (Codex, whole tree, op mxhvg65x-5tpbce):
+ChangesRequested, two minor findings (F1 the arm tests' plain payloads
+would pass a reader that decodes registered nested values; F2 this
+record lacked the check above). Correction 2 (op mxhvji76-58ofez): each
+arm field gets its own registered `TVar` instance, checked by identity
+through `read` and `fieldOf`. Coordinator's rerun:
+- pins: every fixture byte-identical;
+- listed tests: plain 129/129, serial 49/49;
+- mutant (j), the reader decoding registered field values one level
+  deeper, healthy then planted in its own fresh worktree: proved.
+
 ## Waxwing-10: fixture readers through the wire arms, PIN002 and PIN003 (2026-12-09)
 
 Tests only; no file under src/ changes. The readers whose output lands
