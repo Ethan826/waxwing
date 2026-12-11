@@ -1,5 +1,42 @@
 # Bootstrap evidence and current checkpoint
 
+## Effects differential, dossier §8 stage 1 (2026-12-11)
+
+Research only; no file under src/ or in the effects model, statements
+or earlier proofs changes. research/effects-differential/ runs the
+compiled PureScript on a fixed grammar and writes its verdicts into
+generated Lean data (Effects/Differential) and one generated theorem
+per unit (Effects/Proofs/Differential/Units). Kernel `decide` shows the
+Lean transcriptions agree on all 256,116 cases: `holds`, `sameTerm`,
+`grouped` (with its keys), `rowEqual` under each reading, `samePTy`,
+`consumed` at every site, `framed`, and the HandlerLit, Defer and Entry
+checks. Every mismatch list is empty; the lists are checked exact.
+The grammar is §7's D5 with extensions K (keyless `Fail`) and D
+(`Fail(D Int)`, `Fail(D Bool)`) and Console as the second effect, and
+narrowings N1-N7 labeled in units.mjs (owner confirmed 2026-12-11;
+N5's small widening, `E0(Int)` and `E0(Bool)` in P1, approved; N6 kept).
+test/effects-differential.test.mjs regenerates every generated file
+and compares bytes. Run outside tarlatan (owner's choice: the
+implementer had to run node and lake).
+
+Checks:
+- gate: 417 theorems (349 before), clean rebuild, axioms unchanged
+  besides the additions; no `Classical.choice` in the new theorems.
+- mutants, each failing as expected: a flipped Lean `holds` case; a
+  wrong recorded `consumed` verdict; a wrong `grouped` key; a dropped
+  verdict; an extra unit (drift test, then after regeneration the
+  gate's inventory); and the coordinator's own two, `aborts` without
+  its rigid-tail case (build fails) and `holds` with the J subset
+  reversed in src (drift test fails).
+- reviews: Codex first review (F1 blocking: `grouped` keys never
+  compared; F2-F5), fixed; Claude review of the fixes (R1: no check
+  that every unit has a theorem; R2-R6), fixed.
+- full verify on the final tree: 3705/3705, 246/246, regression 556/556.
+
+Owed (dossier §8): stage 2, `PathOK`/`leastTerms` against oracle.mjs
+and `DesignEq`; stage 3, the package functions; stage 4, the bridges
+and E12, through a new statements round.
+
 ## Waxwing-11: the last fixture readers through the wire arms, PIN004 (2026-12-10)
 
 Tests only; no file under src/ changes. The canonical decoder

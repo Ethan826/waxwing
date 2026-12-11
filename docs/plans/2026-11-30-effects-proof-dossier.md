@@ -752,6 +752,17 @@ the PureScript. It does not yet export `PathOK` and `leastTerms` against
 oracle.mjs (M5, M6), `DesignEq` against FX008 §3.4 (D4), or the package
 functions below.
 
+(2026-12-11, stage 1 done) Item 1 is built: research/effects-differential
+and Effects/Proofs/Differential, 256,116 cases, no mismatch, with
+`samePTy` added and `grouped` compared with its keys. `rowEqual` is
+reached through `samePTy` wrappers proved equal to `rowEqB` per reading,
+`consumed` through `consumeCheck`, and `framed` through `installCheck`.
+The grammar is D5 with extensions K and D and narrowings N1-N7, listed
+in research/effects-differential/units.mjs. This ties the K3
+transcriptions to the PureScript on that grammar; it is a bounded
+check, not a proof about the code. Record: docs/progress.md, "Effects
+differential".
+
 What stays unproved:
 - I3, record validation, forcing and the failure order, including the bridge "I3
   (j) ⇒ every label is WellKeyedLab" that R6's argument-reading instances take

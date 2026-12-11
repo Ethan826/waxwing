@@ -32,7 +32,11 @@ const fixtureReaders =['test/r0-decide-support.mjs',
   'test/regression-r0-amin-effects-pin.mjs', 'test/r0-canonical-decode.mjs',
   'test/r0-census-walk.mjs', 'test/r0-effects-boundary-run.mjs',
   'test/r0-t2-honest-stages.mjs', 'test/r0-t2-finished-with.mjs',
-  'test/r0-canonical-decoder.mjs'];
+  'test/r0-canonical-decoder.mjs',
+  'research/effects-differential/grouped.mjs',
+  'research/effects-differential/purescript.mjs',
+  'research/effects-differential/verdicts.mjs',
+  'research/effects-differential/export-lean.mjs'];
 
 // Every match of `pattern` in a file's whole text, not line by line, so a
 // form split across lines (`row.\n  value1`) is found; each as
