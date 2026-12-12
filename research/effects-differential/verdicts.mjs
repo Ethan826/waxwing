@@ -10,29 +10,25 @@
 // - framed: `installCheck` on a recorded `MHandler`;
 // - HandlerLit, Defer, Entry: `handlerLitCheck` (one clause row),
 //   `deferCheck`, `entryCheck`.
+// `callsOver` makes the calls over a given set of the checked modules,
+// so that the manifest's mutant check (mutants.mjs) can run the same
+// calls over a mutated build; `runners` reads today's build's answers
+// as the Lean data records them.
 import { installed, wrappers } from './grammar.mjs'
 import { accepted, contextOf, effectOf, effectVariable, load, markAt,
   positionOf, pursRow, pursTerm, pursType, variableRow }
   from './purescript.mjs'
 import { groupsOf } from './grouped.mjs'
 
-const Term = await load('Features.Check.Strategy.Effects.Term')
-const Rows = await load('Features.Check.Strategy.Effects.Rows')
-const Equal = await load('Features.Check.Strategy.Effects.Equal')
-const Consume = await load('Features.Check.Strategy.Effects.Consume')
-const Sites = await load('Features.Check.Strategy.Effects.Sites')
+import { checkedModules, moduleName } from './checked.mjs'
+
+export { checkedModules, moduleName }
+
 const Record = await load('Features.Check.Strategy.Effects.Record')
 const Effect = await load('Domain.Recorded.Effect')
 const { Just, Nothing } = await load('Data.Maybe')
 
 const empty = contextOf([])
-const sameTypes = (left, right) =>
-  accepted(Equal.samePTy(empty)(pursType(left))(pursType(right)))
-
-const groupedOf = row => {
-  const rendered = pursRow(row)
-  return groupsOf(rendered.labels, Rows.grouped(rendered))
-}
 
 // Lean's constructor name to SiteKind, payloads 0.
 const siteKind = site => {
@@ -41,12 +37,12 @@ const siteKind = site => {
     ? new Effect[name](0) : Effect[name].value
 }
 
-const consumed = (site, [source, target]) => {
-  const kind = siteKind(site)
+const consumed = Consume => (unit, [source, target]) => {
+  const kind = siteKind(unit.site)
   const flags = Record.siteFlags(kind)
-  return accepted(Consume.consumeCheck(contextOf([source, target]))({
+  return Consume.consumeCheck(contextOf([source, target]))({
     site: kind, source: variableRow(0), target: variableRow(1),
-    marks: flags.marks, bare: flags.bare }))
+    marks: flags.marks, bare: flags.bare })
 }
 
 // The handler's R is variable 0 and its C, if owned, variable 1; the
@@ -54,7 +50,7 @@ const consumed = (site, [source, target]) => {
 // grammar's installed handlers have no arguments.
 const recordedLabel = label => ({ effect: effectOf(label.effect),
   args: [], mark: markAt('own') })
-const framed = (unit, [clauses, ambient]) => {
+const framed = Sites => (unit, [clauses, ambient]) => {
   const handler = installed[unit.ownership](unit.own, clauses)
   const owned = handler.clauses !== null
   const context = contextOf([handler.inference, handler.clauses ?? {
@@ -63,33 +59,55 @@ const framed = (unit, [clauses, ambient]) => {
   const recorded = new Effect.MHandler(recordedLabel(handler.handler), {
     inference: variableRow(0),
     clauses: owned ? new Just(variableRow(1)) : Nothing.value })
-  return accepted(Sites.installCheck(context)({
+  return Sites.installCheck(context)({
     frame: positionOf('frame'), handler: recorded,
-    ambient: variableRow(2) }))
+    ambient: variableRow(2) })
 }
 
 // Amendment N7 (units.mjs): R, C and the one clause row share
 // variable 0.
-const handlerLit = (own, row) => accepted(Sites.handlerLitCheck(
-  contextOf([row], { own }))({ m: positionOf('own'),
+const handlerLit = Sites => (unit, row) => Sites.handlerLitCheck(
+  contextOf([row], { own: unit.own }))({ m: positionOf('own'),
   inference: effectVariable(0), clauses: effectVariable(0),
-  clauseRows: [effectVariable(0)] }))
+  clauseRows: [effectVariable(0)] })
 
-/** The runner of each family: a unit and one case to the verdict. */
-export const runners = {
+const sameTypes = Equal => (left, right) =>
+  Equal.samePTy(empty)(pursType(left))(pursType(right))
+
+/** Each family's call over the given modules (by short name): a unit
+ * and one case to the compiled function's own answer, unread: a
+ * Boolean (holds, sameTerm), a Maybe (grouped) or a `Judged`. */
+export const callsOver = ({ Term, Rows, Equal, Consume, Sites }) => ({
   holds: (_, [lower, upper]) => Term.holds(pursTerm(lower))(
     pursTerm(upper)),
   sameTerm: (_, [left, right]) => Term.sameTerm(pursTerm(left))(
     pursTerm(right)),
-  grouped: (_, row) => groupedOf(row),
-  defer: (_, row) => accepted(Sites.deferCheck(contextOf([row]))({
-    row: effectVariable(0), enclosing: variableRow(0) })),
-  entry: (_, row) => accepted(Sites.entryCheck(contextOf([row]))(
-    variableRow(0))),
-  handlerLit: (unit, row) => handlerLit(unit.own, row),
-  rowEqual: (unit, [left, right]) => sameTypes(
+  grouped: (_, row) => Rows.grouped(pursRow(row)),
+  defer: (_, row) => Sites.deferCheck(contextOf([row]))({
+    row: effectVariable(0), enclosing: variableRow(0) }),
+  entry: (_, row) => Sites.entryCheck(contextOf([row]))(variableRow(0)),
+  handlerLit: handlerLit(Sites),
+  rowEqual: (unit, [left, right]) => sameTypes(Equal)(
     wrappers[unit.reading](left), wrappers[unit.reading](right)),
-  samePTy: (_, [left, right]) => sameTypes(left, right),
-  consume: (unit, pair) => consumed(unit.site, pair),
-  framed
+  samePTy: (_, [left, right]) => sameTypes(Equal)(left, right),
+  consume: consumed(Consume),
+  framed: framed(Sites)
+})
+
+/** Today's build's checked modules, by short name. */
+export const todays = Object.fromEntries(await Promise.all(
+  checkedModules.map(async name => [name, await load(moduleName(name))])))
+const calls = callsOver(todays)
+const plain = new Set(['holds', 'sameTerm'])
+
+// `groupsOf` finds each label by identity, so the row is rendered once.
+const groupedOf = (_, row) => {
+  const rendered = pursRow(row)
+  return groupsOf(rendered.labels, todays.Rows.grouped(rendered))
 }
+
+/** The runner of each family: a unit and one case to the verdict. */
+export const runners = Object.fromEntries(Object.entries(calls).map(
+  ([family, call]) => [family, family === 'grouped' ? groupedOf
+    : plain.has(family) ? call
+      : (unit, item) => accepted(call(unit, item))]))
