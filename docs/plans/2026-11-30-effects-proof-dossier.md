@@ -27,12 +27,42 @@ second approval accepts this dossier as the record of what is proved and
 what is not; it changes nothing in the checker, and §8 and §11 list what
 any reliance on the effect checker still needs.
 
+Revision 5 (2026-12-11): the owner approved a second round of statements,
+for the §8 bridges and the defaults (approval 1 of 2 for that round). The
+approved text is docs/plans/2026-12-11-effects-statements-round2.md; §4, §8, §10
+and §11 below
+point to it. Nothing in that round is proved yet.
+
 Owner rulings applied (2026-11-30, settled):
 - `nofail` carries at most one rigid mark (X3).
 - No Mathlib.
 - `Effects` is a second library inside research/composition-proofs, sharing its
   toolchain and axioms gate.
 - Two approvals.
+
+## Revision 5 changes
+
+(revision 5, 2026-12-11) Statements for the bridges §8 listed as
+unproved, and for the defaults, approved by the owner; the full text,
+with its two adversarial reviews and fix-check, is
+docs/plans/2026-12-11-effects-statements-round2.md. In short:
+- B1-B4: every label a consumption reads is keyed (from I3 (j), record
+  check 3 and E9); real forcing is a row substitution of completion's
+  shape (`ForcedOK′`; the proved H3b is its bare-hole case); which
+  obligations are judged, read through the package (`oblOf`); E12 adds no
+  acceptance condition beyond E1-E9.
+- H4 is withdrawn: on the corpus most default-filled effect holes also sit
+  in target positions (2026-12-11 step 0A, classifier cross-checked
+  against `SourceOnly`). W1 and W1-nec replace it: once some filling
+  passes, the ⟨⟩ default passes exactly when `Written` holds (a decidable
+  check on the labels written before the holes; W-ign and W-sep say what
+  it does not read). W3, that real packages are `Written`, is a direct
+  corpus gate, awaiting proof (owner ruling: guarantees tantamount to a
+  proof are acceptable while a proof is pending).
+- H5 is split: H5a-H5d, H5c-rec and H5-types are to be proved, first in
+  the proof order (owner rule: soundness as early as possible); H5e (the
+  built program reads only the erased witness) and H5f (the generator
+  link) are differentials; J2 and J-sound stay open.
 
 ## Revision 4 changes
 
@@ -513,7 +543,7 @@ keyless label (`Fail` with a variable payload: Package.purs:229-231, 243), so
 | R3-R | R3 with BPPS18's unconditional swap | **refuted** for the readings call and noEdge (R_noMarks) and bareEdge (R_key, edgeW). Argument readings: `⟨Log(Int), Log(Text)⟩ ≤ ⟨Log(Text), Log(Int)⟩` is derivable, but E2Row refuses at the first pair's arguments. bareEdge reads no arguments, so the example needs differing marks: `⟨Log^N, Log^M⟩ ≤ ⟨Log^M, Log^N⟩` is derivable, but E2Row refuses at the first edge (holds M N is false; Consume.purs:132-134). A reading with neither arguments nor marks would not refute it, and no site has one (Record.purs:110-124). By hand | — | negation theorem |
 | R5 | If `KeyPER key R`, `EdgeResp R Edge`, `Eqv key R s s′` and `Eqv key R ρ ρ′`, with all four rows WellKeyed and ReflOn R: a bijection between `Edges s ρ` and `Edges s′ ρ′` relates pairs componentwise by R, so `EdgesHold Edge s ρ ↔ EdgesHold Edge s′ ρ′`. Instance: R_full with edgeW (`holds` reads normal forms, `SameTerm` compares them; Term.purs:21-35) | derived (the edges have no published source) | (i) Positional pairing: s=`⟨A,B⟩`, ρ=`⟨B,A⟩`. (ii) EdgeResp is needed: R5-R. By hand | small-medium | — |
 | R5-R | R5 without `EdgeResp`, for R_noMarks with edgeW | **refuted** | ⟨Log^N⟩ ≡ ⟨Log^M⟩ under R_noMarks. Into ρ=⟨Log^M⟩ the edge holds for Log^M (holds M M) and fails for Log^N (holds M N). By hand | — | negation theorem |
-| R6 | Site instances, as (R, Edge, useTail) per §2. Call sites (AtCall, AtPerform, AtApply, AtPipe, AtStage, AtCallback, AtFail) are R2/R3/R4 at (R_noMarks, edgeW, true). InstallR and ClauseIntoR are R2/R4 at (R_noMarks, ⊤, true). ClauseIntoC is (R_key, edgeW, true), so a rigid c_k is an R4 instance (Consume.purs:80). AtInstalledC is (R_key, edgeW, false): pairing plus edges, no tail, no arguments (R2). AtDefer and AtDeferredRow are R2 at (R_noMarks, edgeW, false). Hypotheses discharged: R_key is an equivalence respecting keys; R_noMarks is KeyPER by D3 and the key conjunct, and ReflOn on WellKeyedLab labels by D3. The argument-reading instances take as a hypothesis that every label of s and ρ is WellKeyedLab: nothing in the model makes it true, and in the code it comes from I3 (j), which refuses a keyless `Fail` at every depth, nested labels included (MalformedTerms.purs:1-13, 89-93; Malformed.purs:84, 168-169), so every label of a package I3 accepts is WellKeyedLab. Without the hypothesis the code accepts consumptions the instance does not cover, e.g. R2 (iv), an unmatched ρ label with a keyless argument (checked, revision 3.1); edgeW (M1 or Term.purs directly) and ⊤ are preorders | derived (instances). The **argument-reading instances depend on D3**; the R_key instances do not | "installed C: pairing and its edge only"; "a rigid clause row into C…" | small | Keeps the same-named tests |
+| R6 | Site instances, as (R, Edge, useTail) per §2. Call sites (AtCall, AtPerform, AtApply, AtPipe, AtStage, AtCallback, AtFail) are R2/R3/R4 at (R_noMarks, edgeW, true). InstallR and ClauseIntoR are R2/R4 at (R_noMarks, ⊤, true). ClauseIntoC is (R_key, edgeW, true), so a rigid c_k is an R4 instance (Consume.purs:80). AtInstalledC is (R_key, edgeW, false): pairing plus edges, no tail, no arguments (R2). AtDefer and AtDeferredRow are R2 at (R_noMarks, edgeW, false). Hypotheses discharged: R_key is an equivalence respecting keys; R_noMarks is KeyPER by D3 and the key conjunct, and ReflOn on WellKeyedLab labels by D3. The argument-reading instances take as a hypothesis that every label of s and ρ is WellKeyedLab: nothing in the model makes it true, and in the code it comes from I3 (j), which refuses a keyless `Fail` at every depth, nested labels included (MalformedTerms.purs:1-13, 89-93; Malformed.purs:84, 168-169), so every label of a package I3 accepts is WellKeyedLab. (revision 5: true of labels in package images only; labels written in the recorded problem are kept keyed by record check 3 and E9; see B1) Without the hypothesis the code accepts consumptions the instance does not cover, e.g. R2 (iv), an unmatched ρ label with a keyless argument (checked, revision 3.1); edgeW (M1 or Term.purs directly) and ⊤ are preorders | derived (instances). The **argument-reading instances depend on D3**; the R_key instances do not | "installed C: pairing and its edge only"; "a rigid clause row into C…" | small | Keeps the same-named tests |
 | F1 | `Framed f m C ρ ↔ holds m f ∧ (WellKeyed C ∧ WellKeyed ρ ∧ every C label has its rank partner in ρ) ∧ (∀ (c,p) ∈ Edges C ρ, holds p.mark f) ∧ (C.tail = rigid ϱ → ρ.tail = rigid ϱ ∧ holds M f)` | derived: a direct transcription of Sites.purs:171-199 (`framed`/`outer`), Waxwing's. It is not a consumption instance: its per-label condition compares each partner's mark with the frame mark f | Variant without rank (any same-key partner): C=`⟨Log⟩`, ρ=`⟨Log^M, Log^N⟩`, f=N. Rank 0 gives partner M, and M ⊑ N fails; "some partner" accepts via Log^N | small | Keeps the Install cases in test/r0-a2-validate.test.mjs / cases |
 
 What the edges mean (abort and payload safety) stays **unresolved** (X4).
@@ -559,6 +589,10 @@ obligations E1-E9 only: E1 `equal`, the consumptions, HandlerLit,
 Install, Defer, Entry and FailConcrete (Effects/Model/Holes.lean `Obl`).
 E12, the mark path criterion, is outside `Pass`, so H2 and H3b say
 nothing about whether the ⟨⟩ default keeps the mark graph's acceptance.
+(revision 5) B4 settles this for the package's fixed marks: `Pass`
+implies E12, and setting any hole to ⟨⟩ only removes mark conditions, so
+E12 adds no acceptance condition beyond E1-E9. It does not say the
+package still passes at ⟨⟩; that is H2 (sources) and W1 (targets).
 
 | Id | Statement | Label | Distinguishing example | Effort | Supersedes / keeps |
 |---|---|---|---|---|---|
@@ -566,9 +600,10 @@ nothing about whether the ⟨⟩ default keeps the mark graph's acceptance.
 | H1-R | H1 (d) read as `aborts ⟨l ++ l′, t⟩ → aborts ⟨l, closed⟩` | **refuted** | l = [], l′ = [Fail(Int)], t closed: the big row aborts and the small one does not. `aborts` is antitone in acceptance. By hand | — | negation theorem |
 | H2 | `SourceOnly h os → Pass os (fill[h ↦ b]) → Pass os (fill[h ↦ ⟨⟩])`, with `Pass` over E1-E9 only; E12 is outside it (revision 4, 2026-11-30, completed-dossier review) | derived | as H1, over a list that includes Install and HandlerLit | medium | — |
 | H3 | ⟨⟩ never loses an acceptance, for any hole | **refuted** | target: ⟨Log⟩ into ⟨h⟩; equality: `⟨h⟩ = ⟨Log⟩` | — | negation theorem |
-| H3b | For a forcing of completion's shape, `ForcedOK F os`, SourceOnly may be judged on P_in: `ForcedOK F os → SourceOnly h os → Pass (forced os) (fill[h ↦ b]) → Pass (forced os) (fill[h ↦ ⟨⟩])`, with `Pass` over E1-E9 only, as H2 (revision 4, 2026-11-30, completed-dossier review). Its first step, `H3b_sourceOnly`: `ForcedOK F os → SourceOnly h os → SourceOnly h (forced os)`. ForcedOK: forced holes distinct, none its own source (Forced.purs:29-36), and each occurrence of a forced hole in P_in placed as record check 2 allows (Record.purs:17-20; RecordRefs.purs:5-8, 121-125): the C tail of a handler type whose R tail is its source, or the tail of an `AtInstalledC` source, the companion every Install emits (RecordCompanions.purs:150-154). The model checks tails, not that the copies are exact (amended 2026-11-30, owner ruling; placement widened 2026-11-30, recheck) | derived (from H2 and `H3b_sourceOnly`) | Revisions 3.1-3.2 claimed a refutation by C1/C14's shape. That witness fails SourceOnly on P_in, because h is also the forced handler type's R tail, which §4.3 never counts as a source. The restriction matters: under an arbitrary renaming, `consume ⟨Log⟩ ⟨f⟩` with F = [(f, h)] satisfies SourceOnly h on P_in, yet forcing makes h a target and ⟨⟩ loses the acceptance. The real installed shape (Install with its InstallR and AtInstalledC companions) is ForcedOK. Checked by `decide` (Effects/Examples/Forcing.lean) | medium | — |
-| H4 | The honest read-back leaves effect holes only in source positions | unresolved; a corpus count by polarity is owed | — | — | would extend test/r0-t2-honest.serial.test.mjs |
-| H5 | Judging at defaults judges what is built (effect rows erased before Go; extends certify-argument C1-C2) | unresolved | Log(h₁) vs Log(h₂) both settle to Int | — | — |
+| H3b | For a forcing of completion's shape, `ForcedOK F os`, SourceOnly may be judged on P_in: `ForcedOK F os → SourceOnly h os → Pass (forced os) (fill[h ↦ b]) → Pass (forced os) (fill[h ↦ ⟨⟩])`, with `Pass` over E1-E9 only, as H2 (revision 4, 2026-11-30, completed-dossier review). Its first step, `H3b_sourceOnly`: `ForcedOK F os → SourceOnly h os → SourceOnly h (forced os)`. ForcedOK: forced holes distinct, none its own source (Forced.purs:29-36), and each occurrence of a forced hole in P_in placed as record check 2 allows (Record.purs:17-20; RecordRefs.purs:5-8, 121-125): the C tail of a handler type whose R tail is its source, or the tail of an `AtInstalledC` source, the companion every Install emits (RecordCompanions.purs:150-154). The model checks tails, not that the copies are exact (amended 2026-11-30, owner ruling; placement widened 2026-11-30, recheck). (revision 5) The labels differ too: the code copies the source's whole image; H3b is exact only for a bare-hole image (B2-R; the general case is H3b′) | derived (from H2 and `H3b_sourceOnly`) | Revisions 3.1-3.2 claimed a refutation by C1/C14's shape. That witness fails SourceOnly on P_in, because h is also the forced handler type's R tail, which §4.3 never counts as a source. The restriction matters: under an arbitrary renaming, `consume ⟨Log⟩ ⟨f⟩` with F = [(f, h)] satisfies SourceOnly h on P_in, yet forcing makes h a target and ⟨⟩ loses the acceptance. The real installed shape (Install with its InstallR and AtInstalledC companions) is ForcedOK. Checked by `decide` (Effects/Examples/Forcing.lean) | medium | — |
+| H4 | The honest read-back leaves effect holes only in source positions | **withdrawn** (revision 5): observed false on the corpus (2026-12-11 step 0A); replaced by W1 and W3 | — | — | — |
+| H5 | Judging at defaults judges what is built (effect rows erased before Go; extends certify-argument C1-C2) | **split** (revision 5): H5a-H5d, H5c-rec, H5-types (derived, scheduled first); H5e, H5f (differentials); J2 and J-sound open | Log(h₁) vs Log(h₂) both settle to Int | — | — |
+| W1-W3 | (revision 5) The target-position default: W1, W1-nec, W-ign, W-sep, W1-R, W1-src, W2 (derived); W3 (corpus gate, awaiting proof) | see docs/plans/2026-12-11-effects-statements-round2.md | `consume call ⟨Console⟩ ⟨│0⟩` with `entry ⟨│0⟩`: passes at 0 ↦ ⟨Console⟩, fails at ⟨⟩ | — | — |
 
 ### 4.4 V5, Definition 4.1 with rule J
 
@@ -788,6 +823,12 @@ What stays unproved:
   through `Pass` and `SourceOnly`;
 - E12 under the ⟨⟩ default: `Pass` judges E1-E9 only (§4.3).
 
+(revision 5, 2026-12-11) Statements for the last four items, approved
+and not yet proved: B1 (the WellKeyedLab bridge), B2 (real forcing),
+B3 (which obligations are judged; the record produces them and the
+package only reads them) and B4 (E12), in
+docs/plans/2026-12-11-effects-statements-round2.md.
+
 ## 9. Corrections to existing repo text
 
 1. Statements §13b: `inject` is in L14 §2.4.1, pp.104-105, not in L17.
@@ -838,6 +879,9 @@ Order:
 
 D5, D6, J0′, J2, J3, J4, J-sound, H4 and H5 are not scheduled for proof
 (D6 and J4 added: revision 4, 2026-11-30, completed-dossier review).
+(revision 5) H4 is withdrawn. H5's parts are scheduled, first; the order
+for the round-2 statements is in
+docs/plans/2026-12-11-effects-statements-round2.md, §4.3.
 
 Agents:
 - **A, marks**: M1-M6, M1-R, M-R2.
@@ -866,7 +910,10 @@ analogy here, so I give no token figure. The costly parts are:
 
 ## 11. Open items
 
-- Unresolved: P1/P2 (U6), H4, H5, D5, D6, J0′, J2, J3, J4, J-sound.
+- Unresolved: P1/P2 (U6), D5, D6, J0′, J2, J3, J4, J-sound.
+  (revision 5) H4 withdrawn; H5 split. Owed: W3's gate (awaiting
+  proof), H5e, H5f and the records differential, and the proofs of the
+  round-2 statements.
 - (revision 4, 2026-11-30, completed-dossier review) Proved: every
   scheduled statement (§4). Owed outside the proofs: the §8 differential,
   extended to the package functions, `PathOK`/`leastTerms` and
