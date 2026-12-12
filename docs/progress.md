@@ -1,5 +1,46 @@
 # Bootstrap evidence and current checkpoint
 
+## Case-selection step 1: the stage 1 differential's node-side checks (2026-12-12)
+
+Answers audit finding F1 (docs/plans/2026-12-11-open-audit.md) for stage
+1, following the approved design
+(docs/plans/2026-12-11-differential-case-selection.md, step 1). Research
+and test code only; no src/ or Lean change; stage 1's Lean tables are
+unchanged. Built outside tarlatan (the work must run node), by one Opus
+agent with three correction rounds.
+
+- research/effects-differential/manifest-stage1.json (generated): every
+  pool case's verdict and refusal index (256,116 cases, 57 units) with
+  digests; per-unit minimums; 25 unreached blocks and 8 unkilled
+  compiled-JS mutants, each pinned with a reason the owner approved entry
+  by entry on 2026-12-12 (pinned.json; two are input-set gaps owed by
+  BACKLOG FX037); the killed-mutant set (51 of 59); a tier 2 selection
+  (355 cases) and a seeded tier 3 sample (3,592); and hashes of every
+  input (155 compiled modules in the harness's import closure, the harness
+  files, the node and acorn versions).
+- The drift test runs short checks in about a second when the inputs are
+  unchanged, and full checks (pool outcomes and reasons, V8 coverage with
+  the optimizer off, in-memory mutants of every `check(...)` site,
+  minimums, the pinned file) when any input moved. Minimums bite at
+  regeneration; drift-time equality with the recorded outcomes implies
+  them. Two regenerations with no change are byte-identical.
+- Tests: the manifest drift test, the harness's own tests (13), the
+  input-closure test, the selection-determinism test (about 21 s), and the
+  stage 1 byte drift test.
+
+Checks:
+- PureScript mutants, each in a fresh worktree, healthy first: deferCheck
+  without its rigid-tail refusal (331 outcomes moved, minimums and two
+  killed mutants missing), entryCheck accepting Fail (3,018 moved),
+  installCheck without its rigid-tail clause (146 moved per framed unit),
+  consumeCheck reading call sites without the tail (97 moved per unit).
+- Reviews: Codex first review (2 Blocking: coverage started after the
+  modules loaded; a fragile, always-full harness test; 5 Important), fixed;
+  an Opus review of the fixes (inputs missing from the cache key; pins not
+  compared with pinned.json), fixed; the coordinator's fix for
+  nondeterministic tier 2 growth.
+- Full verify: 3721/3721, 246/246, regression 556/556.
+
 ## Effects differential, dossier §8 stage 1 (2026-12-11)
 
 (Note, 2026-12-11: the case count is not a measure of coverage. An audit

@@ -1,6 +1,13 @@
 # Coverage-selected cases for model-to-code differentials
 
-**Status:** draft design; not approved.
+**Status:** design approved by the owner 2026-12-11 with its decisions as
+recommended. Step 1 (node-side checks for stage 1) is built: see
+docs/progress.md, "Case-selection step 1". Not yet built: tier 1 (the
+exhaustive core), "covered twice", and the shared library (BACKLOG FX037).
+Measured since: V8's optimizing tiers inline `check` and then under-report
+block coverage; the coverage child runs with `--max-opt=0`. Inherent limit
+of the ordinal keys: deleting a pinned block and adding an identical one at
+the same position among its identical siblings moves the pin.
 
 **Source:** a read-only design agent (Fable), 2026-12-11; measurements by
 read-only node scripts against main 202a4fa9.
