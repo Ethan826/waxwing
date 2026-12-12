@@ -10,6 +10,14 @@ explain material tradeoffs and name any departure. The charter does not
 authorize additional work. Apply the author's latest explicit decisions
 within scope and record any earlier guidance they supersede.
 
+Prove fundamental type-system soundness with machine-checked proofs where
+at all possible, and as early as possible: schedule a soundness proof
+before the work that relies on it. Until a proof lands, a guarantee
+tantamount to a proof is acceptable when labeled "awaiting proof": an exact
+characterization plus a direct check that real inputs meet it. A check that
+only repeats another gate does not count. Completeness (the checker refuses
+no correct program) is held to the same standard (author, 2026-12-11).
+
 - Own every observed failure. Fix it or add a specific local BACKLOG.md item
   with evidence and a next action. Never hide a failure behind a rerun.
 - Never disable checks, suppress warnings, skip tests, or weaken assertions

@@ -763,6 +763,14 @@ transcriptions to the PureScript on that grammar; it is a bounded
 check, not a proof about the code. Record: docs/progress.md, "Effects
 differential".
 
+(2026-12-11) The 256,116 cases are not a coverage measure: most refuse,
+some units are constant, and a refusal for the wrong reason is not
+compared (the Lean model has no refusal index). See finding F1 in
+docs/plans/2026-12-11-open-audit.md and the case-selection design. Stage
+4's statements are drafted, not approved, in
+docs/plans/2026-12-11-effects-statements-round2.md; the draft withdraws
+H4 and splits H5.
+
 What stays unproved:
 - I3, record validation, forcing and the failure order, including the bridge "I3
   (j) ⇒ every label is WellKeyedLab" that R6's argument-reading instances take

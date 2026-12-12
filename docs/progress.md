@@ -2,6 +2,13 @@
 
 ## Effects differential, dossier §8 stage 1 (2026-12-11)
 
+(Note, 2026-12-11: the case count is not a measure of coverage. An audit
+found the cases one-sided: 9% of the Boolean cases accept, `deferCheck`
+accepts 15 of 4,382 rows, four units are constant, and no PureScript
+mutant targets `deferCheck`, `entryCheck`, `framed` or `consumed`.
+Finding F1 in docs/plans/2026-12-11-open-audit.md; the planned fix is in
+docs/plans/2026-12-11-differential-case-selection.md.)
+
 Research only; no file under src/ or in the effects model, statements
 or earlier proofs changes. research/effects-differential/ runs the
 compiled PureScript on a fixed grammar and writes its verdicts into

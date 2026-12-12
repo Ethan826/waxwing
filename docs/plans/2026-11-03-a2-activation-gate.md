@@ -224,6 +224,9 @@ solves every declaration). Of the 252, 250 are census programs and 2
 fault list. The author recommends accepting none of these losses for
 live replacement (§18.186). The report names the known defect and each
 lost program on a gap list; the file lists all of them.
+(2026-12-11) These figures predate Scope A. Since §18.201 the file
+assesses 146 programs, 136 lost; "Today's report" below gives the
+current report. §18.205 rules that none of the losses is accepted.
 
 Supporting check, certification losses (§18.159):
 

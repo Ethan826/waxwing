@@ -1,4 +1,44 @@
-# RESUME HERE (2026-11-29, America/New_York)
+# RESUME HERE (2026-12-11, America/New_York)
+
+Self-contained handoff for a fresh context. Read this block, then the
+records it names. Wait for the author's next direction; nothing is
+authorized beyond it.
+
+**Landed since 2026-11-29:** waxwing-10 and -11 (PIN002-PIN004, fixture
+readers through the wire arms); the effects dossier's stage 1
+differential (research/effects-differential, Effects/Proofs/Differential;
+its case count is not coverage, see BACKLOG FX036 and docs/progress.md);
+§18.205, the A1 ruling: no loss is accepted for live replacement, and the
+136 lost programs are to be earned back.
+
+**Standing rule (AGENTS.md, 2026-12-11):** prove type-system soundness as
+early as possible; a guarantee tantamount to a proof, labeled awaiting
+proof, is acceptable meanwhile.
+
+**Records of 2026-12-11 (drafts and records, none approved):**
+- docs/plans/2026-12-11-effect-lift-roadmap.md: five tranches, step 0A's
+  measurements (recording is already built; 165 of 177 blocked
+  declarations validate; H4 is false on the corpus).
+- docs/plans/2026-12-11-effects-statements-round2.md: bridges B1-B4, the
+  target-position default (W1, `Written`), H5a-H5e; reviewed "approve
+  after fixes" (six Important fixes).
+- docs/plans/2026-12-11-differential-case-selection.md,
+  docs/plans/2026-12-11-charter-decisions-brief.md,
+  docs/plans/2026-12-11-evidence-map.md,
+  docs/plans/2026-12-11-open-audit.md, and round 1's history.
+
+**Waiting on the author:** the roadmap's order and stop conditions; the
+case-selection design; charter sitting 0 (the E10 check; drafting H′ and
+measuring the fallback's loss); the wording fix for docs/language.md:506-507
+(BACKLOG DOC003); the next thing to build. Open items filed: FX036,
+PG001, DOC003, E023, FX010's new trigger; PIN005 remains.
+
+**Before any src commit:** as in the earlier blocks below.
+
+---
+
+# Earlier: the 2026-11-29 handoff (superseded by the block above)
+
 
 Self-contained handoff for a fresh context. Read this block, then
 docs/progress.md's newest sections (records 14, rule names, R020, the

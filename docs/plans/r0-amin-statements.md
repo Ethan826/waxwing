@@ -435,7 +435,13 @@ another type's C marks, which can only refuse more).
 
 **What generation records for handler types (F3, condition 3;
 approved for specification by the author, 2026-10-24, statements
-only; unbuilt).** Today generation records no handler row or mark.
+only; unbuilt).** (Amended 2026-12-11, labeled: "unbuilt" and the next
+sentence are superseded. Handler recording landed on 2026-10-26, commit
+ca3388db: Generate/Owned.purs and Generate/Effect.purs record HandlerLit,
+Install, InstallR and AtInstalledC, and the validator runs on them. What
+still blocks handler declarations is decide's rule 1 on the `Outside`
+markers; see docs/plans/2026-12-11-effect-lift-roadmap.md. The original
+text follows unchanged.) Today generation records no handler row or mark.
 Translating a handler type emits an `Outside HandlerType` marker
 (Generate/Translate.purs `handlerOf` adds `HandlerMark`, which
 Generate/Node.purs `markersAt` emits as `EmitOutside HandlerType`); a
