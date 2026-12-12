@@ -503,8 +503,9 @@ E_TYPE; `nofail Console` means `Console`; `nofail ...e` is not supported.
 Marks are erased before code generation (test/fx008-*.test.mjs; the mark
 rows of scripts/regression-fx008*.mjs).
 
-Documented limits of the mark rule. All are conservative (a safe program
-may be rejected, an unsafe one never accepted): marks inside data,
+Documented limits of the mark rule. All are meant to be conservative: a
+safe program may be rejected. That no unsafe program is accepted is
+argued, not proved (BACKLOG FX033). The limits: marks inside data,
 constructor fields, operation signatures or a callback's parameters are not
 opened at a function's use (L1 with P5, BACKLOG FX013); labels merged
 through one handler value, or through a shared row tail, share a mark (L4,
