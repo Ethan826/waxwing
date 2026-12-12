@@ -1,5 +1,45 @@
 # Bootstrap evidence and current checkpoint
 
+## Effects H5 proofs: judging at defaults judges what is built (2026-12-12)
+
+Proves the six H5 statements of statements round 2, Part 3
+(docs/plans/2026-12-11-effects-statements-round2.md, amended
+2026-12-12), as stated in
+research/composition-proofs/Effects/Statements/Built.lean. Lean only; no
+src/, statement or model change. Built outside tarlatan, by one Opus
+proof agent, with an Opus review.
+
+- Effects/Proofs/Built/: `H5a_holds` and `H5d_holds` (Settle.lean),
+  `H5b_holds` (Witness.lean), `H5c_holds` (Under.lean), `H5c_rec_holds`
+  (Record.lean, with Sort.lean and Lists.lean), `H5_types_holds`
+  (Types.lean). Each theorem's type is the owner's statement by name.
+- Controls (Effects/Proofs/Controls/Built.lean): `H5b_inhabited`,
+  `H5c_inhabited`, `H5c_rec_inhabited`, `H5c_rec_inhabited_splice` (two
+  flexible tails recorded out of sorted order, the one case where
+  Package's and Candidate's splice orders differ) and
+  `H5_types_inhabited`. Each meets every hypothesis of its statement.
+- Axioms: at most propext, Classical.choice and Quot.sound; H5d uses only
+  propext, and H5c propext and Quot.sound.
+
+Findings:
+- `FlexSortsApart` is not used by H5b or H5_types. A later statements
+  round could drop it, which would strengthen both.
+- H5b uses Nodup only to obtain `pr.flex.lookup v = some s`; H5_types
+  needs no Nodup.
+- Both hypotheses the 2026-12-12 amendment added to H5c_rec are needed:
+  the reviewer gave a kernel-checked counterexample without each (a key
+  bound as a type and as a row; two tails adding the same label).
+
+Checks:
+- The proof-dossier gate (check-axioms.sh, clean rebuild): 489 theorems
+  in an unchanged axioms report, exit 0, run by the coordinator after the
+  review's fixes.
+- Review: Opus, verdict land; two nits (the splice-order control, the
+  `H5b_holds` doc comment), both fixed by the coordinator.
+- Not closed here, as the statements say: the generator link
+  (differential H5f), `build` and lowering (differential H5e), J2 and
+  J-sound.
+
 ## Case-selection step 1: the stage 1 differential's node-side checks (2026-12-12)
 
 Answers audit finding F1 (docs/plans/2026-12-11-open-audit.md) for stage
