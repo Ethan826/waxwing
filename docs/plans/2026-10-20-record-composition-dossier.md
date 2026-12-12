@@ -9448,3 +9448,46 @@ passes I3, validates and certifies, which is the whole difference from
 other moved pins and the n4-alone checks are in docs/progress.md
 (D001 Task 4, the n4 re-pins). Every hold in §18.202 and §18.203
 continues; Task 6's acceptance comparison stays held.
+
+
+### 18.205 A1 ruled: no loss accepted; the losses are earned back (2026-12-11)
+
+The author ruled on criterion 2 of the activation gate (the A1 ruling,
+whole-program losses under `decide`), turning §18.186's recommendation
+into a ruling:
+
+- No loss is accepted for live replacement. None of the 136 lost
+  programs (test/fixtures/r0/t2-replacement-losses.json, §18.201) and
+  none on the certification lists (read faults, ForcedTail) is accepted.
+- Criterion 2 is met when no program is lost. Any residual acceptance is
+  ruled then, program by program, each with its own line in the form
+  §18.187 fixed.
+- The path is to earn the programs back through the new checker. 128 of
+  the 136 are blocked by effect features: the four effect gaps alone
+  (handler types, the Fail family, defer, effect type arguments) block
+  114; with UnframedInstall they block 8 more, with ForcedTail 4 more,
+  and with DataApplication 2 more. The author's direction of 2026-11-30
+  stands and is recorded here: aim for all four effect gaps, and have
+  the effect checker's answers count in shadow before anything relies on
+  them. The other 8 have no effect cause (DataApplication 5, UnreadImage
+  2, RequirementAtoms 1) and wait on their own rulings, as do the 2
+  effect programs that also need DataApplication.
+
+Rejected: accepting all 136 (the broad narrowing §18.70 rejected);
+accepting a named subset now (it cannot meet the criterion while the
+effect programs are lost); a per-program window in which `decide`'s
+verdict counts only for programs it fully solves (two checkers in
+service, and no benefit to users on the programs it already solves). A
+read of the pinned records on 2026-12-11 found that benefit absent: on
+test/fixtures/r0/window.json the new checker solves no declaration that
+today's checker refuses (the 122 Solved disagreement rows all compile
+today); the generated code is meant to be identical; and the measured
+cost is higher (records 14). §18.70 allows such a window only if it
+delivers useful improvements, and none is listed.
+
+This ruling changes no code, no fixture and no gate status: criterion 2
+stays unmet, as the gate already reports. It authorizes no
+implementation. Every hold in §18.202-§18.204 continues: live
+replacement, milestone changes, F14's retirement, effect-marker lifts,
+Scopes B and C, and the ambiguity hold on the 105 bound-hole
+declarations.
