@@ -29,7 +29,9 @@ any reliance on the effect checker still needs.
 
 Revision 5 (2026-12-11): the owner approved a second round of statements,
 for the §8 bridges and the defaults (approval 1 of 2 for that round). The
-approved text is docs/plans/2026-12-11-effects-statements-round2.md; §4, §8, §10
+approved text is docs/plans/2026-12-11-effects-statements-round2.md
+(amended 2026-12-12: three hypotheses added after the Lean faithfulness
+review); §4, §8, §10
 and §11 below
 point to it. Nothing in that round is proved yet.
 

@@ -5,10 +5,9 @@ statements approved by the owner 2026-11-30). Statements only, as
 `def … : Prop`; proofs live elsewhere and are written against these
 names. Nothing here may be edited by a proof agent.
 
-§4.3, V1, the empty-row default: H1-H5, H3b with its first step
+§4.3, V1, the empty-row default: H1-H3, H3b with its first step
 `H3b_sourceOnly`, and the refutations H1-R and H3 (agents B and D). H4
-and H5 are unresolved and not scheduled for proof; they are stated over
-parameters standing for what has no model.
+and H5 are withdrawn in revision 5 (see the note at the end).
 -/
 import Effects.Model.Forcing
 
@@ -80,17 +79,16 @@ def H3b : Prop :=
     Pass (os.map (forceObl F)) (upd fill h b) →
     Pass (os.map (forceObl F)) (upd fill h emptyRow)
 
-/-- H4, **unresolved, not scheduled for proof**: the honest read-back
-leaves effect holes only in source positions. The read-back has no
-model; `HonestReadBack` is the parameter for its obligation lists. -/
-def H4 (HonestReadBack : List Obl → Prop) : Prop :=
-  ∀ os, HonestReadBack os → ∀ h, SourceOnly h os
-
-/-- H5, **unresolved, not scheduled for proof**: judging at defaults
-(every effect hole ⟨⟩) judges what is built (effect rows erased before
-Go). The built program's judgment has no model; `Built` is the
-parameter. -/
-def H5 (Built : List Obl → Prop) : Prop :=
-  ∀ os, Pass os (fun _ => emptyRow) ↔ Built os
+/-
+H4 and H5 are withdrawn (dossier revision 5; statements round 2,
+docs/plans/2026-12-11-effects-statements-round2.md §3.3, §4.4, decision
+6). H4 (the honest read-back leaves effect holes only in source
+positions) was observed false on the corpus (step 0A (c)); W3 over the
+corpus data replaces it (Effects.Statements.Written). H5 (`Pass os ∅ ↔
+Built os`) is replaced by H5a-H5d, H5c-rec and H5-types
+(Effects.Statements.Built): what holds is that the judgment and the
+build read one substitution up to erasure, not an iff with a built
+judgment.
+-/
 
 end Effects

@@ -16,7 +16,11 @@ namespace Effects
 
 /-- Each forced C tail, a hole of P_in, becomes a copy of its source R
 tail: forced hole `f` renamed to source hole `s` for each `(f, s)` in
-`F` (the first pair for `f`). -/
+`F` (the first pair for `f`). This is exact only for a bare-hole image:
+the code binds the forced tail to its source's whole input image,
+labels included (Complete.purs:110-116), so in general forcing is the
+row substitution `substObl` (Effects.Model.ForcedRows; round 2 B2, with
+B2-R refuting the renaming). -/
 def forceTail (F : List (Nat × Nat)) : HTail → HTail
   | .hole n => .hole ((F.lookup n).getD n)
   | t => t

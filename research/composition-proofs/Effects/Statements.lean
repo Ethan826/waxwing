@@ -7,7 +7,10 @@ approved by the owner 2026-11-30): every definition the statements use
 elsewhere and are written against these names; nothing in this file,
 Effects/Model or Effects/Statements may be edited by a proof agent. A
 statement believed false is reported to the owner with a
-counterexample, never changed.
+counterexample, never changed. Revision 5 (statements round 2, approved
+2026-12-11, docs/plans/2026-12-11-effects-statements-round2.md) adds
+B1-B4 (Bridges), W1-W3 (Written) and H5a to H5-types (Built), and
+withdraws H4 and H5.
 -/
 import Effects.Statements.Marks
 import Effects.Statements.Rows
@@ -15,3 +18,6 @@ import Effects.Statements.Types
 import Effects.Statements.Consume
 import Effects.Statements.Defaults
 import Effects.Statements.Joint
+import Effects.Statements.Bridges
+import Effects.Statements.Written
+import Effects.Statements.Built

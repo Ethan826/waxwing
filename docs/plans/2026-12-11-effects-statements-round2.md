@@ -1,5 +1,11 @@
 # Effects proof dossier: statements round 2, approved (bridges, target-position default, H5)
 
+**Amendments (2026-12-12, owner approval):** a faithfulness review of
+the Lean interface refuted H5b, H5c_rec and B2b as approved, each by a
+compiling counterexample; each gained a hypothesis the code guarantees
+(each flexible variable listed once; no record tail bound as a type;
+results tied to the forcing, `ResultsForced`). `ProblemR.obls` was dropped.
+
 **Status:** statements APPROVED by the owner on 2026-12-11 (approval 1 of 2 for
 this round), with the twelve decisions in §4.5 as recommended. Nothing here is
 proved yet. Owner rulings: soundness is proved as early as possible; guarantees
@@ -261,7 +267,11 @@ Statements (derived):
   def B2a : Prop := ∀ pr P ms os, WellForced pr P →
     oblsOf (pseudo pr P) ms = some os →
     oblsOf (complete pr P) ms = some (os.map (substObl (sigma pr P)))
-  def B2b : Prop := ∀ pr P ms os, WellForced pr P → placed pr ms = true →
+  -- (amended 2026-12-12, owner approval after the faithfulness review:
+  -- results tied to the forcing; closes the counterexample of a result
+  -- copy whose R tail is not its forced C tail's source)
+  def B2b : Prop := ∀ pr P ms os, ResultsForced pr →
+    WellForced pr P → placed pr ms = true →
   InstallOwned ms →
     oblsOf (pseudo pr P) ms = some os → ForcedOK' (sigma pr P) os
   def B2c : Prop := ∀ Σ os, (Σ.map (·.1)).Nodup → Bare Σ →
@@ -733,7 +743,11 @@ Model extension:
   settleRT
   -- H5b (derived, small). The witness, read back, is the completed package's
   erasure.
-  def H5b : Prop := ∀ pr P v s, (v, s) ∈ pr.flex → FlexSortsApart pr P →
+  -- (amended 2026-12-12, owner approval: each flexible variable listed
+  -- once, as the code's Map guarantees; closes [(0,type),(0,row)] on the
+  -- empty package and settles F8)
+  def H5b : Prop := ∀ pr P v s, (pr.flex.map (·.1)).Nodup →
+    (v, s) ∈ pr.flex → FlexSortsApart pr P →
     (witnessSub pr (complete pr P) v).map (readB s) = eraseSub (complete pr P) v
   -- H5c (derived, medium). Erasure commutes with reading a recorded type
   through a package
@@ -751,7 +765,11 @@ Model extension:
   -- tail order. They agree only when no label occurs twice, so that is a
   hypothesis;
   -- a duplicate-label case goes into the records differential.
-  def H5c_rec : Prop := ∀ P fields tails r, underRec P fields tails = some r →
+  -- (amended 2026-12-12, owner approval: the tail half of I3 (b)
+  -- wrongSort; closes key 0 bound both to Int and to {5: Int})
+  def H5c_rec : Prop := ∀ P fields tails r,
+    (∀ v, MVarT.flex v ∈ tails → (P.types.lookup v).isNone = true) →
+    underRec P fields tails = some r →
     LabelsDisjoint P fields tails →
     substRT (eraseSub P) (.record (isort (fields.map fun f => (f.1, eraseM
     f.2))) (isort (tails as TVar)))

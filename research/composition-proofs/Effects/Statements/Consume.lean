@@ -112,8 +112,10 @@ def R4At (R Edge : Lab → Lab → Prop) (s ρ : ERow) : Prop :=
     (SubB keyW R Edge s ρ ↔ Eqv keyW R s ρ ∧ EdgesHold keyW Edge s ρ)
 
 /-- The site instances' hypotheses: both rows keyed and, for a reading
-of arguments, every label's arguments well keyed (from I3 (j), which
-is not proved: dossier §8). -/
+of arguments, every label's arguments well keyed. I3 (j) alone gives
+this only for labels inside package images; for every row an
+obligation reads it is B1 (Effects.Statements.Bridges: I3 (j), record
+check 3 and every E9), statements round 2 §1.1. -/
 def R6Hyp (arguments : Bool) (s ρ : ERow) : Prop :=
   WellKeyed keyW s ∧ WellKeyed keyW ρ ∧
   (arguments = true →
