@@ -7,7 +7,9 @@ rows by R1-per on `RA` (from the induction hypothesis on the left
 row's argument types) and on `RM` (from `sameTerm`). Handler types need
 no case split on ownership: E1 compares R by `RA` and the clause rows
 (rule J) by `RM`, an equivalence on all keyed rows, so the three mixed
-ownership transitivity cases are `rm_trans`.
+ownership transitivity cases are `rm_trans`. Records pass the laws to
+their field types in sorted order (equal sorted labels and tails are
+plain equalities).
 -/
 import Effects.Proofs.Types.Laws
 
@@ -110,6 +112,40 @@ theorem good_handler {e : ERef} {as : List Ty} {mk : Term} {inf : ERow}
       p2_refl_of fun p hp => (ha p hp).refl (hw.1.1.2 p hp), same_refl _,
       ra_refl hi hw.1.2, rm_refl (wk_clauseRow hw.1.2 hw.2)⟩
 
+/-- A member of a record's sorted field types is some field's type. -/
+theorem mem_sorted_snd {fs : List (Nat × Ty)} {p : Ty}
+    (h : p ∈ (sortFields fs).map (·.2)) : ∃ f ∈ fs, f.2 = p := by
+  obtain ⟨f, hf, rfl⟩ := List.mem_map.mp h
+  exact ⟨f, (BuiltH.isort_perm _ fs).mem_iff.mp hf, rfl⟩
+
+/-- `wkFields` is `WellKeyedTy` on every field's type. -/
+theorem wkFields_iff : ∀ fs : List (Nat × Ty),
+    wkFields fs = true ↔ ∀ f ∈ fs, WellKeyedTy f.2
+  | [] => by simp [wkFields]
+  | (l, t) :: fs => by simp [wkFields, wkField, wkFields_iff fs, WellKeyedTy]
+
+/-- D3's laws at a record, from its field types. -/
+theorem good_record {fs : List (Nat × Ty)} {ts : List TVar}
+    (hf : ∀ f ∈ fs, Good f.2) : Good (.record fs ts) := by
+  have hg : ∀ p ∈ (sortFields fs).map (·.2), Good p := fun p hp => by
+    obtain ⟨f, hm, rfl⟩ := mem_sorted_snd hp
+    exact hf f hm
+  refine ⟨fun q hq => ?_, fun q s hq hs => ?_, fun hw => ?_⟩
+  · obtain ⟨fs', ts', rfl⟩ := record_inv hq
+    obtain ⟨h1, h2, h3⟩ := (tyEq_record ..).mp hq
+    exact (tyEq_record ..).mpr ⟨h1.symm, h2.symm,
+      p2_symm_of (fun p hp q => (hg p hp).symm q) h3⟩
+  · obtain ⟨fs', ts', rfl⟩ := record_inv hq
+    obtain ⟨fs'', ts'', rfl⟩ := record_inv hs
+    obtain ⟨h1, h2, h3⟩ := (tyEq_record ..).mp hq
+    obtain ⟨k1, k2, k3⟩ := (tyEq_record ..).mp hs
+    exact (tyEq_record ..).mpr ⟨h1.trans k1, h2.trans k2,
+      p2_trans_of (fun p hp q r => (hg p hp).trans q r) h3 k3⟩
+  · simp only [WellKeyedTy, wkTy, wkFields_iff] at hw
+    refine (tyEq_record ..).mpr ⟨rfl, rfl, p2_refl_of fun p hp => ?_⟩
+    obtain ⟨f, hm, rfl⟩ := mem_sorted_snd hp
+    exact (hg _ hp).refl (hw f hm)
+
 /-- D3's laws at every type smaller than `n`, by induction on `n`: each
 constructor's parts, and every argument of a label of its rows, are
 smaller than it. -/
@@ -134,6 +170,9 @@ theorem good_lt : ∀ (n : Nat) (p : Ty), tsz p < n → Good p
       refine good_handler (fun q hq => ih q ?_) (row inf ?_)
       · have := tsz_le hq; simp only [tsz]; omega
       · simp only [tsz]; omega
+    | record fs ts =>
+      refine good_record fun f hf => ih f.2 ?_
+      have := fsz_le hf; simp only [tsz]; omega
 
 /-- D3's laws at every type. -/
 theorem good (p : Ty) : Good p := good_lt (tsz p + 1) p (Nat.lt_succ_self _)

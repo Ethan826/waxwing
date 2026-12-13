@@ -15,7 +15,8 @@ open RowsB
 def starRow : ERow := ⟨[⟨.fail, [.var (.rigid 0)], .n⟩], .closed⟩
 
 /-- No type is E1-equal to `starArg`, on either side: any partner is an
-arrow, and its row check needs `starRow` keyed. -/
+arrow (a record, like the other non-arrows, is related only to a
+record), and its row check needs `starRow` keyed. -/
 theorem starArg_unrelated (q : Ty) : ¬ TyEq starArg q ∧ ¬ TyEq q starArg := by
   have hw : ¬ WellKeyed keyW starRow := by decide
   refine ⟨fun h => ?_, fun h => ?_⟩
@@ -28,6 +29,7 @@ theorem starArg_unrelated (q : Ty) : ¬ TyEq starArg q ∧ ¬ TyEq q starArg := 
     | data t as rs => obtain ⟨_, _, _, h'⟩ := data_inv h; cases h'
     | handler e as mk inf cl =>
       obtain ⟨_, _, _, _, _, h'⟩ := handler_inv h; cases h'
+    | record fs ts => obtain ⟨_, _, h'⟩ := record_inv h; cases h'
 
 /-- A label whose only argument is `starArg` is R_noMarks-related to no
 label, on either side. -/

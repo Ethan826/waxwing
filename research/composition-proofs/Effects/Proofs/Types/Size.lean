@@ -18,7 +18,19 @@ def tsz (x : Ty) : Nat :=
   | .arrow p e r => tsz p + rsz e + tsz r + 1
   | .data _ as rs => tszs as + rszs rs + 1
   | .handler _ as _ inf cl => tszs as + rsz inf + osz cl + 1
+  | .record fs _ => fszs fs + 1
 termination_by structural x
+/-- The sizes of a record's field types, summed. -/
+def fszs (fs : List (Nat × Ty)) : Nat :=
+  match fs with
+  | [] => 0
+  | f :: rest => fsz f + fszs rest
+termination_by structural fs
+/-- A field's size: its type's. -/
+def fsz (f : Nat × Ty) : Nat :=
+  match f with
+  | (_, t) => tsz t
+termination_by structural f
 /-- The sizes of a list of types, summed. -/
 def tszs (xs : List Ty) : Nat :=
   match xs with
@@ -78,6 +90,14 @@ theorem lsz_le : ∀ {ls : List Lab} {a : Lab}, a ∈ ls → lsz a ≤ lszs ls
     rcases List.mem_cons.mp h with rfl | h
     · omega
     · have := lsz_le h; omega
+
+/-- A field of a record is no larger than its fields. -/
+theorem fsz_le : ∀ {fs : List (Nat × Ty)} {f : Nat × Ty}, f ∈ fs → tsz f.2 ≤ fszs fs
+  | (l, t) :: gs, f, h => by
+    simp only [fszs, fsz]
+    rcases List.mem_cons.mp h with rfl | h
+    · simp
+    · have := fsz_le h; omega
 
 /-- An argument of a label of a row is no larger than the row. -/
 theorem tsz_le_row {x : ERow} {a : Lab} {p : Ty} (ha : a ∈ x.labels)

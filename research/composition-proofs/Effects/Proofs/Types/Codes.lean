@@ -1,17 +1,54 @@
 /-
 Agent C's proofs for the effect-validator proof dossier (revision 3.3):
 K1, K2, K3 (the code's checks against the dossier's relations), and
-D1, D2, D4 (Definition 4.1's readings), none of which needs D3.
+D1, D2, D4 (Definition 4.1's readings), none of which needs D3; and N2
+(a record's head), which K1's record case uses.
 -/
 import Effects.Proofs.Types.Shape
+import Effects.Statements.Records
+
+namespace Effects.TypesC
+
+/-- Sorting fields by label and then taking labels is sorting the
+labels (`natLe` is the label order `sortFields` uses). -/
+theorem sortFields_labels (fs : List (Nat × Ty)) :
+    (sortFields fs).map (·.1) = isort natLe (fs.map (·.1)) :=
+  BuiltH.isort_map _ natLe Prod.fst (fun _ _ => rfl) fs
+
+/-- E1-equal records have the same head: equal sorted tails have
+equal lengths, so both are closed or both are open, and closed ones
+have equal sorted labels. -/
+theorem head_record {fs fs' : List (Nat × Ty)} {ts ts' : List TVar}
+    (h : TyEq (.record fs ts) (.record fs' ts')) :
+    typeHead (.record fs ts) = typeHead (.record fs' ts') := by
+  obtain ⟨h1, h2, -⟩ := (tyEq_record ..).mp h
+  have hl := congrArg List.length h2
+  rw [(BuiltH.isort_perm _ ts).length_eq, (BuiltH.isort_perm _ ts').length_eq] at hl
+  rw [sortFields_labels, sortFields_labels] at h1
+  cases ts with
+  | nil =>
+    cases ts' with
+    | nil => show some _ = some _; rw [h1]
+    | cons _ _ => exact absurd hl (Nat.succ_ne_zero _).symm
+  | cons _ _ =>
+    cases ts' with
+    | nil => exact absurd hl (Nat.succ_ne_zero _)
+    | cons _ _ => rfl
+
+end Effects.TypesC
 
 namespace Effects
 
 open RowsB TypesC
 
-/-- K1: E1-equal types have the same head (bases and data by name, the
-rest headless); so labels with the same effect and E1-equal arguments
-have the same key (for `Fail`, the first payloads' heads agree). -/
+/-- N2: a closed record's head is its labels sorted, duplicates kept;
+a record with a tail has none. Both hold by `typeHead`'s definition. -/
+theorem N2_holds : N2 := ⟨fun _ => rfl, fun _ _ _ => rfl⟩
+
+/-- K1: E1-equal types have the same head (bases and data by name,
+closed records by sorted labels, the rest headless); so labels with
+the same effect and E1-equal arguments have the same key (for `Fail`,
+the first payloads' heads agree). -/
 theorem K1_holds : K1 := by
   have hd : ∀ p q : Ty, TyEq p q → typeHead p = typeHead q := by
     intro p q h
@@ -28,6 +65,9 @@ theorem K1_holds : K1 := by
     | handler e as mk inf cl =>
       obtain ⟨_, _, _, _, _, rfl⟩ := handler_inv h
       rfl
+    | record fs ts =>
+      obtain ⟨_, _, rfl⟩ := record_inv h
+      exact head_record h
   refine ⟨hd, ?_⟩
   intro a b hr ha
   obtain ⟨ra, as, ma⟩ := a

@@ -4,9 +4,11 @@ the shape of E1. Every row check of `tyEqB` is a RowEqual over
 arguments (`RA`), over marks (`RM`), or both (R1-conj), and each
 constructor of `TyEq` unfolds to its parts. A handler pair is, with no
 case split, head, arguments, mark, `RA` on R and `RM` on the clause
-rows (rule J).
+rows (rule J). A record pair is its sorted labels, its sorted tails and
+E1 on its sorted field types, position by position.
 -/
 import Effects.Proofs.Types.Bridge
+import Effects.Proofs.Built.Sort
 
 namespace Effects.TypesC
 
@@ -162,5 +164,45 @@ theorem design_handler (e e' : ERef) (as as' : List Ty) (mk mk' : Term)
         RM (clauseRow inf cl) (clauseRow inf' cl') := by
   simp only [DesignEq, designB, Bool.and_eq_true, decide_eq_true_iff,
     SameTerm, rowEqW_noMarks, rowEqW_bareEq, clauseRow, and_assoc]
+
+/-- Each field's comparison closure is `tyEqB` of its type. -/
+theorem fieldsC_eq : ∀ fs : List (Nat × Ty),
+    fieldsC fs = fs.map fun f => (f.1, tyEqB f.2)
+  | [] => by simp [fieldsC]
+  | (l, t) :: rest => by simp [fieldsC, fieldC, fieldsC_eq rest]
+
+/-- Comparing fields' types position by position is `tysEqB` on the
+field types (both truncate to the shorter list). -/
+theorem zipWith_fields : ∀ L R : List (Nat × Ty),
+    (List.zipWith (fun a b => tyEqB a.2 b.2) L R).all id =
+      tysEqB (L.map (·.2)) (R.map (·.2))
+  | [], _ => by simp [tysEqB]
+  | _ :: _, [] => by simp [tysEqB]
+  | a :: L, b :: R => by simp [tysEqB, zipWith_fields L R]
+
+/-- A record is E1-equal only to a record. -/
+theorem record_inv {fs : List (Nat × Ty)} {ts : List TVar} {q : Ty}
+    (h : TyEq (.record fs ts) q) : ∃ fs' ts', q = .record fs' ts' := by
+  cases q <;> simp [TyEq, tyEqB] at h ⊢
+
+/-- Records: equal sorted label lists, equal sorted tails, and E1 on
+the field types in sorted order, position by position. -/
+theorem tyEq_record (fs fs' : List (Nat × Ty)) (ts ts' : List TVar) :
+    TyEq (.record fs ts) (.record fs' ts') ↔
+      (sortFields fs).map (·.1) = (sortFields fs').map (·.1) ∧
+        isort tvarLe ts = isort tvarLe ts' ∧
+        Pairwise2 TyEq ((sortFields fs).map (·.2)) ((sortFields fs').map (·.2)) := by
+  have hm := BuiltH.sortFields_map (fun f : Nat × Ty => (f.1, tyEqB f.2)) (fun _ => rfl) fs
+  simp only [TyEq, tyEqB, fieldsC_eq, ← hm, Bool.and_eq_true, beq_iff_eq]
+  rw [← tysEqB_iff]
+  simp only [List.map_map, Function.comp_def, List.zipWith_map_left]
+  rw [zipWith_fields]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    refine ⟨h1, h2, ?_, h3⟩
+    have := congrArg List.length h1
+    simpa using this
+  · rintro ⟨h1, h2, -, h3⟩
+    exact ⟨⟨h1, h2⟩, h3⟩
 
 end Effects.TypesC
