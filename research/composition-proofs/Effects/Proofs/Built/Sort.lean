@@ -62,6 +62,24 @@ theorem isort_sorted (le : α → α → Bool)
   | a :: rest =>
     insert_sorted le total trans a _ (isort_sorted le total trans rest)
 
+/-- `isort` leaves a list that is already sorted as it is. -/
+theorem isort_of_sorted (le : α → α → Bool) :
+    ∀ l : List α, l.Pairwise (fun x y => le x y = true) → isort le l = l
+  | [], _ => rfl
+  | a :: rest, h => by
+    have hr := List.pairwise_cons.1 h
+    simp only [isort, isort_of_sorted le rest hr.2]
+    cases rest with
+    | nil => rfl
+    | cons b bs => simp [isort.insert, hr.1 b List.mem_cons_self]
+
+/-- `isort` is idempotent for a total and transitive order. -/
+theorem isort_isort (le : α → α → Bool)
+    (total : ∀ a b, le a b = false → le b a = true)
+    (trans : ∀ a b c, le a b = true → le b c = true → le a c = true) (l : List α) :
+    isort le (isort le l) = isort le l :=
+  isort_of_sorted le _ (isort_sorted le total trans l)
+
 /-- Inserting commutes with a map `f` that keeps the order. -/
 theorem insert_map (le : α → α → Bool) (le' : β → β → Bool) (f : α → β)
     (hf : ∀ a b, le' (f a) (f b) = le a b) (a : α) :
@@ -161,6 +179,15 @@ theorem sortFields_map {γ : Type} (f : Nat × β → Nat × γ)
     (hf : ∀ a, (f a).1 = a.1) (l : List (Nat × β)) :
     (sortFields l).map f = sortFields (l.map f) :=
   isort_map _ _ f (fun a b => by simp [hf]) l
+
+/-- `sortFields` is idempotent. -/
+theorem sortFields_sortFields (l : List (Nat × β)) :
+    sortFields (sortFields l) = sortFields l :=
+  isort_isort (keyLe (β := β)) keyLe_total keyLe_trans l
+
+/-- `isort tvarLe` is idempotent. -/
+theorem tvar_isort_isort (l : List TVar) : isort tvarLe (isort tvarLe l) = isort tvarLe l :=
+  isort_isort tvarLe tvarLe_total tvarLe_trans l
 
 /-- `sortFields` returns a list sorted by label. -/
 theorem sortFields_sorted (l : List (Nat × β)) :

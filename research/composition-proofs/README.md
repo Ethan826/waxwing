@@ -160,10 +160,10 @@ machine, before that widening, took 70 s wall and about 190 s CPU.
 | Effects/Proofs/Built/Lists.lean | effects round 2 §3.2: list facts | `mapM_eq_some`, `mapM_of_isSome`, `flatMap_perm_left`, `filterMap_of_isSome` |
 | Effects/Proofs/Built/Settle.lean | effects round 2 §3.2: H5a, H5d | `erase_mapTy`, `erase_settleTy`, `erase_settleRec`, `filter_isort`, `H5a_holds`, `H5d_holds` |
 | Effects/Proofs/Built/Witness.lean | effects round 2 §3.2: H5b | `readB_bindingOf`, `complete_eraseSub_isSome`, `witness_readB`, `H5b_holds` |
-| Effects/Proofs/Built/Under.lean | effects round 2 §3.2: H5c | `canonical_eraseTy`, `subst_eraseM`, `H5c_holds` |
-| Effects/Proofs/Built/Record.lean | effects round 2 §3.2: H5c-rec | `rowOf_tail`, `substFields_of_isSome`, `H5c_rec_holds` |
+| Effects/Proofs/Built/Under.lean | effects round 2 §3.2, records N1: H5c, H5c-rec | `subst_eraseM`, `nodeOK_of`, `H5c_holds`, `H5c_rec_holds` |
+| Effects/Proofs/Built/Record.lean | effects round 2 §3.2, records N1: H5c's record case at one node | `canonical_eraseTy`, `rowOf_tail`, `NodeOK`, `rec_case` |
 | Effects/Proofs/Built/Types.lean | effects round 2 §3.2: H5-types | `subst_eraseM_congr`, `lookup_sortOf`, `H5_types_holds` |
-| Effects/Proofs/Controls/Built.lean | effects round 2 §3.2: non-vacuity | `H5b_inhabited`, `H5c_inhabited`, `H5c_rec_inhabited`, `H5c_rec_inhabited_splice`, `H5_types_inhabited` |
+| Effects/Proofs/Controls/Built.lean | effects round 2 §3.2: non-vacuity | `H5b_inhabited`, `H5c_inhabited`, `H5c_rec_inhabited`, `H5c_rec_inhabited_splice`, `H5_types_inhabited`, `H5c_inhabited_inner`, `H5_types_inhabited_inner` |
 
 ## Assumption dependencies (axioms.out)
 

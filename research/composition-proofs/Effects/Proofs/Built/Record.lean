@@ -1,15 +1,16 @@
 /-
 H5 proofs for the effect-validator proof dossier (statements round 2,
-Part 3): H5c-rec. A recorded record read through a package, then erased,
-is Candidate's substitution of the erased record. The two sides splice
-the tails' fields in different orders (recorded order against sorted
-tail order), and both then sort. Both results are sorted permutations
-of one list, and with no label twice (`LabelsDisjoint`) they are equal;
-the tails are sorted permutations of one list under an antisymmetric
-order, so they are equal too.
+Part 3; records round 3, N1): the record case of H5c, at one node, given
+H5c for the node's own fields. A recorded record read through a package,
+then erased, is Candidate's substitution of the erased record. The two
+sides splice the tails' fields in different orders (recorded order
+against sorted tail order), and both then sort. Both results are sorted
+permutations of one list, and with no label twice at the node they are
+equal; the tails are sorted permutations of one list under an
+antisymmetric order, so they are equal too. The induction over depth
+that supplies the fields' case is in Effects.Proofs.Built.Under.
 -/
 import Effects.Proofs.Built.Settle
-import Effects.Proofs.Built.Under
 import Effects.Proofs.Built.Lists
 
 namespace Effects
@@ -29,6 +30,78 @@ def rowRead (σ : Nat → Option RT) (t : TVar) : List (Nat × RT) × List TVar 
 
 /-- The empty record row, a default for reading results back. -/
 def emptyRec : RecRow := ⟨[], []⟩
+
+/-- `canonFields` makes each field's type canonical, labels kept. -/
+theorem canonFields_eq : ∀ fs : List (Nat × RT),
+    canonFields fs = fs.map fun f => (f.1, canonicalRT f.2)
+  | [] => by simp [canonFields]
+  | (l, t) :: rest => by simp [canonFields, canonField, canonFields_eq rest]
+
+/-- Making sorted fields canonical is sorting the canonical fields. -/
+theorem canonFields_sort (l : List (Nat × RT)) :
+    canonFields (sortFields l) = sortFields (canonFields l) := by
+  rw [canonFields_eq, canonFields_eq]
+  exact sortFields_map (fun f => (f.1, canonicalRT f.2)) (fun _ => rfl) l
+
+mutual
+/-- An erased package type is canonical already: its records' fields
+and tails are sorted, at every depth. -/
+theorem canonical_eraseTy {T : Type} (x : TyG T) : canonicalRT (eraseTy x) = eraseTy x :=
+  match x with
+  | .base _ => by simp [eraseTy, canonicalRT]
+  | .var _ => by simp [eraseTy, canonicalRT]
+  | .arrow p _ r => by simp [eraseTy, canonicalRT, canonical_eraseTy p, canonical_eraseTy r]
+  | .data _ as rs => by
+    simp only [eraseTy]
+    split <;> simp [canonicalRT, canonical_eraseTys as]
+  | .handler _ as _ _ _ => by simp [eraseTy, canonicalRT, canonical_eraseTys as]
+  | .record fs ts => by
+    simp only [eraseTy, canonicalRT, canonFields_sort, canonical_eraseFields fs,
+      sortFields_sortFields, tvar_isort_isort]
+termination_by structural x
+/-- `canonical_eraseTy` on each field. -/
+theorem canonical_eraseFields {T : Type} (fs : List (Nat × TyG T)) :
+    canonFields (eraseFields fs) = eraseFields fs :=
+  match fs with
+  | [] => by simp [eraseFields, canonFields]
+  | f :: rest => by
+    simp [eraseFields, canonFields, canonical_eraseField f, canonical_eraseFields rest]
+termination_by structural fs
+/-- `canonical_eraseTy` on one field. -/
+theorem canonical_eraseField {T : Type} (f : Nat × TyG T) :
+    canonField (eraseField f) = eraseField f :=
+  match f with
+  | (_, t) => by simp [eraseField, canonField, canonical_eraseTy t]
+termination_by structural f
+/-- `canonical_eraseTy` on a list. -/
+theorem canonical_eraseTys {T : Type} (xs : List (TyG T)) :
+    canonicalRTs (eraseTys xs) = eraseTys xs :=
+  match xs with
+  | [] => by simp [eraseTys, canonicalRTs]
+  | p :: ps => by simp [eraseTys, canonicalRTs, canonical_eraseTy p, canonical_eraseTys ps]
+termination_by structural xs
+end
+
+/-- `eraseMFields` erases each field's type, labels kept. -/
+theorem eraseMFields_eq : ∀ fs : List (Nat × MTy),
+    eraseMFields fs = fs.map fun f => (f.1, eraseM f.2)
+  | [] => by simp [eraseMFields]
+  | (l, t) :: rest => by simp [eraseMFields, eraseMField, eraseMFields_eq rest]
+
+/-- `underFields` reads each field's type, as a `mapM`. -/
+theorem underFields_eq (P : Pkg) : ∀ fs : List (Nat × MTy),
+    underFields P fs = fs.mapM fun f => (underTy P f.2).map fun t => (f.1, t)
+  | [] => by simp [underFields]
+  | (l, t) :: rest => by
+    rw [List.mapM_cons, underFields, underFields_eq P rest]
+    simp only [underField]
+
+/-- What a record node must satisfy for H5c (records N1): no label
+twice among its own fields and its tails' images' fields, and no
+flexible tail bound in the types map. -/
+def NodeOK (P : Pkg) (n : List (Nat × MTy) × List MVarT) : Prop :=
+  (n.1.map (·.1) ++ (n.2.filterMap (tailUnder P)).flatMap fun r => r.fields.map (·.1)).Nodup
+    ∧ ∀ v ∈ n.2.filterMap MVarT.flexOf, (P.types.lookup v).isNone = true
 
 /-- `substFields` succeeds as a `map` when every field's type does. -/
 theorem substFields_of_isSome (σ : Nat → Option RT) :
@@ -66,20 +139,26 @@ theorem rowOf_tail (P : Pkg) (mt : MVarT) (rr : RecRow)
     simp only [tailUnder] at h
     cases e : P.types.lookup v with
     | some _ => simp [e] at hn
-    | none => simp [mvarAsT, rowOfRT, eraseSub, e, h, eraseRec_eq, parts]; rfl
+    | none =>
+      simp [mvarAsT, rowOfRT, eraseSub, e, h, eraseRec, RecRow.ty, eraseTy, parts,
+        eraseFields_eq]
+      rfl
 
-/-- H5c-rec, with the hypotheses named. -/
-theorem H5c_rec_holds' (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVarT)
-    (r : RecRow)
-    (hT : ∀ v, MVarT.flex v ∈ tails → (P.types.lookup v).isNone = true)
-    (hU : underRec P fields tails = some r) (hD : LabelsDisjoint P fields tails) :
-    substRT (eraseSub P)
-        (.record (sortFields (fields.map fun f => (f.1, eraseM f.2)))
-          (isort tvarLe (tails.map mvarAsT))) =
-      some (eraseRec r) := by
-  -- Read the hypothesis `underRec … = some r` as two total maps.
+/-- H5c's record case at one node: given H5c for each of the node's own
+fields and the node's N1 conditions, H5c holds at the node. -/
+theorem rec_case (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVarT) (x : HTy)
+    (hIH : ∀ f ∈ fields, ∀ y, underTy P f.2 = some y →
+      substRT (eraseSub P) (eraseM f.2) = some (eraseTy y))
+    (hN : NodeOK P (fields, tails))
+    (hU : underTy P (.record fields tails) = some x) :
+    substRT (eraseSub P) (eraseM (.record fields tails)) = some (eraseTy x) := by
+  have hT : ∀ v, MVarT.flex v ∈ tails → (P.types.lookup v).isNone = true :=
+    fun v hv => hN.2 v (List.mem_filterMap.2 ⟨_, hv, rfl⟩)
+  have hD := hN.1
+  rw [underTy, underFields_eq] at hU
+  -- Read the hypothesis `underTy … = some x` as two total maps.
   cases hown : fields.mapM (fun f => (underTy P f.2).map fun t => (f.1, t)) <;>
-    cases hspl : tails.mapM (tailUnder P) <;> simp [underRec, hown, hspl] at hU
+    cases hspl : tails.mapM (tailUnder P) <;> simp [hown, hspl] at hU
   rename_i own spl
   subst hU
   let UT : Nat × MTy → HTy := fun f => (underTy P f.2).getD (.base .int)
@@ -102,7 +181,7 @@ theorem H5c_rec_holds' (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVar
       (substRT (eraseSub P) g.2).isSome := by
     intro g hg
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 ((isort_perm _ _).mem_iff.1 hg)
-    rw [subst_eraseM P f.2 _ (hUT f hf)]; rfl
+    rw [hIH f hf _ (hUT f hf)]; rfl
   have h1 : substFields (eraseSub P) (sortFields (fields.map fun f => (f.1, eraseM f.2))) =
       some (sortFields (own.map eraseF)) := by
     rw [substFields_of_isSome _ hM,
@@ -112,7 +191,7 @@ theorem H5c_rec_holds' (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVar
     simp only [List.map_map]
     apply List.map_congr_left
     intro f hf
-    simp [eraseF, subst_eraseM P f.2 _ (hUT f hf)]
+    simp [eraseF, hIH f hf _ (hUT f hf)]
   -- The tails.
   have hR : ∀ mt ∈ tails, rowOfRT (eraseSub P) (mvarAsT mt) = some (parts (ST mt)) :=
     fun mt hm => rowOf_tail P mt _ (fun v e => hT v (e ▸ hm)) (hST mt hm)
@@ -158,10 +237,11 @@ theorem H5c_rec_holds' (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVar
         (tails.filterMap (tailUnder P)).flatMap fun r => r.fields.map (·.1) := by
       simp [W, hfil, hownE, eraseF, List.map_flatMap, Function.comp_def]
     rw [this]; exact hD
+  rw [eraseM, eraseMFields_eq]
   simp only [substRT]
   rw [h1, h2]
   simp only [Option.bind_eq_bind, Option.bind_some, Option.pure_def, canonicalRT,
-    eraseRec_eq, Option.some.injEq, RT.record.injEq]
+    eraseTy, eraseFields_eq, Option.some.injEq, RT.record.injEq]
   rw [canonFields_of fun f hf => hcanon f (pF.mem_iff.1 hf)]
   constructor
   · apply fields_eq_of_perm _ (sortFields_sorted _) (sortFields_sorted _)
@@ -176,9 +256,5 @@ theorem H5c_rec_holds' (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVar
       ((isort_perm _ _).trans (isort_perm _ _)).symm) (tvar_sorted _) (tvar_sorted _)
 
 end BuiltH
-
-/-- H5c-rec holds: a recorded record read through the package, one
-level, erases to Candidate's substitution of the erased record. -/
-theorem H5c_rec_holds : H5c_rec := BuiltH.H5c_rec_holds'
 
 end Effects
