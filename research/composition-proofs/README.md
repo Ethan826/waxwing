@@ -27,16 +27,20 @@ toolchain lives in `~/.elan` (2.8 GB).
     lake env lean Composition/Axioms.lean        # axioms, as axioms.out
 
 Effects statements round 3 (records,
-docs/plans/2026-12-12-effects-statements-records.md, stage 2): the
-branch `records-interface` adds records to the effects model
-(Effects/Model), restates H5c, H5c-rec, H5-types and B1a, and adds the
-fast checker's definitions (Effects/Model/Index.lean) and statements
-(Effects/Statements/Index.lean, Records.lean). Its controls are in
-Effects/Statements/Controls/Records.lean, RecordsInhabited.lean and
-RecordsReview.lean; build them with `lake build Effects.Statements
-Effects.Statements.Controls.RecordsReview` (it imports the other two). Effects/Proofs does not
-build on this branch until the re-proofs land (H5 at depth first, then
-the others), so `lake build` fails there for now.
+docs/plans/2026-12-12-effects-statements-records.md) adds records to the
+effects model (Effects/Model), restates H5c, H5c-rec, H5-types and B1a,
+and adds the fast checker's definitions (Effects/Model/Index.lean) and
+statements (Effects/Statements/Index.lean, Records.lean). Every proof
+under Effects/Proofs was carried over to the records model. The owner's
+statements other than the restated ones keep their text; some helper
+lemmas gained the new record-tail argument of mapTy or foldTy, each
+where it repeats the model's own choice at that site (see each file's
+header). H5 at every depth is in Effects/Proofs/Built. The
+round's controls (Effects/Statements/Controls/Records.lean,
+RecordsInhabited.lean and RecordsReview.lean) are imported by
+Effects.lean, so `lake build` checks them; they are `decide` and `rfl`
+checks on concrete values, outside the gate's theorem list. The fast
+checker's statements (IDX0-IDX3, CC, CH) are not yet proved.
 
 A clean `lake build` reports no errors and no warnings. No file uses
 `sorry`, `admit`, `native_decide` or a declared `axiom` (`grep -rn`).
