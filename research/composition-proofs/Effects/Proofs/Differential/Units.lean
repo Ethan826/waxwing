@@ -8,8 +8,10 @@ import Effects.Proofs.Differential.Units.RowEqual
 import Effects.Proofs.Differential.Units.Types
 import Effects.Proofs.Differential.Units.Consume_0
 import Effects.Proofs.Differential.Units.Consume_1
+import Effects.Proofs.Differential.Units.Consume_2
 import Effects.Proofs.Differential.Units.Framed_0
 import Effects.Proofs.Differential.Units.Framed_1
+import Effects.Proofs.Differential.Units.WellKeyed
 
 set_option maxRecDepth 100000
 

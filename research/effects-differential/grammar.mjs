@@ -6,6 +6,7 @@
 //   type  { base: 'Int' | 'Bool' | 'Unit' } | { data: 0, args: [type] }
 //         | { rigid: 0 } | { arrow: [type, row, type] }
 //         | { handler: label, inference: row, clauses: row | null }
+//         | { record: [[label, type]], tails: [tail] }  (amendment N8)
 //   label { effect: 0 | 'Console' | 'Fail', args: [type], mark: term }
 //   row   { labels: [label], tail: null | 0 }
 // and `{ slot: name }` anywhere, a named hole that only lean.mjs
@@ -139,3 +140,107 @@ export const sites = ['atCall', 'atPerform', 'atApply', 'atPipe',
 /** One site per distinct reading of Sites.lean `siteReading`. */
 export const representativeSites = ['atCall', 'atDefer', 'installR',
   'clauseIntoC', 'atInstalledC']
+
+// Amendment N8 (units.mjs), records: a record type is
+//   { record: [[field label, type]], tails: [{ rigid: k } | { hole: n }] }
+// with field labels among `fieldLabels`, fields and tails in the order
+// written. A record tail is a declared row rigid (`RigidVar k`) or a
+// record-row hole (Hole.purs `holeVar n`). A type may also be
+// `{ hole: n }`, the type hole `holeVar n` (amendment N8a).
+
+/** The record field labels, in the code's String order; lean.mjs
+ * numbers a label by its index here (X25). */
+export const fieldLabels = ['a', 'b', 'c']
+
+const record = (fields, tails = []) => ({ record: fields, tails })
+const rigidTail = k => ({ rigid: k })
+const holeTail = n => ({ hole: n })
+const arrowOf = row => ({ arrow: [unit, row, unit] })
+const nothing = closed([])
+const oneE0 = mark => closed([kinds.e0(mark)])
+
+const holeType = n => ({ hole: n })
+// Amendment N8a: a type hole inside an arrow field, as its parameter
+// (holes 0 and 1) or its result.
+const holeArrows = [
+  record([['a', { arrow: [holeType(0), nothing, unit] }]]),
+  record([['a', { arrow: [unit, oneE0('N'), holeType(0)] }]]),
+  record([['a', { arrow: [holeType(1), nothing, unit] }]])
+]
+
+/** R: record types for `samePTy` (32): empty, closed, open, duplicate
+ * labels, fields and tails out of order, nested to three levels, arrow
+ * fields with a closed or labeled row, hole tails, Int (a non-record
+ * against every record), and N8a's type holes in arrow fields. */
+export const recordTypes = [
+  record([]),
+  record([['a', int]]),
+  record([['a', bool]]),
+  record([['b', int]]),
+  record([['a', int], ['b', bool]]),
+  record([['b', bool], ['a', int]]),
+  record([['a', int], ['a', bool]]),
+  record([['a', bool], ['a', int]]),
+  record([['a', int]], [rigidTail(0)]),
+  record([['a', int]], [rigidTail(1)]),
+  record([['a', int]], [rigidTail(0), rigidTail(1)]),
+  record([['a', int]], [rigidTail(1), rigidTail(0)]),
+  record([], [rigidTail(0)]),
+  record([['a', int]], [holeTail(0)]),
+  record([['a', int]], [rigidTail(0), holeTail(0)]),
+  record([['a', int]], [holeTail(0), rigidTail(0)]),
+  record([['a', record([['b', int]])]]),
+  record([['a', record([['b', bool]])]]),
+  record([['a', record([['b', record([['c', int]])]])]]),
+  record([['a', record([['b', record([['c', bool]])]])]]),
+  record([['a', record([['b', record([['c', int], ['a', int]])]])]]),
+  record([['a', record([['b', record([['a', int], ['c', int]])]])]]),
+  record([['a', arrowOf(nothing)]]),
+  record([['a', arrowOf(oneE0('N'))]]),
+  record([['a', arrowOf(oneE0('M'))]]),
+  record([['a', arrowOf(nothing)]], [holeTail(0)]),
+  record([['a', int], ['b', arrowOf(oneE0('N'))]]),
+  record([['b', arrowOf(oneE0('N'))], ['a', int]]),
+  int,
+  ...holeArrows
+]
+
+const failWith = (payload, mark) => label('Fail', [payload], mark)
+/** The record-payload labels (6): `Fail` keyed by a closed record's
+ * sorted labels (one key with two payloads; equal payloads written in
+ * two orders at two marks; the empty record) and keyless with an open
+ * record. */
+export const recordLabels = [
+  failWith(record([['a', int]]), 'N'),
+  failWith(record([['a', bool]]), 'M'),
+  failWith(record([['b', bool], ['a', int]]), 'N'),
+  failWith(record([['a', int], ['b', bool]]), 'M'),
+  failWith(record([]), 'N'),
+  failWith(record([['a', int]], [rigidTail(0)]), 'N')
+]
+
+/** PR: rows of at most two record-payload labels, either tail
+ * (2 × (1 + 6 + 36) = 86). */
+export const recordRows = rowsUpTo(recordLabels, 2)
+
+const failIn = payload => arrowOf(closed([failWith(payload, 'N')]))
+const closedA = record([['a', int]])
+const openA = record([['a', int]], [rigidTail(0)])
+
+/** W (amendment N8a): types for well-keyedness (8), each holding `Fail`
+ * labels in arrow fields of records: keyed by a closed or empty record
+ * payload, keyless with an open one, at depth through a nested record
+ * and through a payload's own field, a record with no labels, and the
+ * keyless `Fail(α)`. Hole-free: Lean's `wkTy` keys a payload as
+ * written, the code settles it first (MalformedTerms.purs:93), and a
+ * settled type has no hole. */
+export const wellKeyedTypes = [
+  record([['a', failIn(closedA)]]),
+  record([['a', failIn(openA)]]),
+  record([['a', failIn(record([]))]]),
+  record([['a', record([['b', failIn(openA)]])]]),
+  record([['a', failIn(record([['b', failIn(openA)]]))]]),
+  record([['a', failIn(record([['b', failIn(closedA)]]))]]),
+  openA,
+  arrowOf(closed([kinds.keyless('N')]))
+]

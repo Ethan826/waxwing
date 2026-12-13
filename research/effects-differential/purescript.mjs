@@ -19,6 +19,7 @@ export const load = name => import(new URL(`${name}/index.js`, output).href)
 
 const Types = await load('Domain.Verdict.EffectPackage')
 const Atom = await load('Domain.Recorded.Atom')
+const Hole = await load('Domain.Recorded.Hole')
 const Effect = await load('Domain.Recorded.Effect')
 const Origin = await load('Domain.Recorded.Origin')
 const Row = await load('Domain.Row')
@@ -58,6 +59,8 @@ export const pursType = type => {
   if ('data' in type)
     return new Types.PData(type.data, type.args.map(pursType), [])
   if ('rigid' in type) return new Types.PVar(new Atom.RigidVar(type.rigid))
+  if ('hole' in type) return new Types.PVar(Hole.holeVar(type.hole))
+  if ('record' in type) return pursRecord(type)
   if ('arrow' in type) {
     const [parameter, row, result] = type.arrow
     return new Types.PArrow(pursType(parameter), pursRow(row),
@@ -67,6 +70,18 @@ export const pursType = type => {
     inference: pursRow(type.inference),
     clauses: maybeOf(type.clauses, pursRow) })
 }
+
+// A record (amendment N8): fields as `Tuple label type`; a rigid tail is
+// `RigidVar k` and a hole tail is Hole.purs `holeVar n`, the variable
+// `isHole` recognizes and settling removes; `Ord Var` orders rigids
+// before holes and holes by n, as `tvarLe` does. A type `{ hole: n }`
+// is `PVar (holeVar n)` (amendment N8a).
+const recordTail = tail => 'rigid' in tail ? new Atom.RigidVar(tail.rigid)
+  : Hole.holeVar(tail.hole)
+const pursRecord = type => new Types.PRecord({
+  fields: type.record.map(([name, field]) =>
+    new Tuple(name, pursType(field))),
+  tails: type.tails.map(recordTail) })
 
 // Package keys: effect variables and positions named by small numbers
 // and words, all at one path.
@@ -85,6 +100,13 @@ export const contextOf = (rows, marks = {}) => ({ rigidMarks: [],
       [variable(index), pursRow(row)])),
     marks: mapOf(Effect.ordPosition, Object.entries(marks).map(
       ([word, term]) => [position(word), pursTerm(term)])) } })
+
+/** A package whose types map binds rigid 0 to the given type
+ * (amendment N8a). */
+export const typePackage = type => ({
+  types: mapOf(Atom.ordVar, [[new Atom.RigidVar(0), pursType(type)]]),
+  rows: mapOf(Atom.ordVar, []), effects: mapOf(Effect.ordEVar, []),
+  marks: mapOf(Effect.ordPosition, []) })
 
 /** The recorded row that reads as effect variable i's image. */
 export const variableRow = index => ({ labels: [],

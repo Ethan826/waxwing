@@ -1,14 +1,12 @@
 {
   "about": [
     "Owner-approved reasons for the effects differential's pinned lists; read by pinned.mjs, which explains the keys.",
-    "Status 2026-12-12: approved by the owner entry by entry (decision 10). The `noVariables` and `oneDataType` entries are pinned for now: they are gaps in the input set, not unreachable code, and BACKLOG FX037 owes an amendment of the input set that removes them. `equalCheck` and `failConcrete` are owed a later differential (FX037).",
+    "Status 2026-12-12: approved by the owner entry by entry (decision 10). The `oneDataType` entries are pinned for now: they are a gap in the input set, not unreachable code, and BACKLOG FX037 owes an amendment of the input set that removes them. The `noVariables` entries were removed when amendment N8a's type holes reached `samePTy` PVar against PVar (2026-12-13). `equalCheck` and `failConcrete` are owed a later differential (FX037).",
     "Keys end in the entry's ordinal among identical siblings in its declaration (#1, #2, ...); a mutant key without its kind covers every kind. 'retired' lists killed mutants allowed to disappear from the inventory."
   ],
   "reasons": {
     "holes": "hole tails: the grammar's rows (ERow) have none, since a settled row holds no hole; owed by stage 4 (HRow has them)",
     "holeThrow": "hole tails: the grammar's rows (ERow) have none, since a settled row holds no hole; owed by stage 4 (HRow has them); the throw after it is the compiler's pattern-match fallback",
-    "noRecords": "record types are outside the model (X6): the grammar has no PRecord",
-    "noVariables": "samePTy PVar against PVar (X6): the grammar's only rigid type, α, sits in the keyless Fail(α), which is refused by key before any argument is compared",
     "unread": "unread record: the inputs always bind every variable and position, and I3 makes this unreachable after it (Sites.purs)",
     "handlerFallback": "handlerEqual's fallback: Equal.sameAt calls it only on two handler types, so the fallback (and its check(false)) never runs",
     "equalCheck": "not among stage 1's functions: no unit calls it; the units call samePTy directly (units.mjs), which equalCheck calls after reading both sides",
@@ -21,22 +19,15 @@
     "Consume.holeTail: { return true; } #1": "holes",
     "Sites.framed: ; if (v instanceof Domain_Verdict_EffectPackage_Types.PTailHole) { return pure; }; throw new Error(\"Failed pattern match at Features.Check.Strategy.Effects.Sites (line …): \" + [ v.constructor.name ]); #1": "holeThrow",
     "Sites.rigidTail: ; if (v instanceof Domain_Verdict_EffectPackage_Types.PTailHole) { return false; }; throw new Error(\"Failed pattern match at Features.Check.Strategy.Effects.Sites (line …): \" + [ v.constructor.name ]); #1": "holeThrow",
-    "Equal.sameAt: && right instanceof Domain_Verdict_EffectPackage_Types.PRecord #1": "noRecords",
-    "Equal.sameAt: { return recordEqual(same)(left.value0)(right.value0); } #1": "noRecords",
-    "Equal.sameAt: && right instanceof Domain_Verdict_EffectPackage_Types.PVar #1": "noVariables",
-    "Equal.sameAt: { return Features_Check_Strategy_Effects_Handler.check(eq4(left.value0)(right.value0)); } #1": "noVariables",
     "Handler.handlerEqual: ; return check(false); #1": "handlerFallback",
     "Sites.installCheck: ; return unread; #1": "unread",
     "Sites.installCheck: ; return unread; #2": "unread"
   },
   "declarations": {
     "Equal.equalCheck": "equalCheck",
-    "Equal.recordEqual": "noRecords",
     "Sites.failConcreteCheck": "failConcrete"
   },
   "mutants": {
-    "Equal.recordEqual: eq2(map(Data_Tuple.fst)(lefts))(map(Data_Tuple.fst)(rights)) && sameTails #1": "noRecords",
-    "Equal.sameAt: eq4(left.value0)(right.value0) #1": "noVariables",
     "Equal.sameAt: eq5(left.value0)(right.value0) && sameShape(left.value1)(right.value1)(left.value2)(right.value2) #1 [pass]": "oneDataType",
     "Sites.failConcreteCheck: Data_Maybe.isJust(Features_Check_Strategy_Effects_Package.key(carrying(payload))) #1": "failConcrete",
     "Handler.handlerEqual: false #1 [flip]": "handlerFallback"

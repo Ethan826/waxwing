@@ -5,6 +5,7 @@ import Effects.Proofs.Differential.RowEqual
 import Effects.Proofs.Differential.Types
 import Effects.Proofs.Differential.Consume
 import Effects.Proofs.Differential.Framed
+import Effects.Proofs.Differential.WellKeyed
 
 /-!
 The model-to-code differential (effects dossier §8, stage 1): the

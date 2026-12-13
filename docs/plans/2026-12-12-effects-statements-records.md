@@ -31,7 +31,8 @@ w3gate status checked after each export.
 
 Evidence words: "checked" = read at file:line or run; "measured" = run, user
 CPU and peak RSS; "inference" = reasoned only. Lean paths under
-research/composition-proofs/Effects/. "PS" = src/Features/Check/Strategy/Effects/.
+research/composition-proofs/Effects/. "PS" =
+src/Features/Check/Strategy/Effects/.
 
 Path correction: `under` with splice and sort is PS/Package.purs:151-177
 (MRecord arm 156-169, `tailUnder` 174-177). ReadBack/Package.purs:83-93 only
@@ -41,7 +42,8 @@ assembles the package.
 
 Composition's record model (research/composition-proofs/Composition, dossier
 2026-10-20) cannot be imported; usable as a semantic reference. Checked:
-- Records are disjoint compositions of finite maps: `G.record : Label → Option G`;
+- Records are disjoint compositions of finite maps: `G.record : Label → Option
+  G`;
   `evalF` undefined on a repeated label (Composition/Syntax.lean:21-63);
   evaluation `noncomputable`.
 - The code concatenates and stable-sorts lists, keeping repeated labels
@@ -50,9 +52,11 @@ Composition's record model (research/composition-proofs/Composition, dossier
 - A row given as a function cannot be compared by kernel `decide`.
 - Composition's types have no effect rows, marks or handler types.
 
-Carries over: (i) optional bridge "under LabelsDisjointAt, splice-then-stable-sort
+Carries over: (i) optional bridge "under LabelsDisjointAt,
+splice-then-stable-sort
 denotes Composition's disjoint composition" (not needed for W3); (ii) the
-pattern `checkAll_validFin` / `accepts_iff_checkAll` (Composition/Sig/Patterns.lean:131,
+pattern `checkAll_validFin` / `accepts_iff_checkAll`
+(Composition/Sig/Patterns.lean:131,
 Sig/Complete.lean:150), reused in Part 2 (b).
 
 Other sources: Leijen's scoped labels (waxwing-papers/l05.txt, as round 2).
@@ -113,7 +117,8 @@ Checked by listing every function in Model/ and Statements/ that cases on types.
   `recTailsM` collects record-tail variables at every depth.
 - Erasure and settling. `eraseTy`: record → `RT.record (sortFields fields')
   (isort tvarLe tails)` (PS/Package.purs:71). `eraseM`: same over MTy, tails
-  through `mvarAsT`, mirroring `recordedWith` (Generate/Elab/Recorded.purs:34-35).
+  through `mvarAsT`, mirroring `recordedWith`
+  (Generate/Elab/Recorded.purs:34-35).
   `substRT`, `canonicalRT` unchanged (already handle RT records at every depth,
   Model/Erased.lean). `settleTy` keeps fields, settled, drops hole tails
   (PS/Package.purs:116, 130-132).
@@ -132,11 +137,13 @@ Checked by listing every function in Model/ and Statements/ that cases on types.
 - Hole counts and I3. `rowHoleCount`, `NoTypeRowHoles` (Completion.lean) count
   record-tail holes at every depth of types, rows-map fields and effect label
   arguments (MalformedTerms.purs:95-113, `recordParts` 174-181). `i3j`
-  (Keyed.lean:85) also scans the rows map, as the code does (MalformedTerms.purs:70,
+  (Keyed.lean:85) also scans the rows map, as the code does
+  (MalformedTerms.purs:70,
   179-181): lifts X14; B1b needs it (N4).
 - Keys and keyedness. `wkTy`, `labsTy`, `mlabsTy`, `effRefsTy`, `occTy`,
   `unmarkTy`, `tyBEq`, `mtyEq` recurse into fields. `payloadOK` gains
-  `MRecord _ tails → tails = []` (src/Features/Check/Strategy/Effects/Record.purs:182).
+  `MRecord _ tails → tails = []`
+  (src/Features/Check/Strategy/Effects/Record.purs:182).
 - Equality and Written. `tyEqB` record arm (PS/Equal.purs:68-75): sort both
   sides' fields by label; label lists equal; sorted tails equal; `tyEqB` on
   fields pairwise. `wrTy` record arm: `wrTy` pairwise on both sides' fields
@@ -187,7 +194,8 @@ N1. H5c at every depth (derived; replaces H5c; H5c_rec becomes its record case).
 -- Both hypotheses range over the record nodes that eraseM keeps: fields, data
 -- and handler arguments, arrow parameters and results; NOT records inside
 -- effect-row label arguments, which eraseM drops and G0 never sees
--- (revised, review 2). keptRecs m lists those nodes; keptRecTailsM m their tails.
+-- (revised, review 2). keptRecs m lists those nodes; keptRecTailsM m their
+-- tails.
 def LabelsDisjointAt (P : Pkg) (m : MTy) : Prop :=
   -- at every node (fs, tails) ∈ keptRecs m:
   -- (fs.map (·.1) ++ labels of every tailUnder P image of tails).Nodup
@@ -382,7 +390,8 @@ stops mirroring Data.Map; runtime as (b). Not recommended.
   3-4 GB (extrapolated); mitigation one generated module per chunk plus an
   index module.
 - Proof size ≈ 300-500 lines. Sources: trie published (Okasaki 1997; Knuth
-  §6.3); method is reflection (Boutin 1997; in-repo precedent checkAll_validFin).
+  §6.3); method is reflection (Boutin 1997; in-repo precedent
+  checkAll_validFin).
   Nothing invented beyond the chunking glue.
 
 (c) Chunks plus completion fixed once, model lists unchanged. Needs append
@@ -429,15 +438,24 @@ Owner, 2026-12-12: approved the recommendations below as amended by the
 review's fixes 1-10, with H5 at depth landed before the other re-proofs, and
 approved this revised text (stage 1) the same day.
 
-1. Records as `TyG.record`, `MTy.record`, with `Head.record` and `RecRow.ty`, as 1.1. Yes.
-2. Record-tail arguments of `mapTy`/`foldTy`; `i3j` scanning the rows map (X14 lifted; needed by B1b). Yes.
-3. H5c at every depth with LabelsDisjointAt and RecTailsUntyped over the nodes eraseM keeps; H5c_rec its record case; H5_types as revised (record tails in pr.flex; both hypotheses on the completed, settled package). Yes, LabelsDisjointAt over the sharper condition.
-4. wrTy record arm (sorted, pairwise fields) and keyH via hole-tail dropping (N3, N5). Yes.
-5. Exporter numbers labels in String order, and flexible and rigid variables in Ord Var / VarId order (X25, X26 as revised). Yes.
+1. Records as `TyG.record`, `MTy.record`, with `Head.record` and `RecRow.ty`, as
+   1.1. Yes.
+2. Record-tail arguments of `mapTy`/`foldTy`; `i3j` scanning the rows map (X14
+   lifted; needed by B1b). Yes.
+3. H5c at every depth with LabelsDisjointAt and RecTailsUntyped over the nodes
+   eraseM keeps; H5c_rec its record case; H5_types as revised (record tails in
+   pr.flex; both hypotheses on the completed, settled package). Yes,
+   LabelsDisjointAt over the sharper condition.
+4. wrTy record arm (sorted, pairwise fields) and keyH via hole-tail dropping
+   (N3, N5). Yes.
+5. Exporter numbers labels in String order, and flexible and rigid variables in
+   Ord Var / VarId order (X25, X26 as revised). Yes.
 6. N7 differential amendment in place of X22's records differential. Yes.
 7. N8 value differential in the W3 gate. Yes with (b); defer under (c).
-8. Scale fix (b) with the model unchanged (IDX0) and completion checked once per element; (c) as fallback; reject (a), (d).
-9. Plan order 0-5 with the stop conditions, step 2 revised (H5 at depth first). Yes.
+8. Scale fix (b) with the model unchanged (IDX0) and completion checked once per
+   element; (c) as fallback; reject (a), (d).
+9. Plan order 0-5 with the stop conditions, step 2 revised (H5 at depth first).
+   Yes.
 
 No ruling conflict found (ruling B, no size exclusion, no native_decide,
 soundness first all hold; supersedes only round 2's X22 recommendation, not a
@@ -448,17 +466,45 @@ ruling).
 Recorded as received; fixes 1-10 are applied above.
 
 Verdict: ready after named fixes.
-1 BLOCKING: restated H5_types false (record tails outside flexVarsM; counterexample pr.flex=[], P.rows=[(1,<[],[]>)], m=record [] [flex 1]: package some (record [] []), witness none). Second gap: RecTailsUntyped must be on settlePkg (complete pr P) (no Nodup in H5_types; pr.flex=[(1,type),(1,row)], P empty -> record [] [] vs record [] [hole 1]). Fix: every v in recTailsM m in pr.flex (or tails in flexVarsM); RecTailsUntyped on the completed settled package (or add Nodup). By reading, not run.
-2 SHOULD: restrict LabelsDisjointAt/RecTailsUntyped to nodes eraseM keeps (not records inside effect-row label args).
+1 BLOCKING: restated H5_types false (record tails outside flexVarsM;
+  counterexample pr.flex=[], P.rows=[(1,<[],[]>)], m=record [] [flex 1]: package
+  some (record [] []), witness none). Second gap: RecTailsUntyped must be on
+  settlePkg (complete pr P) (no Nodup in H5_types; pr.flex=[(1,type),(1,row)], P
+  empty -> record [] [] vs record [] [hole 1]). Fix: every v in recTailsM m in
+  pr.flex (or tails in flexVarsM); RecTailsUntyped on the completed settled
+  package (or add Nodup). By reading, not run.
+2 SHOULD: restrict LabelsDisjointAt/RecTailsUntyped to nodes eraseM keeps (not
+  records inside effect-row label args).
 3 SHOULD: B1a conclusion extended to rows images (B1b proof needs it).
-4 SHOULD: fast path recomputes completeI per chunk; projection omits it; fix completion once (emit Icu, kernel-check completeI pr I = Icu once) or measure; add stop condition.
-5 SHOULD: IDX3 needs two more separating examples (hole counter advances on skipped duplicate: pr.flex=[(0,type),(0,type),(1,type)] -> 1 -> hole k+2; forceAll reads sources from input I: forced [(1,fresh 9),(5,fresh 1)] -> 5 gets input image of 1).
-6 SHOULD: don't redefine the owner's oblsOf as oblsOfR (listReader P); keep the model, add IDX0 lemma oblsOfR (listReader P) ms = oblsOf P ms.
-7 SHOULD: X26 extend to number rigids in VarId order (or N8 compares after canonical sort); N8 only.
-8 NIT: mapTy list omits Model/Judge.lean:68-72 mapImages (needs id); 0 at occTy/forcedHit/ownedAt and varHole1 for nextHole's rowHole1 implied but unlisted.
-9 NIT: citations Candidate.purs 54-57, 95-96; Sites.purs:132-134 is failConcreteCheck; name src/Features/Check/Strategy/Effects/Record.purs.
+4 SHOULD: fast path recomputes completeI per chunk; projection omits it; fix
+  completion once (emit Icu, kernel-check completeI pr I = Icu once) or measure;
+  add stop condition.
+5 SHOULD: IDX3 needs two more separating examples (hole counter advances on
+  skipped duplicate: pr.flex=[(0,type),(0,type),(1,type)] -> 1 -> hole k+2;
+  forceAll reads sources from input I: forced [(1,fresh 9),(5,fresh 1)] -> 5
+  gets input image of 1).
+6 SHOULD: don't redefine the owner's oblsOf as oblsOfR (listReader P); keep the
+  model, add IDX0 lemma oblsOfR (listReader P) ms = oblsOf P ms.
+7 SHOULD: X26 extend to number rigids in VarId order (or N8 compares after
+  canonical sort); N8 only.
+8 NIT: mapTy list omits Model/Judge.lean:68-72 mapImages (needs id); 0 at
+  occTy/forcedHit/ownedAt and varHole1 for nextHole's rowHole1 implied but
+  unlisted.
+9 NIT: citations Candidate.purs 54-57, 95-96; Sites.purs:132-134 is
+  failConcreteCheck; name src/Features/Check/Strategy/Effects/Record.purs.
 10 NIT: CH: define element's none as "some chunk is none".
-11 NIT (owner question): step 2 re-proves Types/ and Defaults/ in parallel with Built/ H5: confirm fits "soundness first"; plan does not place H5e/H5f differentials.
-Confirmed by check: N1/N4/N5 counterexamples; restated H5c survives (dups in one image, repeated tail, empty record, rigid+flex, nested record in image, real holes); sharper condition correct; N3 settle drops hole tails only; X25 for verdicts; payloadOK arm; profiling reproduced (N=300/510 lookups 1.97 s 0.88 GB; N=600 8.54 s 1.67 GB; Nat.beq no help); Braun indexing Okasaki's; toPkg distinct keys compatible; stage-1 data valid; ~20 citations correct.
-Could not check: G0 definedness sees every recorded type (code-side discharge of LabelsDisjointAt); scalePrograms absent-flex/forced counts; trie projections, 3-4 GB elaboration risk; K2/K3, D1-D4 record cases in detail; Okasaki/Boutin not in waxwing-papers.
-Did not look at: proof scripts line by line; Controls; N7 grammar contents; B2/B3 beyond N6; W2.
+11 NIT (owner question): step 2 re-proves Types/ and Defaults/ in parallel with
+   Built/ H5: confirm fits "soundness first"; plan does not place H5e/H5f
+   differentials.
+Confirmed by check: N1/N4/N5 counterexamples; restated H5c survives (dups in one
+image, repeated tail, empty record, rigid+flex, nested record in image, real
+holes); sharper condition correct; N3 settle drops hole tails only; X25 for
+verdicts; payloadOK arm; profiling reproduced (N=300/510 lookups 1.97 s 0.88 GB;
+N=600 8.54 s 1.67 GB; Nat.beq no help); Braun indexing Okasaki's; toPkg distinct
+keys compatible; stage-1 data valid; ~20 citations correct.
+Could not check: G0 definedness sees every recorded type (code-side discharge of
+LabelsDisjointAt); scalePrograms absent-flex/forced counts; trie projections,
+3-4 GB elaboration risk; K2/K3, D1-D4 record cases in detail; Okasaki/Boutin not
+in waxwing-papers.
+Did not look at: proof scripts line by line; Controls; N7 grammar contents;
+B2/B3 beyond N6; W2.

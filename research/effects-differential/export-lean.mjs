@@ -53,7 +53,7 @@ const groupedVerdict = found => found === null ? 'none'
 
 const sorts = { holds: 'Term × Term', sameTerm: 'Term × Term',
   rowEqual: 'ERow × ERow', samePTy: 'Ty × Ty', consume: 'ERow × ERow',
-  framed: 'ERow × ERow' }
+  framed: 'ERow × ERow', wellKeyed: 'Ty' }
 const casesText = unit => unit.pairs
   ? `pairsOf ${unit.table} ${unit.table}` : unit.table
 const caseSort = unit => sorts[unit.family] ?? 'ERow'

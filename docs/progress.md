@@ -1,5 +1,39 @@
 # Bootstrap evidence and current checkpoint
 
+## Records differential (statement N7) and the records round's records (2026-12-13)
+
+Implements records statement N7 (docs/plans/2026-12-12-effects-statements-
+records.md) as amendment N8 to the stage 1 differential, plus N8a, added
+after N8's verdicts were read, after a Codex review. Research, test and
+docs only; no src/ change. Built outside tarlatan by one Opus agent and a
+correction round.
+
+- N8: record types (table R, 32 types after N8a: closed, open, empty,
+  duplicate labels, fields out of order, nesting to 3, arrow fields,
+  hole tails, holes inside arrow fields) and Fail labels with record
+  payloads (table PR, 86 rows), over samePTy, three rowEqual readings
+  and five consume sites. N8a: holes exported with the code's `holeVar`
+  (test/effects-differential-records.test.mjs checks that each is a hole
+  that settling removes), three arrow-internal holes, and a well-keyedness
+  family (`wellKeyed_w`, 8 cases) comparing `wkTy` with MalformedTerms'
+  keyless-Fail rule. Every unit agrees with the compiled code; no
+  mismatches. 67 units, 316,316 cases.
+- Not reached: a hole in an arrow field's effect row (the comparison
+  works on settled types; a settle-paired check could reach it).
+- Mutant: `recordEqual` without sorting fields fails `samePTy_rec_agrees`
+  and `rowEqual_marksIgnored_pr_agrees`.
+- Case selection: unreached blocks 25 to 20, unkilled mutants 8 to 4;
+  8 pins removed (reasons `noRecords` and `noVariables`), none added.
+  Owner approval for the removals is recorded with the landing.
+- Also: docs/plans/2026-12-12-effects-statements-records.md reflowed to
+  80 columns (whitespace only), which main's width gate had failed on.
+
+Checks: proof-dossier gates, 622 theorems and 11 control theorems, each in
+an unchanged report; `npm run verify` at concurrency 2: 3,723 and 246
+tests pass, 556 of 556 regression proofs; `npm run perf` not run. Reviews:
+Codex (land after fixes: hole encoding, arrow-internal hole, wkTy), fixed;
+Codex re-check (land after fixes: wire reader, width), fixed.
+
 ## Effects H5 proofs: judging at defaults judges what is built (2026-12-12)
 
 Proves the six H5 statements of statements round 2, Part 3

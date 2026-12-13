@@ -32,5 +32,7 @@ def samePTyMismatches : List (String × List Nat) := []
 def consumeMismatches : List (String × List Nat) := []
 /-- framed: none found. -/
 def framedMismatches : List (String × List Nat) := []
+/-- wellKeyed: none found. -/
+def wellKeyedMismatches : List (String × List Nat) := []
 
 end Effects.Differential

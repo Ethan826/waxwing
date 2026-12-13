@@ -44,10 +44,49 @@
 //   consumptions), and over several clause rows its verdict is the
 //   conjunction of one check per row, so one row per case reaches all
 //   of it; HandlerLitOK is that one row's check.
+// - N8, records: implements records statement N7 (docs/plans/
+//   2026-12-12-effects-statements-records.md, Part 1.4), replacing X22's
+//   records differential. It reaches the `tyEqB` record arm, `typeHead`'s
+//   record arms and `keyW` on record payloads against the compiled code;
+//   `wkTy` is not reached, since no transcribed function calls it (it enters
+//   only through Keyed.lean's well-keyedness of obligations; N8a adds it).
+//   Two tables (grammar.mjs): R, 29 record types (empty, closed, open,
+//   duplicate labels, fields and tails out of order, nested to three levels,
+//   arrow fields with a closed or labeled row, hole tails, and Int), and PR,
+//   the 86 rows of at most two of six `Fail` labels with a record payload
+//   (closed, open, empty; one key with two payloads; equal payloads written
+//   in two orders). Units: samePTy on R (841 cases); rowEqual's three
+//   readings on PR (7396 each); consumed at the five representative sites on
+//   PR (7396 each, N2's reason): 9 units, 60,009 cases. Labels are numbered
+//   in String order and tails in `Ord Var` order (X25, X26; lean.mjs).
+//   Kernel `decide` measured on synthetic counts over the same tables before
+//   any verdict was read: R pairs 0.7 s and 0.5 GB with Lean's start; one PR
+//   rowEqual reading 3.9 s and 1.5 GB; one PR consume site 3.0 s and 1.1 GB.
+//   Eight labels (146 rows) cost 11.5 s and 3.5 GB a reading, so the
+//   alphabet keeps six.
+// - N8a, added after N8's verdicts were read (review of N8, owner
+//   approval 2026-12-13): (i) R gains three record types with a type
+//   hole inside an arrow field, as its parameter (holes 0 and 1) or
+//   its result (29 to 32 types, 1024 cases). An effect-row hole inside
+//   the arrow cannot be reached: `tyEqB` compares `Ty`, whose rows end
+//   in `Tail` (closed or rigid), so the code's `PTailHole` has no Lean
+//   counterpart on this path; it exists only in the hole-bearing types
+//   of Built.lean, which reach `tyEqB` only after settling. (ii) A new
+//   family, wellKeyed, compares Types.lean `wkTy` with the code's I3 (j)
+//   check, no keyless `Fail` in MalformedTerms.purs `keyedParts` (lines
+//   65-70) by `keylessFail` (lines 89-93), on W, 8 hole-free types
+//   (grammar.mjs), one unit, 8 cases. Hole encoding: hole tails and
+//   holes are Hole.purs `holeVar`, checked by test/effects-differential-
+//   records.test.mjs; the N8 verdicts did not move under that change.
+//   Order of work, stated plainly: W's eight verdicts were printed once
+//   while wiring the runner, before this note was written; W was not
+//   changed after. Cost is from the build: the new data are small
+//   (1024 + 8 cases) beside N8's.
 // The unary functions (grouped, deferCheck, entryCheck,
 // handlerLitCheck) run on every D5 row under N5, plus extension rows.
-import { headTypes, marks, oneLabel, representativeSites, rowTypes,
-  sites, sixTerms, threeLabels, twoLabels, unaryRows } from './grammar.mjs'
+import { headTypes, marks, oneLabel, recordRows, recordTypes,
+  representativeSites, rowTypes, sites, sixTerms, threeLabels, twoLabels,
+  unaryRows, wellKeyedTypes } from './grammar.mjs'
 
 /** The tables, by their Lean names, with their stated sizes. */
 export const tables = {
@@ -57,7 +96,10 @@ export const tables = {
   twoLabels: { items: twoLabels, size: 86, sort: 'ERow' },
   threeLabels: { items: threeLabels, size: 80, sort: 'ERow' },
   headTypes: { items: headTypes, size: 44, sort: 'Ty' },
-  rowTypes: { items: rowTypes, size: 72, sort: 'Ty' }
+  rowTypes: { items: rowTypes, size: 72, sort: 'Ty' },
+  recordTypes: { items: recordTypes, size: 32, sort: 'Ty' },
+  wellKeyedTypes: { items: wellKeyedTypes, size: 8, sort: 'Ty' },
+  recordRows: { items: recordRows, size: 86, sort: 'ERow' }
 }
 
 for (const [name, table] of Object.entries(tables))
@@ -68,7 +110,8 @@ for (const [name, table] of Object.entries(tables))
 const markName = mark => typeof mark === 'string' ? mark.toLowerCase()
   : 'j'
 const pairTables = ['oneLabel', 'twoLabels', 'threeLabels']
-const short = { oneLabel: 'p1', twoLabels: 'p2', threeLabels: 'p3' }
+const short = { oneLabel: 'p1', twoLabels: 'p2', threeLabels: 'p3',
+  recordRows: 'pr' }
 
 const unaryUnits = [
   { name: 'grouped', family: 'grouped', table: 'unaryRows' },
@@ -79,7 +122,7 @@ const unaryUnits = [
 ]
 
 const rowEqualUnits = ['withMarks', 'marksIgnored', 'bare'].flatMap(
-  reading => pairTables.map(table => ({
+  reading => [...pairTables, 'recordRows'].map(table => ({
     name: `rowEqual_${reading}_${short[table]}`, family: 'rowEqual',
     table, pairs: true, reading })))
 
@@ -89,7 +132,8 @@ const consumeUnit = (site, table) => ({
 const consumeUnits = [
   ...sites.map(site => consumeUnit(site, 'oneLabel')),
   ...representativeSites.flatMap(site => ['twoLabels', 'threeLabels']
-    .map(table => consumeUnit(site, table)))
+    .map(table => consumeUnit(site, table))),
+  ...representativeSites.map(site => consumeUnit(site, 'recordRows'))
 ]
 
 const framedUnit = (frame, own, ownership, table) => ({
@@ -116,9 +160,13 @@ export const files = {
     { name: 'samePTy_t1', family: 'samePTy', table: 'headTypes',
       pairs: true },
     { name: 'samePTy_t2', family: 'samePTy', table: 'rowTypes',
+      pairs: true },
+    { name: 'samePTy_rec', family: 'samePTy', table: 'recordTypes',
       pairs: true }],
   Consume: consumeUnits,
-  Framed: framedUnits
+  Framed: framedUnits,
+  WellKeyed: [{ name: 'wellKeyed_w', family: 'wellKeyed',
+    table: 'wellKeyedTypes' }]
 }
 
 /** A unit's cases, in the order both sides use. */

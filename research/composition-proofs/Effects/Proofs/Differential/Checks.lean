@@ -15,6 +15,7 @@ import Effects.Differential.DataRowEqual
 import Effects.Differential.DataTypes
 import Effects.Differential.DataConsume
 import Effects.Differential.DataFramed
+import Effects.Differential.DataWellKeyed
 
 namespace Effects.Differential
 
@@ -71,6 +72,10 @@ def samePTySame (c : Ty × Ty) (v : Bool) : Bool := tyEqB c.1 c.2 == v
 /-- Consume.purs `consumed` at a site, through `consumeCheck`. -/
 def consumeSame (st : Site) (c : ERow × ERow) (v : Bool) : Bool :=
   decide (ConsumeOK (siteReading st) c.1 c.2) == v
+/-- MalformedTerms.purs I3 (j): no keyless `Fail` in `keyedParts` (lines
+65-70) by `keylessFail` (lines 89-93), on a package binding one type,
+against Types.lean `wkTy` (amendment N8a). -/
+def wellKeyedSame (x : Ty) (v : Bool) : Bool := wkTy x == v
 /-- Sites.purs `framed`, through `installCheck`. -/
 def framedSame (f own : Term) (handlerOf : Term → ERow → Ty)
     (c : ERow × ERow) (v : Bool) : Bool :=
@@ -98,6 +103,8 @@ abbrev SamePTyExact (u : List (Ty × Ty) × V) :=
   BitsExact samePTySame u.1 u.2
 abbrev ConsumeExact (u : Site × List (ERow × ERow) × V) :=
   BitsExact (consumeSame u.1) u.2.1 u.2.2
+abbrev WellKeyedExact (u : List Ty × V) :=
+  BitsExact wellKeyedSame u.1 u.2
 abbrev FramedExact (u : Term × Term × (Term → ERow → Ty) ×
     List (ERow × ERow) × V) :=
   BitsExact (framedSame u.1 u.2.1 u.2.2.1) u.2.2.2.1 u.2.2.2.2

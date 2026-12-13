@@ -25,6 +25,11 @@ theorem rowEqual_withMarks_p3_agrees :
       (misAt rowEqualMismatches "rowEqual_withMarks_p3") :=
   bits_exact (by decide +kernel)
 
+theorem rowEqual_withMarks_pr_agrees :
+    RowEqualExact Data.rowEqual_withMarks_pr
+      (misAt rowEqualMismatches "rowEqual_withMarks_pr") :=
+  bits_exact (by decide +kernel)
+
 theorem rowEqual_marksIgnored_p1_agrees :
     RowEqualExact Data.rowEqual_marksIgnored_p1
       (misAt rowEqualMismatches "rowEqual_marksIgnored_p1") :=
@@ -40,6 +45,11 @@ theorem rowEqual_marksIgnored_p3_agrees :
       (misAt rowEqualMismatches "rowEqual_marksIgnored_p3") :=
   bits_exact (by decide +kernel)
 
+theorem rowEqual_marksIgnored_pr_agrees :
+    RowEqualExact Data.rowEqual_marksIgnored_pr
+      (misAt rowEqualMismatches "rowEqual_marksIgnored_pr") :=
+  bits_exact (by decide +kernel)
+
 theorem rowEqual_bare_p1_agrees :
     RowEqualExact Data.rowEqual_bare_p1
       (misAt rowEqualMismatches "rowEqual_bare_p1") :=
@@ -53,6 +63,11 @@ theorem rowEqual_bare_p2_agrees :
 theorem rowEqual_bare_p3_agrees :
     RowEqualExact Data.rowEqual_bare_p3
       (misAt rowEqualMismatches "rowEqual_bare_p3") :=
+  bits_exact (by decide +kernel)
+
+theorem rowEqual_bare_pr_agrees :
+    RowEqualExact Data.rowEqual_bare_pr
+      (misAt rowEqualMismatches "rowEqual_bare_pr") :=
   bits_exact (by decide +kernel)
 
 end Effects.Differential

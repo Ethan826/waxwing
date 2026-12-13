@@ -1,6 +1,11 @@
 // The Lean rendering of a grammar description (grammar.mjs), as the
 // terms of Effects/Model: `Term`, `Ty`, `Lab`, `ERow`. A `{ slot }`
 // renders as its name, so a wrapper renders as a Lean function body.
+// Record field labels are numbered by their index in grammar.mjs's
+// `fieldLabels`, which is in the code's String order (X25); record
+// tails keep their numbers, rigids in VarId order and holes in the
+// order of their `holeVar` numbers, both as `Ord Var` sorts them (X26).
+import { fieldLabels } from './grammar.mjs'
 
 const list = items => `[${items.join(', ')}]`
 const slotted = (value, render) => value !== null
@@ -21,6 +26,8 @@ const typeOf = type => {
   if ('data' in type)
     return `(.data ${type.data} ${list(type.args.map(leanType))} [])`
   if ('rigid' in type) return `(.var (.rigid ${type.rigid}))`
+  if ('hole' in type) return `(.var (.hole ${type.hole}))`
+  if ('record' in type) return recordOf(type)
   if ('arrow' in type) {
     const [parameter, row, result] = type.arrow
     return `(.arrow ${leanType(parameter)} ${leanRow(row)} `
@@ -28,6 +35,12 @@ const typeOf = type => {
   }
   return handlerOf(type)
 }
+const fieldOf = ([name, type]) =>
+  `(${fieldLabels.indexOf(name)}, ${leanType(type)})`
+const recordTailOf = tail => 'rigid' in tail ? `.rigid ${tail.rigid}`
+  : `.hole ${tail.hole}`
+const recordOf = type => `(.record ${list(type.record.map(fieldOf))} `
+  + `${list(type.tails.map(recordTailOf))})`
 const clausesOf = clauses => clauses === null ? 'none'
   : `(some ${leanRow(clauses)})`
 const handlerOf = type => `(.handler ${effectOf(type.handler.effect)} `

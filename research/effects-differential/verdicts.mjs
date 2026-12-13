@@ -8,6 +8,9 @@
 // - samePTy: itself (Equal.purs);
 // - consumed: `consumeCheck`, flags from Record.purs `siteFlags`;
 // - framed: `installCheck` on a recorded `MHandler`;
+// - wellKeyed: no keyless `Fail` in MalformedTerms.purs `keyedParts`
+//   (lines 65-70) by `keylessFail` (lines 89-93), I3 (j), on a package
+//   binding one type (amendment N8a);
 // - HandlerLit, Defer, Entry: `handlerLitCheck` (one clause row),
 //   `deferCheck`, `entryCheck`.
 // `callsOver` makes the calls over a given set of the checked modules,
@@ -16,9 +19,10 @@
 // as the Lean data records them.
 import { installed, wrappers } from './grammar.mjs'
 import { accepted, contextOf, effectOf, effectVariable, load, markAt,
-  positionOf, pursRow, pursTerm, pursType, variableRow }
+  positionOf, pursRow, pursTerm, pursType, typePackage, variableRow }
   from './purescript.mjs'
 import { groupsOf } from './grouped.mjs'
+import { readerOf } from '../../test/r0-wire.mjs'
 
 import { checkedModules, moduleName } from './checked.mjs'
 
@@ -26,6 +30,8 @@ export { checkedModules, moduleName }
 
 const Record = await load('Features.Check.Strategy.Effects.Record')
 const Effect = await load('Domain.Recorded.Effect')
+const MalformedTerms =
+  await load('Features.Check.Strategy.Effects.MalformedTerms')
 const { Just, Nothing } = await load('Data.Maybe')
 
 const empty = contextOf([])
@@ -71,12 +77,20 @@ const handlerLit = Sites => (unit, row) => Sites.handlerLitCheck(
   inference: effectVariable(0), clauses: effectVariable(0),
   clauseRows: [effectVariable(0)] })
 
+// Amendment N8a: MalformedTerms is not a checked module (checked.mjs),
+// so every build's call reads today's; its answer is a Boolean. Each
+// part `keyedParts` finds is a tuple, read through the wire arms.
+const wire = await readerOf(load)
+const wellKeyed = (_, type) => !MalformedTerms.keyedParts(
+  typePackage(type)).some(found => MalformedTerms.keylessFail(
+  wire.fieldOf(found, 'second')))
+
 const sameTypes = Equal => (left, right) =>
   Equal.samePTy(empty)(pursType(left))(pursType(right))
 
 /** Each family's call over the given modules (by short name): a unit
  * and one case to the compiled function's own answer, unread: a
- * Boolean (holds, sameTerm), a Maybe (grouped) or a `Judged`. */
+ * Boolean (holds, sameTerm, wellKeyed), a Maybe (grouped) or a `Judged`. */
 export const callsOver = ({ Term, Rows, Equal, Consume, Sites }) => ({
   holds: (_, [lower, upper]) => Term.holds(pursTerm(lower))(
     pursTerm(upper)),
@@ -91,14 +105,15 @@ export const callsOver = ({ Term, Rows, Equal, Consume, Sites }) => ({
     wrappers[unit.reading](left), wrappers[unit.reading](right)),
   samePTy: (_, [left, right]) => sameTypes(Equal)(left, right),
   consume: consumed(Consume),
-  framed: framed(Sites)
+  framed: framed(Sites),
+  wellKeyed
 })
 
 /** Today's build's checked modules, by short name. */
 export const todays = Object.fromEntries(await Promise.all(
   checkedModules.map(async name => [name, await load(moduleName(name))])))
 const calls = callsOver(todays)
-const plain = new Set(['holds', 'sameTerm'])
+const plain = new Set(['holds', 'sameTerm', 'wellKeyed'])
 
 // `groupsOf` finds each label by identity, so the row is rendered once.
 const groupedOf = (_, row) => {

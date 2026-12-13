@@ -37,4 +37,6 @@ def report (rows : List (String × List Nat)) : IO Unit :=
 #eval report (framedUnits.map fun (n, u) =>
   (n, mismatchesOf (framedSame u.1 u.2.1 u.2.2.1) u.2.2.2.1
     (verdictsIn u.2.2.2.2)))
+#eval report (wellKeyedUnits.map fun (n, u) =>
+  (n, mismatchesOf wellKeyedSame u.1 (verdictsIn u.2)))
 #eval IO.println "done"

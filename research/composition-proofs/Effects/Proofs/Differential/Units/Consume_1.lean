@@ -60,4 +60,19 @@ theorem consume_atInstalledC_p3_agrees :
       (misAt consumeMismatches "consume_atInstalledC_p3") :=
   bits_exact (by decide +kernel)
 
+theorem consume_atCall_pr_agrees :
+    ConsumeExact Data.consume_atCall_pr
+      (misAt consumeMismatches "consume_atCall_pr") :=
+  bits_exact (by decide +kernel)
+
+theorem consume_atDefer_pr_agrees :
+    ConsumeExact Data.consume_atDefer_pr
+      (misAt consumeMismatches "consume_atDefer_pr") :=
+  bits_exact (by decide +kernel)
+
+theorem consume_installR_pr_agrees :
+    ConsumeExact Data.consume_installR_pr
+      (misAt consumeMismatches "consume_installR_pr") :=
+  bits_exact (by decide +kernel)
+
 end Effects.Differential
