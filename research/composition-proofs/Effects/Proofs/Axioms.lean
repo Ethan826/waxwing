@@ -556,4 +556,5 @@ Regenerated and compared by the proof-dossier gate (README). -/
 #print axioms Effects.TypesC.wkTys_iff
 #print axioms Effects.TypesC.wk_clauseRow
 #print axioms Effects.TypesC.zipWith_fields
+#print axioms Effects.eraseRec_agrees_holds
 #print axioms Effects.r4a

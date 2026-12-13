@@ -550,4 +550,5 @@
 'Effects.TypesC.wkTys_iff' depends on axioms: [propext, Quot.sound]
 'Effects.TypesC.wk_clauseRow' depends on axioms: [propext, Quot.sound]
 'Effects.TypesC.zipWith_fields' depends on axioms: [propext]
+'Effects.eraseRec_agrees_holds' depends on axioms: [propext]
 'Effects.r4a' depends on axioms: [propext, Quot.sound]

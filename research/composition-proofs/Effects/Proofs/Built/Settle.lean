@@ -6,6 +6,7 @@ filled (H5d); and settling a package then erasing it is erasing then
 settling the erased type at lowering's defaults (H5a).
 -/
 import Effects.Statements.Built
+import Effects.Statements.Records
 import Effects.Proofs.Built.Sort
 
 namespace Effects
@@ -199,5 +200,10 @@ theorem H5a_holds : H5a := BuiltH.H5a_holds'
 /-- H5d holds: what is built does not depend on how effect holes are
 filled. -/
 theorem H5d_holds : H5d := BuiltH.H5d_holds'
+
+/-- `eraseRec` agrees with erasing the record a rows-map entry stands
+for: `eraseRec r` is `eraseTy r.ty` (records round, 1.1). -/
+theorem eraseRec_agrees_holds : eraseRec_agrees := by
+  intro r; cases r; simp [eraseRec, RecRow.ty, eraseTy, BuiltH.eraseFields_eq]
 
 end Effects

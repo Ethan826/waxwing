@@ -78,9 +78,11 @@ theorem mI_eq : mI = .record fieldsI [.flex 4] := rfl
 tail bound in the rows map to a record holding a record, meets both
 hypotheses, reads, and the conclusion holds. -/
 theorem H5c_rec_inhabited :
+    RecTailsUntyped pI (.record fieldsI [.flex 4]) ∧
+    LabelsDisjointAt pI (.record fieldsI [.flex 4]) ∧
     ∃ x, underTy pI (.record fieldsI [.flex 4]) = some x ∧
       substRT (eraseSub pI) (eraseM (.record fieldsI [.flex 4])) = some (eraseTy x) :=
-  ⟨_, rfl, H5c_rec_holds _ _ _ _ mI_untyped mI_disjoint rfl⟩
+  ⟨mI_untyped, mI_disjoint, _, rfl, H5c_rec_holds _ _ _ _ mI_untyped mI_disjoint rfl⟩
 
 /-- Variable 1 bound to the record row `{4: Int}`, variable 2 to
 `{3: {6: Bool}}`, a record holding a record. -/

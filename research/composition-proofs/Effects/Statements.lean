@@ -12,7 +12,8 @@ counterexample, never changed. Revision 5 (statements round 2, approved
 B1-B4 (Bridges), W1-W3 (Written) and H5a to H5-types (Built), and
 withdraws H4 and H5. Statements round 3 (records, approved 2026-12-12,
 docs/plans/2026-12-12-effects-statements-records.md) adds records to
-the model, restates H5c, H5c-rec, H5-types and B1a, and adds Records
+the model, restates H5c, H5c-rec, H5-types and B1a, gives B3a and B3b
+settleTy's record-tail argument, and adds Records
 (eraseRec_agrees, N2) and Index (IDX0-3, CC, CH, over Model/Index).
 -/
 import Effects.Statements.Marks

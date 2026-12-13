@@ -550,4 +550,5 @@ Effects.TypesC.wkRows_iff
 Effects.TypesC.wkTys_iff
 Effects.TypesC.wk_clauseRow
 Effects.TypesC.zipWith_fields
+Effects.eraseRec_agrees_holds
 Effects.r4a

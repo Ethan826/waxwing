@@ -29,6 +29,7 @@ toolchain lives in `~/.elan` (2.8 GB).
 Effects statements round 3 (records,
 docs/plans/2026-12-12-effects-statements-records.md) adds records to the
 effects model (Effects/Model), restates H5c, H5c-rec, H5-types and B1a,
+gives B3a and B3b settleTy's record-tail argument,
 and adds the fast checker's definitions (Effects/Model/Index.lean) and
 statements (Effects/Statements/Index.lean, Records.lean). Every proof
 under Effects/Proofs was carried over to the records model. The owner's
@@ -39,7 +40,8 @@ header). H5 at every depth is in Effects/Proofs/Built. The
 round's controls (Effects/Statements/Controls/Records.lean,
 RecordsInhabited.lean and RecordsReview.lean) are imported by
 Effects.lean, so `lake build` checks them; they are `decide` and `rfl`
-checks on concrete values, outside the gate's theorem list. The fast
+checks and short refutations on concrete values. They have their own
+gate (below). `eraseRec_agrees` is proved (Built/Settle.lean); the fast
 checker's statements (IDX0-IDX3, CC, CH) are not yet proved.
 
 A clean `lake build` reports no errors and no warnings. No file uses
@@ -67,6 +69,16 @@ every public theorem under Effects/Proofs. The gate:
 
     bash ~/.claude/skills/proof-dossier/check-axioms.sh Effects/Proofs \
       Effects/Proofs/Axioms.lean effects-axioms.out effects-theorems.txt
+
+The records round's controls (Effects/Statements/Controls) have a gate
+of their own, so a placeholder there cannot pass unnoticed:
+effects-controls-axioms.out is generated from
+Effects/Statements/Controls/Axioms.lean, and effects-controls-theorems.txt
+lists every public theorem there. Run it after the effects gate:
+
+    bash ~/.claude/skills/proof-dossier/check-axioms.sh \
+      Effects/Statements/Controls Effects/Statements/Controls/Axioms.lean \
+      effects-controls-axioms.out effects-controls-theorems.txt
 
 Effects/Proofs/Differential is the dossier's §8 differential. It checks
 the compiled PureScript's verdicts, which Effects/Differential holds,
