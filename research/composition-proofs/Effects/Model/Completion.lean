@@ -45,8 +45,9 @@ def tailHole1 : HTail → Nat
   | .hole n => n + 1
   | _ => 0
 
-/-- The largest hole number plus one in a type (0 if none). -/
-def tyHole1 : HTy → Nat := foldTy max tailHole1 varHole1 (fun _ _ => 0)
+/-- The largest hole number plus one in a type (0 if none), record-tail
+holes at every depth included (Complete.purs:124, 130 `recordHoles`). -/
+def tyHole1 : HTy → Nat := foldTy max tailHole1 varHole1 (fun _ _ => 0) varHole1
 
 /-- Complete.purs `nextHole` (lines 99-104): one past the largest hole
 number in the types, records and effects, or 0. -/
@@ -60,7 +61,8 @@ where
     max (r.fields.foldr (fun f acc => max (tyHole1 f.2) acc) 0)
       (r.tails.foldr (fun v acc => max (varHole1 v) acc) 0)
   /-- An effect row's largest hole plus one. -/
-  rowHole1 (x : HRow) : Nat := foldRow max tailHole1 varHole1 (fun _ _ => 0) x
+  rowHole1 (x : HRow) : Nat :=
+    foldRow max tailHole1 varHole1 (fun _ _ => 0) varHole1 x
 
 /-- Whether `P` binds a flexible variable at its sort. -/
 def boundAt (P : Pkg) : Nat × VSort → Bool
@@ -124,16 +126,31 @@ def typeHoleCount (n : Nat) (P : Pkg) : Nat :=
   P.effects.foldr (fun b acc => row b.2 + acc) 0
 where
   /-- Type holes `n` in one type. -/
-  ty (x : HTy) : Nat := foldTy (· + ·) (fun _ => 0) (tvHit n) (fun _ _ => 0) x
+  ty (x : HTy) : Nat :=
+    foldTy (· + ·) (fun _ => 0) (tvHit n) (fun _ _ => 0) (fun _ => 0) x
   /-- Type holes `n` in a record's fields. -/
   fields (r : RecRow) : Nat := r.fields.foldr (fun f a => ty f.2 + a) 0
   /-- Type holes `n` in an effect row's label arguments. -/
   row (x : HRow) : Nat :=
-    foldRow (· + ·) (fun _ => 0) (tvHit n) (fun _ _ => 0) x
+    foldRow (· + ·) (fun _ => 0) (tvHit n) (fun _ _ => 0) (fun _ => 0) x
 
-/-- How often `n` occurs in `P` as a record-row hole, a record's tail. -/
+/-- How often `n` occurs in `P` as a record-row hole, a record's tail,
+at every depth: the rows map's tails and the record tails nested in
+the types, the rows map's fields and the effect rows' label arguments
+(MalformedTerms.purs:95-113 over `recordParts`, lines 179-181; records
+§1.2). A rows-map entry is read as its record type (`RecRow.ty`), so
+its own tails are counted with its fields' nested ones. -/
 def rowHoleCount (n : Nat) (P : Pkg) : Nat :=
-  P.rows.foldr (fun b acc => (b.2.tails.map (tvHit n)).foldr (· + ·) 0 + acc) 0
+  P.types.foldr (fun b acc => ty b.2 + acc) 0 +
+  P.rows.foldr (fun b acc => ty b.2.ty + acc) 0 +
+  P.effects.foldr (fun b acc => row b.2 + acc) 0
+where
+  /-- Record-tail holes `n` in one type. -/
+  ty (x : HTy) : Nat :=
+    foldTy (· + ·) (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (tvHit n) x
+  /-- Record-tail holes `n` in an effect row's label arguments. -/
+  row (x : HRow) : Nat :=
+    foldRow (· + ·) (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (tvHit n) x
 
 /-- No hole number is both a type hole and a record-row hole
 (MalformedTerms.purs `twoSortHoles`, lines 95-113, I3 (h), at the

@@ -78,7 +78,8 @@ while `witnessOf` erases the unsettled P_cu (Complete.purs:57-61) and
 Witness.purs `solvedForm` checks `twoSorts` (line 104), reached through
 `compiledFrom` (Substitution.purs:143-149). Completion numbers fresh
 holes past every hole and copies effect images whole. Records nested
-inside types are not modeled (X6); corrected by the recheck. -/
+inside types are modeled since statements round 3 (records §1.2; X6
+lifted), and `NoTypeRowHoles` counts their tails at every depth. -/
 def J5 : Prop :=
   ∀ (pr : Problem) (P : Pkg), NoTypeRowHoles P → NoTypeRowHoles (complete pr P)
 

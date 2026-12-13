@@ -5,10 +5,14 @@ statements round 2, docs/plans/2026-12-11-effects-statements-round2.md).
 Definitions only; proofs live elsewhere. Nothing here may be edited by a
 proof agent.
 
-H5c's and H5c-rec's definitions (round 2 §3.2): the erasure of a
-recorded type (`eraseM`), Candidate's substitution (`substRT`,
-`canonicalRT`, `rowOfRT`), a recorded record read through a package
-(`underRec`, `LabelsDisjoint`) and `flexVarsM` (fix-check C).
+H5c's and H5c-rec's definitions (round 2 §3.2; restated at every depth
+by statements round 3, records N1): the erasure of a recorded type
+(`eraseM`), Candidate's substitution (`substRT`, `canonicalRT`,
+`rowOfRT`), the record nodes `eraseM` keeps (`keptRecs`,
+`keptRecTailsM`) with N1's hypotheses on them (`LabelsDisjointAt`,
+`RecTailsUntyped`), `flexVarsM` (fix-check C) and `recTailsM`. Round
+2's one-level `underRec` is now `underTy`'s record arm
+(Effects.Model.Recorded).
 
 Encoding (fidelity note F6): `RT`'s variables are `TVar`s (rigid or
 hole), and round 2 types `eraseM : MTy → RT`, so a recorded flexible
@@ -28,7 +32,10 @@ def mvarAsT : MVarT → TVar
 mutual
 /-- The erasure of a recorded marked type, as `eraseTy` (Package.purs:
 67-81): rows and marks dropped; nullary data is its base; a handler
-type its label's application; a flexible variable `hole v` (F6). -/
+type its label's application; a flexible variable `hole v` (F6); a
+record its fields erased and sorted by label, its tails through
+`mvarAsT` and sorted, as `recordedWith` (Generate/Elab/Recorded.purs:
+34-35). -/
 def eraseM (x : MTy) : RT :=
   match x with
   | .base b => .base b
@@ -38,6 +45,8 @@ def eraseM (x : MTy) : RT :=
       if as.isEmpty && rs.isEmpty then .base (.data t)
       else .app (.data t) (eraseMs as)
   | .handler e as _ _ _ => .app (.handler e) (eraseMs as)
+  | .record fs ts =>
+      .record (sortFields (eraseMFields fs)) (isort tvarLe (ts.map mvarAsT))
 termination_by structural x
 /-- `eraseM` on a list. -/
 def eraseMs (xs : List MTy) : List RT :=
@@ -45,11 +54,18 @@ def eraseMs (xs : List MTy) : List RT :=
   | [] => []
   | p :: ps => eraseM p :: eraseMs ps
 termination_by structural xs
+/-- `eraseM` on each field's type, labels kept. -/
+def eraseMFields (fs : List (Nat × MTy)) : List (Nat × RT) :=
+  match fs with
+  | [] => []
+  | f :: rest => eraseMField f :: eraseMFields rest
+termination_by structural fs
+/-- `eraseM` on one field's type. -/
+def eraseMField (f : Nat × MTy) : Nat × RT :=
+  match f with
+  | (l, t) => (l, eraseM t)
+termination_by structural f
 end
-
-/-- Sort fields by label, stably (`sortWith fst`). -/
-def sortFields {α : Type} : List (Nat × α) → List (Nat × α) :=
-  isort fun a b => decide (a.1 ≤ b.1)
 
 mutual
 /-- Candidate.purs `canonical` (lines 97-109): record fields by label
@@ -130,32 +146,69 @@ def substField (σ : Nat → Option RT) (f : Nat × RT) : Option (Nat × RT) :=
 termination_by structural f
 end
 
-/-- Package.purs `tailUnder` (lines 174-177): a rigid tail is a record of
-itself; a flexible one its record-row image. -/
-def tailUnder (P : Pkg) : MVarT → Option RecRow
-  | .rigid k => some ⟨[], [.rigid k]⟩
-  | .flex v => P.rows.lookup v
+/-- A recorded variable's flexible number, if it is one. -/
+def MVarT.flexOf : MVarT → Option Nat
+  | .rigid _ => none
+  | .flex v => some v
 
-/-- Package.purs `under` on `MRecord fields tails` (lines 156-169): own
-fields read, then each tail image's fields spliced in recorded order;
-fields sorted stably by label, tails sorted. -/
-def underRec (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVarT) :
-    Option RecRow := do
-  let own ← fields.mapM fun f => (underTy P f.2).map fun t => (f.1, t)
-  let spliced ← tails.mapM (tailUnder P)
-  pure ⟨sortFields (own ++ spliced.flatMap (·.fields)),
-    isort tvarLe (spliced.flatMap (·.tails))⟩
+mutual
+/-- The record nodes `eraseM` keeps, each as (own fields, tails): a
+record and the records in its fields, data and handler arguments, arrow
+parameters and results; not records inside effect-row label arguments,
+which `eraseM` drops and G0 never sees (records N1, revised, review 2).
+Preorder, the node before its fields' nodes. -/
+def keptRecs (x : MTy) : List (List (Nat × MTy) × List MVarT) :=
+  match x with
+  | .base _ => []
+  | .var _ => []
+  | .arrow p _ r => keptRecs p ++ keptRecs r
+  | .data _ as _ => keptRecsMs as
+  | .handler _ as _ _ _ => keptRecsMs as
+  | .record fs ts => (fs, ts) :: keptRecsFields fs
+termination_by structural x
+/-- `keptRecs` over a list. -/
+def keptRecsMs (xs : List MTy) : List (List (Nat × MTy) × List MVarT) :=
+  match xs with
+  | [] => []
+  | p :: ps => keptRecs p ++ keptRecsMs ps
+termination_by structural xs
+/-- `keptRecs` over each field's type. -/
+def keptRecsFields (fs : List (Nat × MTy)) :
+    List (List (Nat × MTy) × List MVarT) :=
+  match fs with
+  | [] => []
+  | f :: rest => keptRecsField f ++ keptRecsFields rest
+termination_by structural fs
+/-- `keptRecs` of one field's type. -/
+def keptRecsField (f : Nat × MTy) : List (List (Nat × MTy) × List MVarT) :=
+  match f with
+  | (_, t) => keptRecs t
+termination_by structural f
+end
 
-/-- No label occurs twice among the record's own fields and its tail
-images' fields (fix-check A). -/
-def LabelsDisjoint (P : Pkg) (fields : List (Nat × MTy)) (tails : List MVarT) :
-    Prop :=
-  (fields.map (·.1) ++
-    (tails.filterMap (tailUnder P)).flatMap fun r => r.fields.map (·.1)).Nodup
+/-- The flexible record tails of the nodes `eraseM` keeps (records N1). -/
+def keptRecTailsM (m : MTy) : List Nat :=
+  (keptRecs m).flatMap fun n => n.2.filterMap MVarT.flexOf
+
+/-- N1 (i): at every record node `eraseM` keeps, no label occurs twice
+among the node's own fields and the fields of every `tailUnder` image
+of its tails (round 2's `LabelsDisjoint`, fix-check A, lifted to every
+depth; records N1). -/
+def LabelsDisjointAt (P : Pkg) (m : MTy) : Prop :=
+  ∀ n ∈ keptRecs m,
+    (n.1.map (·.1) ++
+      (n.2.filterMap (tailUnder P)).flatMap fun r => r.fields.map (·.1)).Nodup
+
+/-- N1 (ii): no flexible record tail of a node `eraseM` keeps is a key
+of the types map (the tail half of I3 (b) `wrongSort`, Malformed.purs:
+97-108, at every depth; records N1). -/
+def RecTailsUntyped (P : Pkg) (m : MTy) : Prop :=
+  ∀ v ∈ keptRecTailsM m, (P.types.lookup v).isNone = true
 
 mutual
 /-- Every flexible variable of a recorded type, at every depth (label
-arguments in rows included; fidelity note F9). -/
+arguments in rows and record fields included; fidelity note F9); record
+tails are not type variables and are collected by `recTailsM`. -/
 def flexVarsM (x : MTy) : List Nat :=
   match x with
   | .base _ => []
@@ -165,7 +218,19 @@ def flexVarsM (x : MTy) : List Nat :=
   | .data _ as rs => flexVarsMs as ++ flexVarsRows rs
   | .handler _ as _ inf cl =>
       flexVarsMs as ++ flexVarsRow inf ++ flexVarsOpt cl
+  | .record fs _ => flexVarsFields fs
 termination_by structural x
+/-- `flexVarsM` over each field's type. -/
+def flexVarsFields (fs : List (Nat × MTy)) : List Nat :=
+  match fs with
+  | [] => []
+  | f :: rest => flexVarsField f ++ flexVarsFields rest
+termination_by structural fs
+/-- `flexVarsM` of one field's type. -/
+def flexVarsField (f : Nat × MTy) : List Nat :=
+  match f with
+  | (_, t) => flexVarsM t
+termination_by structural f
 /-- `flexVarsM` over a list. -/
 def flexVarsMs (xs : List MTy) : List Nat :=
   match xs with
@@ -199,6 +264,66 @@ termination_by structural ls
 def flexVarsLab (a : MLab) : List Nat :=
   match a with
   | ⟨_, as, _⟩ => flexVarsMs as
+termination_by structural a
+end
+
+mutual
+/-- Every flexible record-tail variable of a recorded type, at every
+depth, label arguments in rows included, as `flexVarsM` (records §1.2;
+H5-types' `pr.flex` hypothesis, review 1). -/
+def recTailsM (x : MTy) : List Nat :=
+  match x with
+  | .base _ => []
+  | .var _ => []
+  | .arrow p e r => recTailsM p ++ recTailsRow e ++ recTailsM r
+  | .data _ as rs => recTailsMs as ++ recTailsRows rs
+  | .handler _ as _ inf cl => recTailsMs as ++ recTailsRow inf ++ recTailsOpt cl
+  | .record fs ts => ts.filterMap MVarT.flexOf ++ recTailsFields fs
+termination_by structural x
+/-- `recTailsM` over a list. -/
+def recTailsMs (xs : List MTy) : List Nat :=
+  match xs with
+  | [] => []
+  | p :: ps => recTailsM p ++ recTailsMs ps
+termination_by structural xs
+/-- `recTailsM` over each field's type. -/
+def recTailsFields (fs : List (Nat × MTy)) : List Nat :=
+  match fs with
+  | [] => []
+  | f :: rest => recTailsField f ++ recTailsFields rest
+termination_by structural fs
+/-- `recTailsM` of one field's type. -/
+def recTailsField (f : Nat × MTy) : List Nat :=
+  match f with
+  | (_, t) => recTailsM t
+termination_by structural f
+/-- `recTailsRow` over a list. -/
+def recTailsRows (xs : List MRow) : List Nat :=
+  match xs with
+  | [] => []
+  | x :: rest => recTailsRow x ++ recTailsRows rest
+termination_by structural xs
+/-- `recTailsRow` on an optional row. -/
+def recTailsOpt (x : Option MRow) : List Nat :=
+  match x with
+  | none => []
+  | some c => recTailsRow c
+termination_by structural x
+/-- The record tails in a row's labels' arguments. -/
+def recTailsRow (x : MRow) : List Nat :=
+  match x with
+  | ⟨ls, _⟩ => recTailsLabs ls
+termination_by structural x
+/-- `recTailsLab` over a list. -/
+def recTailsLabs (ls : List MLab) : List Nat :=
+  match ls with
+  | [] => []
+  | a :: rest => recTailsLab a ++ recTailsLabs rest
+termination_by structural ls
+/-- A label's arguments' record tails. -/
+def recTailsLab (a : MLab) : List Nat :=
+  match a with
+  | ⟨_, as, _⟩ => recTailsMs as
 termination_by structural a
 end
 

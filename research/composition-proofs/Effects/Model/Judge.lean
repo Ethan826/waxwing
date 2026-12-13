@@ -65,11 +65,11 @@ def flagsOK (ms : List MObl) : Bool :=
 fields, effect rows); record tails and marks unchanged. -/
 def mapImages (fr : List HLab → HTail → HRow) (P : Pkg) : Pkg :=
   { P with
-    types := P.types.map fun b => (b.1, mapTy TyG.var fr b.2)
+    types := P.types.map fun b => (b.1, mapTy TyG.var fr id b.2)
     rows := P.rows.map fun b =>
-      (b.1, ⟨b.2.fields.map fun f => (f.1, mapTy TyG.var fr f.2),
+      (b.1, ⟨b.2.fields.map fun f => (f.1, mapTy TyG.var fr id f.2),
         b.2.tails⟩)
-    effects := P.effects.map fun b => (b.1, mapRow TyG.var fr b.2) }
+    effects := P.effects.map fun b => (b.1, mapRow TyG.var fr id b.2) }
 
 /-- `b` spliced at every tail hole `h` of every image of `P`. -/
 def bindHole (h : Nat) (b : HRow) (P : Pkg) : Pkg :=

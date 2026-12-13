@@ -54,9 +54,12 @@ recursion (Model/Equal.lean:49-104), on the left type: arrows by
 parameter, result and row (arguments read); data by arguments and row
 arguments; handler types by arguments, R against R (arguments read)
 and, unless neither side owns a C, clause row against clause row
-(arguments not read; rule J: a side without C uses its R). Any other
-pair, different constructors included, is true (no filling passes
-there anyway). -/
+(arguments not read; rule J: a side without C uses its R); records by
+`wrTy` on both sides' fields sorted by label, pairwise, truncating like
+`zipWith` (labels and tails are not read: no filling changes them,
+and `fillTy` drops hole record tails whatever the filling; records
+§1.2, N5). Any other pair, different constructors included, is
+true (no filling passes there anyway). -/
 def wrTy (x y : HTy) : Bool :=
   match x, y with
   | .arrow p e r, .arrow p' e' r' => wrTy p p' && wrRow true e e' && wrTy r r'
@@ -67,8 +70,22 @@ def wrTy (x y : HTy) : Bool :=
         | none, none => true
         | some c, _ => wrRow false c (cl'.getD inf')
         | none, some c' => wrRow false inf c'
+  | .record fs _, .record fs' _ =>
+      (List.zipWith (fun a b => a.2 b.2) (sortFields (wrFieldsC fs))
+        (sortFields fs')).all id
   | _, _ => true
 termination_by structural x
+/-- Each field with its `wrTy` closure, in the order written. -/
+def wrFieldsC (fs : List (Nat × HTy)) : List (Nat × (HTy → Bool)) :=
+  match fs with
+  | [] => []
+  | f :: rest => wrFieldC f :: wrFieldsC rest
+termination_by structural fs
+/-- One field: its label and `wrTy` of its type. -/
+def wrFieldC (f : Nat × HTy) : Nat × (HTy → Bool) :=
+  match f with
+  | (l, t) => (l, wrTy t)
+termination_by structural f
 /-- `wrTy` pairwise, truncating like `zipWith` (fidelity note F5). -/
 def wrTys (xs ys : List HTy) : Bool :=
   match xs, ys with
@@ -144,7 +161,19 @@ def unmarkTy (x : HTy) : HTy :=
   | .data t as rs => .data t (unmarkTys as) (unmarkRows rs)
   | .handler e as _ inf cl =>
       .handler e (unmarkTys as) .n (unmarkRow inf) (unmarkOpt cl)
+  | .record fs ts => .record (unmarkFields fs) ts
 termination_by structural x
+/-- `unmarkTy` on each field's type, labels kept. -/
+def unmarkFields (fs : List (Nat × HTy)) : List (Nat × HTy) :=
+  match fs with
+  | [] => []
+  | f :: rest => unmarkField f :: unmarkFields rest
+termination_by structural fs
+/-- `unmarkTy` on one field's type. -/
+def unmarkField (f : Nat × HTy) : Nat × HTy :=
+  match f with
+  | (l, t) => (l, unmarkTy t)
+termination_by structural f
 /-- `unmarkTy` on a list. -/
 def unmarkTys (xs : List HTy) : List HTy :=
   match xs with
@@ -198,7 +227,7 @@ def tailH : Tail → HTail
   | .rigid r => .rigid r
 
 /-- A hole-free row as an `HRow`. -/
-def asH : ERow → HRow := mapRow TyG.var fun ls t => ⟨ls, tailH t⟩
+def asH : ERow → HRow := mapRow TyG.var (fun ls t => ⟨ls, tailH t⟩) id
 
 /-- A filling W2 may write into P_in (round 2 §2.3): no undeclared rigid
 tail (Witness.purs:161-164 `outsideTail`), and keyed at every depth, as

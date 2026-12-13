@@ -45,7 +45,11 @@ and result; data by owner and shape, then arguments and rows (with
 marks); handler types by `handlerEqual` (Handler.purs:73-100): effect
 and argument count, mark, arguments, then (c) R with marks when neither
 side owns a C, else (d) R with marks ignored and the clause rows bare,
-a side without a C using R (rule J). -/
+a side without a C using R (rule J); records by `recordEqual`
+(Equal.purs:68-75): both sides' fields sorted by label, equal label
+lists, equal sorted tails, then the field types pairwise (each left
+field carries its comparison closure, so that the recursion stays
+structural; records §1.2). -/
 def tyEqB (x y : Ty) : Bool :=
   match x, y with
   | .base b, .base b' => b == b'
@@ -64,8 +68,24 @@ def tyEqB (x y : Ty) : Bool :=
             rowEqB marksIgnored inf inf' && rowEqB bare c (cl'.getD inf')
         | none, some c' =>
             rowEqB marksIgnored inf inf' && rowEqB bare inf c'
+  | .record fs ts, .record fs' ts' =>
+      let ls := sortFields (fieldsC fs)
+      let rs := sortFields fs'
+      ls.map (·.1) == rs.map (·.1) && isort tvarLe ts == isort tvarLe ts' &&
+        (List.zipWith (fun a b => a.2 b.2) ls rs).all id
   | _, _ => false
 termination_by structural x
+/-- Each field with its comparison closure, in the order written. -/
+def fieldsC (fs : List (Nat × Ty)) : List (Nat × (Ty → Bool)) :=
+  match fs with
+  | [] => []
+  | f :: rest => fieldC f :: fieldsC rest
+termination_by structural fs
+/-- One field: its label and `tyEqB` of its type. -/
+def fieldC (f : Nat × Ty) : Nat × (Ty → Bool) :=
+  match f with
+  | (l, t) => (l, tyEqB t)
+termination_by structural f
 /-- Pairwise `tyEqB`, truncating like `zipWith` (lengths are checked by
 every caller first). -/
 def tysEqB (xs ys : List Ty) : Bool :=

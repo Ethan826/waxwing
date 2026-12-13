@@ -36,9 +36,9 @@ def forceObl (F : List (Nat × Nat)) : Obl → Obl
   | .failConcrete t => .failConcrete (ty t)
 where
   /-- A type with its holes renamed. -/
-  ty : HTy → HTy := mapTy TyG.var fun ls t => ⟨ls, forceTail F t⟩
+  ty : HTy → HTy := mapTy TyG.var (fun ls t => ⟨ls, forceTail F t⟩) id
   /-- A row with its holes renamed. -/
-  row : HRow → HRow := mapRow TyG.var fun ls t => ⟨ls, forceTail F t⟩
+  row : HRow → HRow := mapRow TyG.var (fun ls t => ⟨ls, forceTail F t⟩) id
 
 /-- 1 at a handler type whose R ends in hole `s` and whose owned C ends
 in hole `f`: the shape of an instance result with a forced ResultC
@@ -59,8 +59,8 @@ def installedCHit (f : Nat) : Obl → Nat
 places a forced tail: the C tail of a handler type whose R tail is hole
 `s`, or the tail of an `AtInstalledC` source. -/
 def forcedObl (f s : Nat) (o : Obl) : Nat :=
-  oblSum (foldTy (· + ·) (fun _ => 0) (fun _ => 0) (forcedHit f s))
-    (foldRow (· + ·) (fun _ => 0) (fun _ => 0) (forcedHit f s)) o +
+  oblSum (foldTy (· + ·) (fun _ => 0) (fun _ => 0) (forcedHit f s) (fun _ => 0))
+    (foldRow (· + ·) (fun _ => 0) (fun _ => 0) (forcedHit f s) (fun _ => 0)) o +
   installedCHit f o
 
 /-- `F` is a forcing as completion makes one. Forced.purs:29-36 pairs

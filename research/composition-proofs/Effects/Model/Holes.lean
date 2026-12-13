@@ -51,12 +51,19 @@ def fillTail (fill : Nat → ERow) (ls : List Lab) : HTail → ERow
   | .rigid r => ⟨ls, .rigid r⟩
   | .hole h => ⟨ls ++ (fill h).labels, (fill h).tail⟩
 
+/-- A record tail kept by settling: not a hole. -/
+def notHole : TVar → Bool
+  | .hole _ => false
+  | .rigid _ => true
+
 /-- A type read through a filling of the effect holes, type holes
-settled to `Int`. -/
-def fillTy (fill : Nat → ERow) : HTy → Ty := mapTy settleVar (fillTail fill)
+settled to `Int` and hole record tails dropped, as P_c is settled
+(Package.purs:116, 130-132; records §1.2, N3). -/
+def fillTy (fill : Nat → ERow) : HTy → Ty :=
+  mapTy settleVar (fillTail fill) (·.filter notHole)
 /-- A row read through a filling of the effect holes. -/
 def fillRow (fill : Nat → ERow) : HRow → ERow :=
-  mapRow settleVar (fillTail fill)
+  mapRow settleVar (fillTail fill) (·.filter notHole)
 
 /-- An obligation over P_cu (dossier §2 `Obl`): E1 `equal`; a
 consumption under its reading; HandlerLit's mark and clause rows;
@@ -92,10 +99,10 @@ def hit (h : Nat) (t : HTail) : Nat := if t = .hole h then 1 else 0
 
 /-- Occurrences of effect hole `h` anywhere in a type. -/
 def occTy (h : Nat) : HTy → Nat :=
-  foldTy (· + ·) (hit h) (fun _ => 0) (fun _ _ => 0)
+  foldTy (· + ·) (hit h) (fun _ => 0) (fun _ _ => 0) (fun _ => 0)
 /-- Occurrences of effect hole `h` anywhere in a row. -/
 def occRow (h : Nat) : HRow → Nat :=
-  foldRow (· + ·) (hit h) (fun _ => 0) (fun _ _ => 0)
+  foldRow (· + ·) (hit h) (fun _ => 0) (fun _ _ => 0) (fun _ => 0)
 
 /-- A handler type's clause row in P_cu (rule J), if it is one. -/
 def clauseRowH : HTy → Option HRow

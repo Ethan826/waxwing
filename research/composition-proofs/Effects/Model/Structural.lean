@@ -31,8 +31,21 @@ def tyBEq (x y : TyG T) : Bool :=
   | .handler e as mk inf cl, .handler e' as' mk' inf' cl' =>
       decide (e = e') && tysBEq as as' && decide (mk = mk') &&
         rowBEq inf inf' && optBEq cl cl'
+  | .record fs ts, .record fs' ts' => fieldsBEq fs fs' && decide (ts = ts')
   | _, _ => false
 termination_by structural x
+/-- Equal fields in order: equal labels and `tyBEq` types. -/
+def fieldsBEq (fs gs : List (Nat × TyG T)) : Bool :=
+  match fs, gs with
+  | [], [] => true
+  | f :: rest, g :: rest' => fieldBEq f g && fieldsBEq rest rest'
+  | _, _ => false
+termination_by structural fs
+/-- One field: equal label and `tyBEq` type. -/
+def fieldBEq (f g : Nat × TyG T) : Bool :=
+  match f with
+  | (l, t) => decide (l = g.1) && tyBEq t g.2
+termination_by structural f
 /-- `tyBEq` on two lists of equal length. -/
 def tysBEq (xs ys : List (TyG T)) : Bool :=
   match xs, ys with
@@ -81,10 +94,11 @@ section FoldRows
 variable {T : Type} (c : Nat → Nat → Nat) (ft : T → Nat)
   (fv : TVar → Nat)
   (fh : RowG (LabG (TyG T)) T → Option (RowG (LabG (TyG T)) T) → Nat)
+  (fl : TVar → Nat)
 
 mutual
 /-- `foldTy` with `fh` given each handler type's R and optional C rows
-whole. -/
+whole; `fl` at each record tail, as `foldTy`. -/
 def foldTyR (x : TyG T) : Nat :=
   match x with
   | .base _ => 0
@@ -93,7 +107,19 @@ def foldTyR (x : TyG T) : Nat :=
   | .data _ as rs => c (foldTysR as) (foldRowsR rs)
   | .handler _ as _ inf cl =>
       c (c (c (foldTysR as) (foldRowR inf)) (foldOptR cl)) (fh inf cl)
+  | .record fs ts => c (foldFieldsR fs) (ts.foldr (fun v a => c (fl v) a) 0)
 termination_by structural x
+/-- `foldTyR` over each field's type. -/
+def foldFieldsR (fs : List (Nat × TyG T)) : Nat :=
+  match fs with
+  | [] => 0
+  | f :: rest => c (foldFieldR f) (foldFieldsR rest)
+termination_by structural fs
+/-- `foldTyR` of one field's type. -/
+def foldFieldR (f : Nat × TyG T) : Nat :=
+  match f with
+  | (_, t) => foldTyR t
+termination_by structural f
 /-- `foldTyR` over a list. -/
 def foldTysR (xs : List (TyG T)) : Nat :=
   match xs with

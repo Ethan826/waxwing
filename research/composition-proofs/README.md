@@ -26,6 +26,18 @@ toolchain lives in `~/.elan` (2.8 GB).
     lake build                                   # checks every proof
     lake env lean Composition/Axioms.lean        # axioms, as axioms.out
 
+Effects statements round 3 (records,
+docs/plans/2026-12-12-effects-statements-records.md, stage 2): the
+branch `records-interface` adds records to the effects model
+(Effects/Model), restates H5c, H5c-rec, H5-types and B1a, and adds the
+fast checker's definitions (Effects/Model/Index.lean) and statements
+(Effects/Statements/Index.lean, Records.lean). Its controls are in
+Effects/Statements/Controls/Records.lean, RecordsInhabited.lean and
+RecordsReview.lean; build them with `lake build Effects.Statements
+Effects.Statements.Controls.RecordsReview` (it imports the other two). Effects/Proofs does not
+build on this branch until the re-proofs land (H5 at depth first, then
+the others), so `lake build` fails there for now.
+
 A clean `lake build` reports no errors and no warnings. No file uses
 `sorry`, `admit`, `native_decide` or a declared `axiom` (`grep -rn`).
 

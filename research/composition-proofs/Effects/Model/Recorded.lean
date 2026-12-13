@@ -10,8 +10,9 @@ B2 and B3): recorded marked types and rows (Domain/Recorded/Effect.purs
 `MTy`, `MRow`, `MLabel`, `MarkRef`), recorded obligations
 (`Obligation`), and reading them through a package (Package.purs
 `under`, `underRow`, `labelUnder`, `markUnder`). An effect variable is
-an `ESrc` (X10); recorded types have no records and arrow spines are
-read structurally (X9).
+an `ESrc` (X10); arrow spines are read structurally (X9). Records are
+included (statements round 3, records §1.1-1.2; X9's record half
+lifted).
 -/
 import Effects.Model.Completion
 import Effects.Model.Forcing
@@ -41,8 +42,10 @@ structure MLabG (Y : Type) where
   args : List Y
   mark : MMark
 
-/-- Recorded marked types (`MTy`, Effect.purs:81-87), records omitted
-(X9). The nesting has `TyG`'s shape; a row's tail is `Option ESrc`. -/
+/-- Recorded marked types (`MTy`, Effect.purs:81-87). The nesting has
+`TyG`'s shape; a row's tail is `Option ESrc`. A record is `MRecord`
+(Effect.purs:85): fields and tails in source order, as generation
+writes them (Generate/Marked.purs:101-102). -/
 inductive MTy where
   | base (b : Base)
   | var (v : MVarT)
@@ -51,6 +54,7 @@ inductive MTy where
   | handler (e : ERef) (as : List MTy) (mk : MMark)
       (inf : RowG (MLabG MTy) (Option ESrc))
       (cl : Option (RowG (MLabG MTy) (Option ESrc)))
+  | record (fs : List (Nat × MTy)) (tails : List MVarT)
 
 /-- Recorded labels. -/
 abbrev MLab := MLabG MTy
@@ -90,10 +94,18 @@ def markUnder (P : Pkg) : MMark → Option Term
   | .written t => some t
   | .at pos => P.marks.lookup pos
 
+/-- Package.purs `tailUnder` (lines 174-177): a rigid tail is a record of
+itself; a flexible one its record-row image. -/
+def tailUnder (P : Pkg) : MVarT → Option RecRow
+  | .rigid k => some ⟨[], [.rigid k]⟩
+  | .flex v => P.rows.lookup v
+
 mutual
 /-- Package.purs `under` (lines 151-172): a rigid is itself, a flexible
 variable its image (`none` when unbound); arrows read structurally
-(X9). -/
+(X9); a record (lines 156-169) reads its own fields, then `tailUnder`
+each tail, concatenates own fields then the images' fields in recorded
+tail order, sorts the fields stably by label and the tails. -/
 def underTy (P : Pkg) (x : MTy) : Option HTy :=
   match x with
   | .base b => some (.base b)
@@ -114,7 +126,26 @@ def underTy (P : Pkg) (x : MTy) : Option HTy :=
       let inf' ← underRow P inf
       let cl' ← underOpt P cl
       pure (.handler e as' mk' inf' cl')
+  | .record fs ts => do
+      let own ← underFields P fs
+      let spliced ← ts.mapM (tailUnder P)
+      pure (.record (sortFields (own ++ spliced.flatMap (·.fields)))
+        (isort tvarLe (spliced.flatMap (·.tails))))
 termination_by structural x
+/-- Each field read (`traverse field`, Package.purs:165), labels kept. -/
+def underFields (P : Pkg) (fs : List (Nat × MTy)) : Option (List (Nat × HTy)) :=
+  match fs with
+  | [] => some []
+  | f :: rest => do
+      let f' ← underField P f
+      let rest' ← underFields P rest
+      pure (f' :: rest')
+termination_by structural fs
+/-- One field read (Package.purs:165 `field`). -/
+def underField (P : Pkg) (f : Nat × MTy) : Option (Nat × HTy) :=
+  match f with
+  | (l, t) => (underTy P t).map fun t' => (l, t')
+termination_by structural f
 /-- `underTy` on a list (`traverse`). -/
 def underTys (P : Pkg) (xs : List MTy) : Option (List HTy) :=
   match xs with
@@ -200,6 +231,8 @@ def oblsOf (P : Pkg) (ms : List MObl) : Option (List Obl) := ms.mapM (oblOf P)
 
 /-- The package's type images. -/
 def imagesTy (P : Pkg) : List HTy := P.types.map (·.2)
+/-- The package's record-row images (the rows map). -/
+def imagesRec (P : Pkg) : List RecRow := P.rows.map (·.2)
 /-- The package's effect images. -/
 def imagesRow (P : Pkg) : List HRow := P.effects.map (·.2)
 

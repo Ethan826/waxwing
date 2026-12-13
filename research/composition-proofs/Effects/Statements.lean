@@ -10,7 +10,10 @@ statement believed false is reported to the owner with a
 counterexample, never changed. Revision 5 (statements round 2, approved
 2026-12-11, docs/plans/2026-12-11-effects-statements-round2.md) adds
 B1-B4 (Bridges), W1-W3 (Written) and H5a to H5-types (Built), and
-withdraws H4 and H5.
+withdraws H4 and H5. Statements round 3 (records, approved 2026-12-12,
+docs/plans/2026-12-12-effects-statements-records.md) adds records to
+the model, restates H5c, H5c-rec, H5-types and B1a, and adds Records
+(eraseRec_agrees, N2) and Index (IDX0-3, CC, CH, over Model/Index).
 -/
 import Effects.Statements.Marks
 import Effects.Statements.Rows
@@ -21,3 +24,5 @@ import Effects.Statements.Joint
 import Effects.Statements.Bridges
 import Effects.Statements.Written
 import Effects.Statements.Built
+import Effects.Statements.Records
+import Effects.Statements.Index

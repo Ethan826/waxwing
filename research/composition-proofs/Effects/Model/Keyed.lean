@@ -30,7 +30,19 @@ def labsTy (x : TyG T) : List (LabG (TyG T)) :=
   | .data _ as rs => labsTys as ++ labsRows rs
   | .handler e as mk inf cl =>
       ⟨e, as, mk⟩ :: (labsTys as ++ labsRow inf ++ labsOpt cl)
+  | .record fs _ => labsFields fs
 termination_by structural x
+/-- `labsTy` over each field's type. -/
+def labsFields (fs : List (Nat × TyG T)) : List (LabG (TyG T)) :=
+  match fs with
+  | [] => []
+  | f :: rest => labsField f ++ labsFields rest
+termination_by structural fs
+/-- `labsTy` of one field's type. -/
+def labsField (f : Nat × TyG T) : List (LabG (TyG T)) :=
+  match f with
+  | (_, t) => labsTy t
+termination_by structural f
 /-- `labsTy` over a list. -/
 def labsTys (xs : List (TyG T)) : List (LabG (TyG T)) :=
   match xs with
@@ -80,15 +92,20 @@ def settledKey (a : HLab) : Option LabelKey :=
 def i3jLab (a : HLab) : Bool := a.ref != .fail || (settledKey a).isSome
 
 /-- I3 (j) (MalformedTerms.purs:89-93 over `keyedParts`, lines 65-70):
-every `Fail` label at every depth of every image in `P.types` and
-`P.effects` is keyed once settled. The rows map is not scanned (X14). -/
+every `Fail` label at every depth of every image in `P.types`,
+`P.effects` and `P.rows` is keyed once settled. The rows map is scanned
+as the code does (MalformedTerms.purs:70, 179-181), each entry as its
+record type (records §1.2, N4; X14 lifted). -/
 def i3j (P : Pkg) : Bool :=
   (imagesTy P).all (fun x => (labsTy x).all i3jLab) &&
-    (imagesRow P).all (fun r => (labsRow r).all i3jLab)
+    (imagesRow P).all (fun r => (labsRow r).all i3jLab) &&
+    P.rows.all (fun b => (labsTy b.2.ty).all i3jLab)
 
 /-- Record.purs `payloadWrong` (lines 176-184), negated: a base or data
 payload is fine; a flexible variable only if a `FailConcrete` names it
-(`conc`); a rigid, an arrow or a handler type is a defect. Check 1's
+(`conc`); a rigid, an arrow or a handler type is a defect; a record
+only when it has no tail (`MRecord _ tails → not (null tails)`,
+Record.purs:182). Check 1's
 "flexible type variable" membership is a hypothesis (X12). -/
 def payloadOK (conc : List Nat) : MTy → Bool
   | .base _ => true
@@ -97,6 +114,7 @@ def payloadOK (conc : List Nat) : MTy → Bool
   | .var (.rigid _) => false
   | .arrow _ _ _ => false
   | .handler _ _ _ _ _ => false
+  | .record _ tails => tails.isEmpty
 
 mutual
 /-- Every recorded label at every depth of a recorded type, a handler
@@ -109,7 +127,19 @@ def mlabsTy (x : MTy) : List MLab :=
   | .data _ as rs => mlabsTys as ++ mlabsRows rs
   | .handler e as mk inf cl =>
       ⟨e, as, mk⟩ :: (mlabsTys as ++ mlabsRow inf ++ mlabsOpt cl)
+  | .record fs _ => mlabsFields fs
 termination_by structural x
+/-- `mlabsTy` over each field's type. -/
+def mlabsFields (fs : List (Nat × MTy)) : List MLab :=
+  match fs with
+  | [] => []
+  | f :: rest => mlabsField f ++ mlabsFields rest
+termination_by structural fs
+/-- `mlabsTy` of one field's type. -/
+def mlabsField (f : Nat × MTy) : List MLab :=
+  match f with
+  | (_, t) => mlabsTy t
+termination_by structural f
 /-- `mlabsTy` over a list. -/
 def mlabsTys (xs : List MTy) : List MLab :=
   match xs with

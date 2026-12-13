@@ -181,5 +181,6 @@ instance (f : Term) (h : Ty) (ρ : ERow) : Decidable (InstallOK f h ρ) :=
   | .var _ => isFalse id
   | .arrow _ _ _ => isFalse id
   | .data _ _ _ => isFalse id
+  | .record _ _ => isFalse id
 
 end Effects

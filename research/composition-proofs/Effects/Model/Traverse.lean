@@ -6,10 +6,13 @@ proof agent.
 
 Two structural traversals of `TyG`, written once: `mapTy` rebuilds a
 type, replacing variables and rebuilding each row from its mapped
-labels and its tail (filling holes, settling, renaming holes); `foldTy`
-combines a number over every variable, tail and handler type (counting
-occurrences, the largest hole). Both are structural mutual recursions over the
-nested types.
+labels and its tail (filling holes, settling, renaming holes) and each
+record's tails by a list function; `foldTy` combines a number over
+every variable, tail, record tail and handler type (counting
+occurrences, the largest hole). The record-tail arguments differ by use
+site (records §1.2): settling and filling drop hole tails, substitution
+keeps them; a single hard-wired choice is wrong somewhere. Both are
+structural mutual recursions over the nested types.
 -/
 import Effects.Model.Types
 
@@ -19,10 +22,12 @@ section Map
 
 variable {T U : Type} (fv : TVar → TyG U)
   (fr : List (LabG (TyG U)) → T → RowG (LabG (TyG U)) U)
+  (ftl : List TVar → List TVar)
 
 mutual
 /-- Rebuild a type: variables by `fv`, each row by `fr` from its mapped
-labels and its tail. -/
+labels and its tail, each record's fields mapped and its tails by
+`ftl`. -/
 def mapTy (x : TyG T) : TyG U :=
   match x with
   | .base b => .base b
@@ -31,7 +36,19 @@ def mapTy (x : TyG T) : TyG U :=
   | .data t as rs => .data t (mapTys as) (mapRows rs)
   | .handler e as mk inf cl =>
       .handler e (mapTys as) mk (mapRow inf) (mapOpt cl)
+  | .record fs ts => .record (mapFields fs) (ftl ts)
 termination_by structural x
+/-- `mapTy` on each field's type, labels kept. -/
+def mapFields (fs : List (Nat × TyG T)) : List (Nat × TyG U) :=
+  match fs with
+  | [] => []
+  | f :: rest => mapField f :: mapFields rest
+termination_by structural fs
+/-- `mapTy` on one field's type. -/
+def mapField (f : Nat × TyG T) : Nat × TyG U :=
+  match f with
+  | (l, t) => (l, mapTy t)
+termination_by structural f
 /-- `mapTy` on a list. -/
 def mapTys (xs : List (TyG T)) : List (TyG U) :=
   match xs with
@@ -75,12 +92,13 @@ end Map
 section Fold
 
 variable {T : Type} (c : Nat → Nat → Nat) (ft : T → Nat) (fv : TVar → Nat)
-  (fh : T → Option T → Nat)
+  (fh : T → Option T → Nat) (fl : TVar → Nat)
 
 mutual
 /-- Combine by `c` the values `fv` gives every variable, `ft` every
-tail and `fh` every handler type (from its R tail and its C's tail), at
-every depth (0 for a base type and an empty list). -/
+tail, `fh` every handler type (from its R tail and its C's tail) and
+`fl` every record tail, at every depth (0 for a base type and an empty
+list). A record combines its fields, then its tails in order. -/
 def foldTy (x : TyG T) : Nat :=
   match x with
   | .base _ => 0
@@ -90,7 +108,19 @@ def foldTy (x : TyG T) : Nat :=
   | .handler _ as _ inf cl =>
       c (c (c (foldTys as) (foldRow inf)) (foldOpt cl))
         (fh inf.tail (cl.map (·.tail)))
+  | .record fs ts => c (foldFields fs) (ts.foldr (fun v a => c (fl v) a) 0)
 termination_by structural x
+/-- `foldTy` over each field's type. -/
+def foldFields (fs : List (Nat × TyG T)) : Nat :=
+  match fs with
+  | [] => 0
+  | f :: rest => c (foldField f) (foldFields rest)
+termination_by structural fs
+/-- `foldTy` of one field's type. -/
+def foldField (f : Nat × TyG T) : Nat :=
+  match f with
+  | (_, t) => foldTy t
+termination_by structural f
 /-- `foldTy` over a list. -/
 def foldTys (xs : List (TyG T)) : Nat :=
   match xs with

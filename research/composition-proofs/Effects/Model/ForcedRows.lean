@@ -79,9 +79,9 @@ def substObl (Sg : List (Nat × HRow)) : Obl → Obl
   | .failConcrete t => .failConcrete (ty t)
 where
   /-- A type with `Σ` applied. -/
-  ty : HTy → HTy := mapTy TyG.var (substTail Sg)
+  ty : HTy → HTy := mapTy TyG.var (substTail Sg) id
   /-- A row with `Σ` applied. -/
-  row : HRow → HRow := mapRow TyG.var (substTail Sg)
+  row : HRow → HRow := mapRow TyG.var (substTail Sg) id
 
 /-- `r = ⟨_ ++ σ.labels, σ.tail⟩`: `r` ends with `σ`. -/
 def endsWith (σ r : HRow) : Bool :=
@@ -96,8 +96,9 @@ def ownedAt (n : Nat) (σ : HRow) (inf : HRow) (cl : Option HRow) : Nat :=
 /-- The occurrences of hole `n` that are the C tail of a handler type
 whose R ends with `σ`, at any depth. -/
 def ownedHit' (n : Nat) (σ : HRow) : Obl → Nat :=
-  oblSum (foldTyR (· + ·) (fun _ => 0) (fun _ => 0) (ownedAt n σ))
-    (foldRowR (· + ·) (fun _ => 0) (fun _ => 0) (ownedAt n σ))
+  oblSum (foldTyR (· + ·) (fun _ => 0) (fun _ => 0) (ownedAt n σ) (fun _ => 0))
+    (foldRowR (· + ·) (fun _ => 0) (fun _ => 0) (ownedAt n σ)
+      (fun _ => 0))
 
 /-- The occurrences of hole `n` where record check 2 places a forced
 tail with image `σ`: (i) `ownedHit′`, or (ii) the top-level tail of a

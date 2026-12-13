@@ -6,15 +6,17 @@ proof agent.
 
 Waxwing types (dossier §2), mirroring Domain.Verdict.EffectPackage's
 `PTy`, `PLabel` and `PRow` (Domain/Verdict/EffectPackage/Types.purs:
-32-47), records omitted (X6); label keys and type heads as
-Features/Check/Strategy/Effects/Package.purs computes them.
+32-47), records included (statements round 3, records,
+docs/plans/2026-12-12-effects-statements-records.md §1.1; X6 lifted);
+label keys and type heads as Features/Check/Strategy/Effects/Package.purs
+computes them.
 
 Encoding: `TyG T` is a nested inductive whose rows are `RowG (LabG (TyG
 T)) T`, so a completed row of Waxwing labels is literally the generic
 `Row Lab`. The tail type `T` is a parameter so that the same type
 carries completed tails (`Tail`) and tails with holes (`HTail`,
 Effects.Model.Holes). Lean 4.35 accepts the nesting through `RowG`,
-`LabG`, `List` and `Option`; functions over it are structural mutual
+`LabG`, `List`, `Prod` and `Option`; functions over it are structural mutual
 recursions with `termination_by structural`, so the kernel can reduce
 them under `decide`.
 -/
@@ -49,13 +51,16 @@ inductive TVar where
   | hole (n : Nat)
   deriving DecidableEq, Repr
 
-/-- A type's head (Domain.Row `TypeHead`), records omitted (X6). -/
+/-- A type's head (Domain.Row `TypeHead`, Domain/Row.purs:61-67); a
+closed record's head is its labels, sorted with duplicates kept
+(`HeadRecord (Array String)`, Row.purs:67; labels as `Nat`, X25). -/
 inductive Head where
   | int
   | bool
   | unit
   | text
   | data (t : Nat)
+  | record (ls : List Nat)
   deriving DecidableEq, Repr
 
 /-- A label's key (Domain/Row.purs:55): the effect, or for `Fail` its
@@ -71,10 +76,13 @@ structure LabG (Y : Type) where
   args : List Y
   mark : Term
 
-/-- Waxwing types with row tails `T` (`PTy`, Types.purs:32-38), records
-omitted (X6). A handler type carries its label's parts (effect,
-arguments, mark), its inference row R and its optional owned clause
-row C. -/
+/-- Waxwing types with row tails `T` (`PTy`, Types.purs:32-38). A
+handler type carries its label's parts (effect, arguments, mark), its
+inference row R and its optional owned clause row C. A record is
+`PRecord PRecordRow` (Types.purs:36, 40-41): its fields (label, type)
+in the order written and its tails, each a declared row rigid or a
+record-row hole (record tails are type-level row variables, never
+effect tails; records §1.1). -/
 inductive TyG (T : Type) where
   | base (b : Base)
   | var (v : TVar)
@@ -82,6 +90,7 @@ inductive TyG (T : Type) where
   | data (t : Nat) (as : List (TyG T)) (rs : List (RowG (LabG (TyG T)) T))
   | handler (e : ERef) (as : List (TyG T)) (mk : Term)
       (inf : RowG (LabG (TyG T)) T) (cl : Option (RowG (LabG (TyG T)) T))
+  | record (fs : List (Nat × TyG T)) (tails : List TVar)
 
 /-- Completed, settled types. -/
 abbrev Ty := TyG Tail
@@ -90,8 +99,35 @@ abbrev Lab := LabG Ty
 /-- Completed effect rows (`PRow`): the generic `Row` over `Lab`. -/
 abbrev ERow := Row Lab
 
+/-- A stable insertion sort (the code's `sort`/`sortWith`), structural
+so that it reduces in the kernel. -/
+def isort {α : Type} (le : α → α → Bool) : List α → List α
+  | [] => []
+  | a :: rest => insert a (isort le rest)
+where
+  /-- Insert before the first element `a` is not above. -/
+  insert (a : α) : List α → List α
+    | [] => [a]
+    | b :: bs => if le a b then a :: b :: bs else b :: insert a bs
+
+/-- `Ord Int`'s order on labels (X25: labels as `Nat`). -/
+def natLe (a b : Nat) : Bool := decide (a ≤ b)
+
+/-- `Ord Var` on type variables: rigids before holes, each by number. -/
+def tvarLe : TVar → TVar → Bool
+  | .rigid k, .rigid k' => decide (k ≤ k')
+  | .rigid _, .hole _ => true
+  | .hole _, .rigid _ => false
+  | .hole n, .hole n' => decide (n ≤ n')
+
+/-- Sort fields by label, stably (`sortWith fst`). -/
+def sortFields {α : Type} : List (Nat × α) → List (Nat × α) :=
+  isort fun a b => decide (a.1 ≤ b.1)
+
 /-- A type's head. Package.purs:233-245: base types and data by their
-names; variables, arrows and handlers have none. -/
+names; a closed record by its labels, sorted with duplicates kept
+(lines 241-242, `sort (map fst fields)`); variables, arrows, handlers
+and records with any tail have none. -/
 def typeHead : Ty → Option Head
   | .base .int => some .int
   | .base .bool => some .bool
@@ -102,6 +138,8 @@ def typeHead : Ty → Option Head
   | .var _ => none
   | .arrow _ _ _ => none
   | .handler _ _ _ _ _ => none
+  | .record fs [] => some (.record (isort natLe (fs.map (·.1))))
+  | .record _ (_ :: _) => none
 
 /-- A label's key. Package.purs:228-231: `Fail` is keyed by its first
 argument's head (keyless with no argument or a headless payload); any
@@ -122,7 +160,19 @@ def wkTy (x : Ty) : Bool :=
   | .data _ as rs => wkTys as && wkRows rs
   | .handler e as mk inf cl =>
       (keyW ⟨e, as, mk⟩).isSome && wkTys as && wkRow inf && wkOpt cl
+  | .record fs _ => wkFields fs
 termination_by structural x
+/-- `wkTy` on each field's type. -/
+def wkFields (fs : List (Nat × Ty)) : Bool :=
+  match fs with
+  | [] => true
+  | f :: rest => wkField f && wkFields rest
+termination_by structural fs
+/-- `wkTy` on one field's type. -/
+def wkField (f : Nat × Ty) : Bool :=
+  match f with
+  | (_, t) => wkTy t
+termination_by structural f
 /-- `wkTy` on each type of a list. -/
 def wkTys (xs : List Ty) : Bool :=
   match xs with

@@ -29,8 +29,21 @@ def mtyEq (x y : MTy) : Bool :=
   | .handler e as mk inf cl, .handler e' as' mk' inf' cl' =>
       decide (e = e') && mtysEq as as' && decide (mk = mk') &&
         mrowEq inf inf' && moptEq cl cl'
+  | .record fs ts, .record fs' ts' => mfieldsEq fs fs' && decide (ts = ts')
   | _, _ => false
 termination_by structural x
+/-- Equal fields in order: equal labels and `mtyEq` types. -/
+def mfieldsEq (fs gs : List (Nat × MTy)) : Bool :=
+  match fs, gs with
+  | [], [] => true
+  | f :: rest, g :: rest' => mfieldEq f g && mfieldsEq rest rest'
+  | _, _ => false
+termination_by structural fs
+/-- One field: equal label and `mtyEq` type. -/
+def mfieldEq (f g : Nat × MTy) : Bool :=
+  match f with
+  | (l, t) => decide (l = g.1) && mtyEq t g.2
+termination_by structural f
 /-- `mtyEq` on lists. -/
 def mtysEq (xs ys : List MTy) : Bool :=
   match xs, ys with
@@ -122,7 +135,19 @@ def effRefsTy (cp : Copies) (x : MTy) : List ESrc :=
   | .handler _ as _ inf cl =>
       effRefsTys cp as ++ effRefsRow cp false inf ++
         effRefsOpt cp (cp.results.any (mtyEq x)) cl
+  | .record fs _ => effRefsFields cp fs
 termination_by structural x
+/-- `effRefsTy` over each field's type. -/
+def effRefsFields (cp : Copies) (fs : List (Nat × MTy)) : List ESrc :=
+  match fs with
+  | [] => []
+  | f :: rest => effRefsField cp f ++ effRefsFields cp rest
+termination_by structural fs
+/-- `effRefsTy` of one field's type. -/
+def effRefsField (cp : Copies) (f : Nat × MTy) : List ESrc :=
+  match f with
+  | (_, t) => effRefsTy cp t
+termination_by structural f
 /-- `effRefsTy` over a list. -/
 def effRefsTys (cp : Copies) (xs : List MTy) : List ESrc :=
   match xs with

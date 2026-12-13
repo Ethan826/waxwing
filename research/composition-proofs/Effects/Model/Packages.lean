@@ -9,7 +9,8 @@ record-row and effect maps, `settle` and `erase`
 (Features/Check/Strategy/Effects/Package.purs). Completion is in
 Effects.Model.Completion. Amended 2026-11-30 (owner ruling on J5): the
 record-row map is modeled, its rows' fields and tails, so record-row
-holes exist; records nested inside types stay omitted (X6). Maps are
+holes exist. Records nested inside types are modeled since statements
+round 3 (records §1.1; X6 lifted). Maps are
 association lists read by first match.
 -/
 import Effects.Model.Holes
@@ -41,7 +42,8 @@ inductive RT where
 mutual
 /-- Package.purs `eraseTy` (lines 67-81): effect rows and marks
 dropped; nullary data is its base; a handler type is its label's
-application; an arrow spine erases stage by stage. -/
+application; an arrow spine erases stage by stage; a record its fields
+erased and sorted by label, its tails sorted (line 71). -/
 def eraseTy {T : Type} (x : TyG T) : RT :=
   match x with
   | .base b => .base b
@@ -51,6 +53,7 @@ def eraseTy {T : Type} (x : TyG T) : RT :=
       if as.isEmpty && rs.isEmpty then .base (.data t)
       else .app (.data t) (eraseTys as)
   | .handler e as _ _ _ => .app (.handler e) (eraseTys as)
+  | .record fs ts => .record (sortFields (eraseFields fs)) (isort tvarLe ts)
 termination_by structural x
 /-- `eraseTy` on a list. -/
 def eraseTys {T : Type} (xs : List (TyG T)) : List RT :=
@@ -58,33 +61,27 @@ def eraseTys {T : Type} (xs : List (TyG T)) : List RT :=
   | [] => []
   | p :: ps => eraseTy p :: eraseTys ps
 termination_by structural xs
+/-- `eraseTy` on each field's type, labels kept. -/
+def eraseFields {T : Type} (fs : List (Nat × TyG T)) : List (Nat × RT) :=
+  match fs with
+  | [] => []
+  | f :: rest => eraseField f :: eraseFields rest
+termination_by structural fs
+/-- `eraseTy` on one field's type. -/
+def eraseField {T : Type} (f : Nat × TyG T) : Nat × RT :=
+  match f with
+  | (l, t) => (l, eraseTy t)
+termination_by structural f
 end
 
-/-- A stable insertion sort (the code's `sort`/`sortWith`), structural
-so that it reduces in the kernel. -/
-def isort {α : Type} (le : α → α → Bool) : List α → List α
-  | [] => []
-  | a :: rest => insert a (isort le rest)
-where
-  /-- Insert before the first element `a` is not above. -/
-  insert (a : α) : List α → List α
-    | [] => [a]
-    | b :: bs => if le a b then a :: b :: bs else b :: insert a bs
+/-- A record row as a type (`PRecord row`, Types.purs:36). -/
+def RecRow.ty (r : RecRow) : HTy := .record r.fields r.tails
 
-/-- `Ord Var` on type variables: rigids before holes, each by number. -/
-def tvarLe : TVar → TVar → Bool
-  | .rigid k, .rigid k' => decide (k ≤ k')
-  | .rigid _, .hole _ => true
-  | .hole _, .rigid _ => false
-  | .hole n, .hole n' => decide (n ≤ n')
-
-/-- A record row's image, `eraseTy (PRecord row)` (Package.purs:71):
-fields sorted by label, tails sorted. -/
-def eraseRec (r : RecRow) : RT :=
-  .record (isort (fun a b => decide (a.1 ≤ b.1)) fields) (isort tvarLe r.tails)
-where
-  /-- The erased fields. -/
-  fields : List (Nat × RT) := r.fields.map fun f => (f.1, eraseTy f.2)
+/-- A record row's image, `eraseTy <<< PRecord` (Package.purs:63, 71):
+fields sorted by label, tails sorted. Records §1.1 redefines it through
+`eraseTy`; `eraseRec_agrees` (Effects.Statements.Records) states that
+it equals round 2's definition. -/
+def eraseRec (r : RecRow) : RT := eraseTy r.ty
 
 /-- An effect package (Types.purs:49-54). -/
 structure Pkg where
@@ -107,13 +104,9 @@ def settleHVar : TVar → HTy
 /-- A row rebuilt with its tail settled. -/
 def settleRowTail (ls : List HLab) (t : HTail) : HRow := ⟨ls, settleTail t⟩
 
-/-- Package.purs `settleTy` (lines 110-128). -/
-def settleTy : HTy → HTy := mapTy settleHVar settleRowTail
-
-/-- A record tail kept by settling: not a hole. -/
-def notHole : TVar → Bool
-  | .hole _ => false
-  | .rigid _ => true
+/-- Package.purs `settleTy` (lines 110-128): a record keeps its fields,
+settled, and drops its hole tails (lines 116, 130-132). -/
+def settleTy : HTy → HTy := mapTy settleHVar settleRowTail (·.filter notHole)
 
 /-- Package.purs `settleRecord` (lines 130-134): fields settled, hole
 tails dropped. -/
@@ -126,7 +119,7 @@ def settlePkg (P : Pkg) : Pkg :=
     types := P.types.map fun b => (b.1, settleTy b.2)
     rows := P.rows.map fun b => (b.1, settleRec b.2)
     effects := P.effects.map fun b =>
-      (b.1, mapRow settleHVar settleRowTail b.2) }
+      (b.1, mapRow settleHVar settleRowTail (·.filter notHole) b.2) }
 
 /-- Package.purs `erase` (lines 59-63): the types and rows maps merged,
 `Map.union` taking a type binding first. I3 keeps their keys apart by

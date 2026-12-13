@@ -20,18 +20,24 @@ import Effects.Statements.Consume
 
 namespace Effects
 
-/-- B1a (derived; round 2 §1.1). Once I3 (j) passes on P_in, every image
-of P_c is keyed at every depth read at ∅. -/
+/-- B1a (derived; round 2 §1.1; extended by statements round 3,
+records §1.3, revised (review 3)). Once I3 (j) passes on P_in, every
+image of P_c is keyed at every depth read at ∅: the types, the effect
+rows and, since `i3j` now scans the rows map, the record-row images
+read as record types (B1b's proof needs the third). -/
 def B1a : Prop :=
   ∀ (pr : Problem) (P : Pkg), i3j P = true →
     (∀ x ∈ imagesTy (settlePkg (complete pr P)),
       wkTy (fillTy (fun _ => emptyRow) x) = true) ∧
     (∀ x ∈ imagesRow (settlePkg (complete pr P)),
-      wkRow (fillRow (fun _ => emptyRow) x) = true)
+      wkRow (fillRow (fun _ => emptyRow) x) = true) ∧
+    (∀ r ∈ imagesRec (settlePkg (complete pr P)),
+      wkTy (fillTy (fun _ => emptyRow) r.ty) = true)
 
 /-- B1b (derived; §1.1). Once I3 (j), record check 3 and every E9 pass,
 every type and row an obligation of P_cu carries is keyed at every
-depth at ∅. -/
+depth at ∅. Text unchanged by statements round 3; its meaning changes
+through `i3j`, which now scans the rows map (records N4; X14 lifted). -/
 def B1b : Prop :=
   ∀ (pr : Problem) (P : Pkg) (ms : List MObl) (os : List Obl),
     i3j P = true → rec3 ms = true → oblsOf (complete pr P) ms = some os →
@@ -110,7 +116,7 @@ def B3a : Prop :=
     underTy (settlePkg P) m = (underTy P m).map settleTy) ∧
   (∀ (P : Pkg) (r : MRow),
     underRow (settlePkg P) r =
-      (underRow P r).map (mapRow settleHVar settleRowTail))
+      (underRow P r).map (mapRow settleHVar settleRowTail (·.filter notHole)))
 
 /-- B3b (derived; §1.3). A settled type or row reads the same under any
 filling, and as at ∅. -/
@@ -118,7 +124,7 @@ def B3b : Prop :=
   (∀ (fill : Nat → ERow) (x : HTy),
     fillTy fill (settleTy x) = fillTy (fun _ => emptyRow) x) ∧
   (∀ (fill : Nat → ERow) (x : HRow),
-    fillRow fill (mapRow settleHVar settleRowTail x) =
+    fillRow fill (mapRow settleHVar settleRowTail (·.filter notHole) x) =
       fillRow (fun _ => emptyRow) x)
 
 /-- B3c (derived; §1.3). With record check 0 passed, the validator
