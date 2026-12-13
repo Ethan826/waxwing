@@ -41,8 +41,13 @@ round's controls (Effects/Statements/Controls/Records.lean,
 RecordsInhabited.lean and RecordsReview.lean) are imported by
 Effects.lean, so `lake build` checks them; they are `decide` and `rfl`
 checks and short refutations on concrete values. They have their own
-gate (below). `eraseRec_agrees` is proved (Built/Settle.lean); the fast
-checker's statements (IDX0-IDX3, CC, CH) are not yet proved.
+gate (below). `eraseRec_agrees` is proved (Built/Settle.lean). The fast
+checker's statements (IDX0-IDX3, CC, CH) are proved in Effects/Proofs/
+Index (Trie, Read, Complete, BEq, Check): reading through Braun-indexed
+tries (waxwing-papers/ns20.txt, Nipkow and Sewell) after the kernel
+checks an emitted completed index gives exactly the model's reading of
+the completed package, chunk by chunk; the control is
+Effects/Proofs/Controls/Index.lean.
 
 A clean `lake build` reports no errors and no warnings. No file uses
 `sorry`, `admit`, `native_decide` or a declared `axiom` (`grep -rn`).

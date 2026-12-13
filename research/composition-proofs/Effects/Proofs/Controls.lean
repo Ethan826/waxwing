@@ -9,3 +9,4 @@ import Effects.Proofs.Controls.Inhabitants
 import Effects.Proofs.Controls.Types
 import Effects.Proofs.Controls.Defaults
 import Effects.Proofs.Controls.Built
+import Effects.Proofs.Controls.Index
