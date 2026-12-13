@@ -647,6 +647,23 @@ these tests. A separate differential command compares compiler phases with a
 previous build. Commands and test coverage are in
 [engineering](docs/engineering.md).
 
+## Compiler layers
+
+The compiler's PureScript sources fall into five layers, each named for what
+would make it change. Every import points inward, to the same layer or one
+inside it, and `npm run verify` checks this against the module graph.
+[Architecture](docs/architecture.md) lists each layer's modules and the
+narrower import rules within them.
+
+![The five layers as concentric rings: Domain at the center, then
+Features, Format, Runtime and Program, with each layer's imports listed
+beside them](docs/diagrams/onion.svg)
+
+docs/diagrams/onion.mjs draws this diagram. If the layers change,
+regenerate it with `node docs/diagrams/onion.mjs > docs/diagrams/onion.svg`.
+test/onion-diagram.test.mjs fails when the committed SVG is stale or no
+longer matches the layer order in scripts/structure.mjs.
+
 ## Build and run
 
 Install Node >=22.5.0, PureScript 0.15.16, Spago 1.0.4, `purs-tidy` 0.11.1,
