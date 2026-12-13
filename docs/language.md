@@ -272,10 +272,13 @@ Polymorphism (P001; ADR 007; spec docs/plans/2026-10-08-polymorphism-design.md).
   be the calling function's bare `{ ...r }` or mention no variable, a
   record tail included, so `fn g(x: { ...r }, n: Int): Int = ... g({
   inner: x }, n + -1)` is `Recursive call to g changes its type
-  arguments` at that call (R010). The rule guarantees that only finitely
-  many specializations exist (proof: spec §4.2); it also rejects some finite
-  programs, such as `f(a)` calling `g(List(a))` with `g(b)` calling
-  `f(Int)` (poly-termination).
+  arguments` at that call (R010). The rule as stated guarantees that only
+  finitely many specializations exist (proof: spec §4.2); it also rejects
+  some finite programs, such as `f(a)` calling `g(List(a))` with `g(b)`
+  calling `f(Int)` (poly-termination). The checker currently also accepts
+  a record row made only of the calling function's row variables, such as
+  `{ ...u, ...v }`, as bare; that wider form has no termination proof yet
+  (BACKLOG R019).
 - Inferred-type depth. Composing generic calls can infer types far deeper
   than any written one. A type deeper than 1,000 levels is E_NESTING
   `Inferred type nesting exceeds 1000 levels` at the expression whose type
