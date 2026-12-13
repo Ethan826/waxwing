@@ -26,18 +26,20 @@ theorem tail_agree (t : HTail) (ht : hit h t = 0) (ls : List Lab) :
 /-- A type without `h` reads the same under both fillings. -/
 theorem ty_congr (x : HTy) (hx : fT (hit h) x = 0) :
     fillTy (upd fill h b) x = fillTy (upd fill h b') x :=
-  cTy _ _ _ x fun t ht => tail_agree fill h b b' t ((zTy _ x).1 hx t ht)
+  cTy _ _ _ _ x fun t ht => tail_agree fill h b b' t ((zTy _ x).1 hx t ht)
 
 /-- A row without `h` reads the same under both fillings. -/
 theorem row_congr (x : HRow) (hx : fR (hit h) x = 0) :
     fillRow (upd fill h b) x = fillRow (upd fill h b') x :=
-  cRow _ _ _ x fun t ht => tail_agree fill h b b' t ((zRow _ x).1 hx t ht)
+  cRow _ _ _ _ x fun t ht => tail_agree fill h b b' t ((zRow _ x).1 hx t ht)
 
-/-- Labels without `h` read the same under both fillings. -/
+/-- Labels without `h` read the same under both fillings. The record-tail
+argument, added in statements round 3, is the one `fillRow` passes: it
+drops hole record tails. -/
 theorem labs_congr (ls : List HLab) (hx : fL (hit h) ls = 0) :
-    mapLabs settleVar (fillTail (upd fill h b)) ls =
-      mapLabs settleVar (fillTail (upd fill h b')) ls :=
-  cLabs _ _ _ ls fun t ht => tail_agree fill h b b' t ((zLabs _ ls).1 hx t ht)
+    mapLabs settleVar (fillTail (upd fill h b)) (·.filter notHole) ls =
+      mapLabs settleVar (fillTail (upd fill h b')) (·.filter notHole) ls :=
+  cLabs _ _ _ _ ls fun t ht => tail_agree fill h b b' t ((zLabs _ ls).1 hx t ht)
 
 /-- A source row whose labels are free of `h`: ⟨⟩ for `h` either changes
 nothing, or turns `L ++ b`'s labels with `b`'s tail into `L`, closed. -/
@@ -48,7 +50,8 @@ theorem src_row (s : HRow) (hs : fL (hit h) s.labels = 0) :
   obtain ⟨ls, t⟩ := s
   by_cases ht : t = .hole h
   · subst ht
-    refine .inr ⟨mapLabs settleVar (fillTail (upd fill h b)) ls, ?_, ?_⟩
+    refine .inr ⟨mapLabs settleVar (fillTail (upd fill h b)) (·.filter notHole) ls,
+      ?_, ?_⟩
     · simp [fillRow, mapRow, fillTail, upd]
     · simp only [fillRow, mapRow, fillTail, upd, ite_true]
       rw [labs_congr fill h emptyRow b ls hs]

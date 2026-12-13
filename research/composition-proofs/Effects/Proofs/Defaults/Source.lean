@@ -3,7 +3,10 @@ Agent D's proofs for the effect-validator proof dossier (revision 3.3):
 an obligation's occurrences of a hole split into its source occurrences
 (`srcObl`, dossier §4.3) and the rest, `NS`. `SourceOnly` is `NS` = 0,
 and `NS` is zero exactly when no tail in the list `NST` counts. Forcing
-renames `NST`'s tails.
+renames `NST`'s tails. Records (statements round 3): the counts pass
+`fun _ => 0` for record tails, as `occTy` does (record tails are type
+variables, not effect tails), and the forcing maps pass `id`, as
+`forceObl` does.
 -/
 import Effects.Proofs.Defaults.Maps
 
@@ -12,16 +15,16 @@ namespace DefaultsD
 
 /-- A count over every tail of a type. -/
 def fT (ft : HTail → Nat) (x : HTy) : Nat :=
-  foldTy (· + ·) ft (fun _ => 0) (fun _ _ => 0) x
+  foldTy (· + ·) ft (fun _ => 0) (fun _ _ => 0) (fun _ => 0) x
 /-- A count over every tail of a list of types. -/
 def fTs (ft : HTail → Nat) (xs : List HTy) : Nat :=
-  foldTys (· + ·) ft (fun _ => 0) (fun _ _ => 0) xs
+  foldTys (· + ·) ft (fun _ => 0) (fun _ _ => 0) (fun _ => 0) xs
 /-- A count over every tail of a row, its own included. -/
 def fR (ft : HTail → Nat) (x : HRow) : Nat :=
-  foldRow (· + ·) ft (fun _ => 0) (fun _ _ => 0) x
+  foldRow (· + ·) ft (fun _ => 0) (fun _ _ => 0) (fun _ => 0) x
 /-- A count over every tail inside a row's labels. -/
 def fL (ft : HTail → Nat) (ls : List HLab) : Nat :=
-  foldLabs (· + ·) ft (fun _ => 0) (fun _ _ => 0) ls
+  foldLabs (· + ·) ft (fun _ => 0) (fun _ _ => 0) (fun _ => 0) ls
 
 /-- The count over an Install's handler type outside its C's top-level
 tail (rule J: C is the owned row, else R). -/
@@ -128,15 +131,15 @@ theorem ns_zero (ft : HTail → Nat) (o : Obl) :
 
 /-- `forceObl`'s type map is a tail renaming. -/
 theorem force_ty (F : List (Nat × Nat)) :
-    forceObl.ty F = mapTy TyG.var (ren (forceTail F)) := rfl
+    forceObl.ty F = mapTy TyG.var (ren (forceTail F)) id := rfl
 /-- `forceObl`'s row map is a tail renaming. -/
 theorem force_row (F : List (Nat × Nat)) :
-    forceObl.row F = mapRow TyG.var (ren (forceTail F)) := rfl
+    forceObl.row F = mapRow TyG.var (ren (forceTail F)) id := rfl
 
 /-- A row's labels after renaming are its labels' renaming. -/
 theorem labels_ren (g : HTail → HTail) (x : HRow) :
-    (mapRow TyG.var (ren g) x).labels =
-      mapLabs TyG.var (ren g) x.labels := by
+    (mapRow TyG.var (ren g) id x).labels =
+      mapLabs TyG.var (ren g) id x.labels := by
   cases x; simp [mapRow, ren]
 
 /-- Forcing renames the tails `NS` counts. -/
@@ -156,7 +159,7 @@ theorem nst_force (F : List (Nat × Nat)) (o : Obl) :
       cases cl <;>
         simp [forceObl, NST, force_ty, force_row, nsIT, mapTy, mapOpt,
           rTys, rRow, rLabs, labels_ren]
-    | _ => simp [forceObl, NST, force_ty, force_row, nsIT, mapTy, tlTy, rRow,
+    | _ => simp [forceObl, NST, force_ty, force_row, nsIT, mapTy, tlTy, rRow, rFields,
       rTy, rTys, rRows]
   | _ =>
     simp [forceObl, NST, force_ty, force_row, rTy, rRow, rLabs, labels_ren]
