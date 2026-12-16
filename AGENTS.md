@@ -176,3 +176,23 @@ no correct program) is held to the same standard (author, 2026-12-11).
 - Reference projects are read-only except the specifically requested
   MileAhead guidance update. No reference code has been licensed for reuse;
   implement independently and record conceptual influence in provenance.
+
+## Tarlatan sessions: live role draws (owner, 2026-12-16)
+
+When Waxwing work runs under tarlatan (`tl-waxwing`), a random draw now
+decides which client implements each code task, at 50-50 between Claude
+and Codex; the other client runs every review, the gate included. This
+feeds the tarlatan measurement study. Before opening a tl session for a
+code task, follow the coordinator procedure in the tarlatan repository:
+`docs/plans/2026-12-14-measurement/wave-1/coordinator-procedure.md`.
+Read the top section of `/Users/ethan/Desktop/tarlatan-feedback/RELEASES.md`
+as well; for drawn sessions it replaces the Codex economy schedule.
+
+- Waxwing has not drawn yet. Before its first draw, ask the author to
+  confirm that its code tasks are enrolled and that the study may push
+  anchors to the `measurement-anchors` branch of the tarlatan repository.
+- Tasks whose acceptance is the author's own judgment, releases and
+  prose-only tasks are not drawn.
+- A draw binds. Only the author may opt a task out, change Codex's share,
+  or pause draws, and only before the draw.
+- Never open anything under `sealed/` in the measurement repository.
