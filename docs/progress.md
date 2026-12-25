@@ -1,5 +1,24 @@
 # Bootstrap evidence and current checkpoint
 
+## Hosted verify and Lean gates (2026-12-25)
+
+GitHub Actions now runs `npm run verify` and the three Lean proof gates on
+every push (docs/engineering.md, "Hosted checks"). Landed on main as
+6843234f. No src/, test or script change.
+
+- `npm run verify` on ubuntu-24.04 (4 CPUs), run 51837469759 on 589eb2cf:
+  3,723 and 246 tests pass, none skipped, and 556 of 556 regression proofs,
+  in 89 minutes. Run 51838682938 on 6843234f also passed, in 57 minutes.
+  The counts equal the last local verify's (the records differential entry
+  below); compiler, scripts and tests are unchanged since that run.
+- Lean gates, run 51838682963 on 6843234f: all pass. On the preceding
+  push they reported 106 (app), 622 (effects) and 11 (controls) theorems,
+  in about 4 minutes each.
+- Planted defects failed as they should: a `sorry` failed all three Lean
+  gates, a stale controls report failed the controls gate alone, and a
+  line over 80 columns failed verify. Those branches are deleted.
+- `npm run perf` not run.
+
 ## Records differential (statement N7) and the records round's records (2026-12-13)
 
 Implements records statement N7 (docs/plans/2026-12-12-effects-statements-

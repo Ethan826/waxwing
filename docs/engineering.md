@@ -866,11 +866,69 @@ no run (2026-12-25).
 
 The Lean workflow was tested with two planted defects on 2026-12-25. A
 `sorry` failed all three gates, since each searches the whole project, and
-a line removed from the controls report failed the controls gate alone.
+a line removed from the controls report failed the controls gate alone. A
+line over 80 columns failed the verify workflow.
 
 Neither workflow runs `npm run perf`. Its budgets were not set on these
 runners, and unchanged code has exceeded some of them on a Linux container
 (BACKLOG T007).
+
+## A warm Lean build for new worktrees
+
+The main checkout keeps a built research/composition-proofs/.lake at main's
+tip, and each new worktree gets a copy (BACKLOG TOOL004). After a landing
+that changes research/composition-proofs, bring the copy up to date from
+that directory in the main checkout:
+
+    LEAN_NUM_THREADS=2 lake build
+
+After `git worktree add`, clone it from the root of the main checkout,
+where `<worktree>` is the new worktree's path:
+
+    cp -cR research/composition-proofs/.lake \
+      <worktree>/research/composition-proofs/.lake
+
+On macOS `cp -c` clones the files, so the copy takes about a second and
+uses little disk space until they change. Do not link the directory
+instead: the proof gate refuses a symbolic link. If the worktree is not at
+main's tip, Lean rebuilds the modules that differ and those that import
+them.
+
+Measured on 2026-12-25 with other projects using the machine (load average
+about 75): the clone took 0.9 s and `lake build` in the new worktree 0.4 s.
+Starting from a copy made before the records round, the build took 14 min
+55 s. A false theorem added to a cloned worktree still failed its build.
+The clone speeds up work on a branch and is not evidence for a landing: the
+proof gate always deletes the build and starts again.
+
+## Batched verification
+
+One full verify covers a batch of branches that are ready to land
+(BACKLOG TOOL005). While working on a branch, run the tests its change can
+affect. When the batch is ready:
+
+1. Stack the branches in landing order: rebase the first onto main and
+   each later one onto the one before it. Make no merge commits.
+2. Push the tip of the stack to a branch. GitHub runs the full verify and
+   the Lean gates on that commit ("Hosted checks" above).
+3. If both workflows pass, main may fast-forward to that tip and no
+   further. The runs cover the whole stack as landed. They do not show that
+   an earlier commit in the stack passes on its own.
+4. If either fails, land nothing from the batch. Fix the branch at fault,
+   or take it out and restack, then push the new tip.
+5. A commit added after the runs, or a rebase onto a changed main, needs
+   new runs, except a commit that only records the runs' results in
+   docs/progress.md. Run `node scripts/width.mjs` on that one.
+
+A full local verify is the fallback when the hosted runs are unavailable.
+On the shared machine run it with WAXWING_VERIFY_TEST_CONCURRENCY=2 and
+WAXWING_REGRESSION_JOBS=1. Going above 2 there needs the author's explicit
+approval.
+
+Each landing's entry in docs/progress.md names the commit that was
+checked, links or names the runs, gives their results and lists the
+branches they covered. This is a review
+convention; no check enforces it.
 
 ## Review conventions, not full automated lint yet
 
