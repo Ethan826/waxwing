@@ -1,5 +1,35 @@
 # Bootstrap evidence and current checkpoint
 
+## Hosted verify split into five parts (2026-12-25)
+
+Checked commit: adc8a2b0 (branch ci-split). Verify run 51858340771 and Lean
+run 51858340693, both successful on the first attempt.
+
+- Five parts and the `complete` job took 26 minutes; the unsplit verify had
+  taken 57 to 89 minutes. An earlier run of the split (51855145550) took 21.
+- 3,745 tests in the parallel phase, 246 serial tests and 556 regression
+  proofs pass, none skipped. The 20 tests added since the last landing are
+  in test/verify-parts.test.mjs and test/regression-rows.test.mjs.
+- A branch with an over-wide line failed in all five parts, and `complete`
+  failed too. On the records of run 51855145550 the check passed, and it
+  failed with one file's record or one part removed.
+- Review: Codex, land after fixes. Fixed: a skipped suite went unseen; the
+  regression record listed requested rows; a row group left out of the run
+  list went unseen; record cleanup in a whole verify; reruns' uploads. Not
+  changed: a gate removed from scripts/verify.mjs goes unseen, as in a whole
+  verify. The fixes were not reviewed again; planted faults cover the first
+  three.
+- `npm run perf` not run.
+
+## README layer diagram and faster landings (2026-12-25)
+
+Checked commit: 87c73b81, landed on main as is. Verify run 51848398939 and
+Lean run 51848398985, both successful on the first attempt: 3,725 and 246
+tests, none skipped, 556 of 556 regression proofs, and all three Lean gates.
+Branches covered: readme-onion (the README's layer diagram) and
+faster-landings (AGENTS.md without the finished role draws; BACKLOG TOOL004
+and TOOL005). `npm run perf` not run.
+
 ## Hosted verify and Lean gates (2026-12-25)
 
 GitHub Actions now runs `npm run verify` and the three Lean proof gates on
