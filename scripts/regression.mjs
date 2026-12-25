@@ -1,20 +1,5 @@
-import { coreRows } from './regression-core.mjs';
-import { fnRows } from './regression-fn.mjs';
-import { fx008Rows } from './regression-fx008.mjs';
-import { fxRows } from './regression-fx.mjs';
-import { textRows } from './regression-text.mjs';
-import { fx020Rows } from './regression-fx020.mjs';
-import { r001Rows } from './regression-r001.mjs';
-import { r004Rows } from './regression-r004.mjs';
-import { r005Rows } from './regression-r005.mjs';
-import { r005bRows } from './regression-r005b.mjs';
-import { r005bEndRows } from './regression-r005b-end.mjs';
-import { r005bRenderRows } from './regression-r005b-render.mjs';
-import { r012Rows } from './regression-r012.mjs';
-import { r0Rows } from './regression-r0.mjs';
-import { ieRows } from './regression-ie.mjs';
-import { growthRows } from './regression-growth.mjs';
-import { arithRows } from './regression-arith.mjs';
+import { writeFileSync } from 'node:fs';
+import { allRows } from './regression-rows.mjs';
 import { exitCodeFor, runRegression } from './regression-run.mjs';
 // Each row restores one defect in its own isolated copy of the sources.
 // One plain-purs baseline is compiled per run; each row clones it (APFS
@@ -28,9 +13,13 @@ import { exitCodeFor, runRegression } from './regression-run.mjs';
 // at the end and the exit status is 1.
 // `node scripts/regression.mjs [name…]` proves only the named rows; an
 // unknown name is an error (exit 1).
-const allRows = [...coreRows, ...fnRows, ...fx008Rows, ...fxRows,
-  ...textRows, ...fx020Rows, ...r001Rows, ...r004Rows, ...r005Rows,
-  ...r005bRows, ...r005bEndRows, ...r005bRenderRows, ...r012Rows, ...ieRows,
-  ...r0Rows, ...growthRows, ...arithRows];
-const failed = await runRegression(allRows, process.argv.slice(2));
+// WAXWING_REGRESSION_RECORD=<file> also writes the rows proved and the rows
+// that failed there, for scripts/verify-parts-check.mjs.
+const names = process.argv.slice(2);
+const failed = await runRegression(allRows, names);
+const record = process.env.WAXWING_REGRESSION_RECORD;
+if (record !== undefined) {
+  const proved = names.length === 0 ? allRows.map(row => row.name) : names;
+  writeFileSync(record, JSON.stringify({ proved, failed }));
+}
 process.exitCode = exitCodeFor(failed);

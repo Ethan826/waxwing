@@ -1,15 +1,23 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, readFileSync }
-  from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
+  writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { checkStructure } from './structure.mjs';
 import { conditionsLine } from './verify-conditions.mjs';
 import { splitTestNames } from './perf.mjs';
 import { parallelTestArgs, scheduleLine, testConcurrency }
   from './verify-schedule.mjs';
+import { partFrom, recordRoot, reporterArgs, shareOf }
+  from './verify-parts.mjs';
+import { allRows } from './regression-rows.mjs';
 // Read first, so a malformed setting stops before the long build.
 const concurrency = testConcurrency();
+// `verify.mjs <part>` runs every gate and one share of one phase, for the
+// hosted runners. With no argument, verify runs everything.
+const part = partFrom(process.argv.slice(2));
 mkdirSync('.build', { recursive: true });
+rmSync(recordRoot, { recursive: true, force: true });
+if (part !== undefined) mkdirSync(recordRoot, { recursive: true });
 const run = (command, args) => {
   const result = spawnSync(command, args, { stdio: 'inherit' });
   assert.ifError(result.error);
@@ -50,21 +58,43 @@ const serialSuffix = '.serial.test.mjs';
 const names = splitTestNames(readdirSync('test').sort());
 const perfCount = names.perf.length;
 const testFiles = names.routine.map(name => `test/${name}`);
-const tests = testFiles.filter(name => !name.endsWith(serialSuffix));
-const serialTests = testFiles.filter(name => name.endsWith(serialSuffix));
-assert.ok(tests.length > 0, 'no test files found');
-console.log(conditionsLine('parallel'));
-console.log(scheduleLine('parallel'));
-run('node', parallelTestArgs(tests, concurrency));
+const isSerial = name => name.endsWith(serialSuffix);
+const allTests = testFiles.filter(name => !isSerial(name));
+assert.ok(allTests.length > 0, 'no test files found');
+const tests = shareOf(part, 'parallel', allTests);
+const serialTests = shareOf(part, 'serial', testFiles.filter(isSerial));
+const rows = shareOf(part, 'regression', allRows.map(row => row.name));
+if (tests.length > 0) {
+  console.log(conditionsLine('parallel'));
+  console.log(scheduleLine('parallel'));
+  run('node', [...reporterArgs(part), ...parallelTestArgs(tests, concurrency)]);
+}
 if (serialTests.length > 0) {
   console.log(conditionsLine('serial'));
   console.log(scheduleLine('serial'));
-  run('node', ['--test', '--test-concurrency=1', ...serialTests]);
+  run('node', [...reporterArgs(part), '--test', '--test-concurrency=1',
+    ...serialTests]);
 }
-console.log(conditionsLine('regression'));
-console.log(scheduleLine('regression'));
-run('node', ['scripts/regression.mjs']);
-console.log('Verified compiler, gates, executable programs, rejection ' +
-  'diagnostics, properties, and regression proofs.');
+// No names means every row to regression.mjs, so an empty share must not
+// reach it.
+if (rows.length > 0) {
+  console.log(conditionsLine('regression'));
+  console.log(scheduleLine('regression'));
+  if (part !== undefined)
+    process.env.WAXWING_REGRESSION_RECORD = `${recordRoot}/${part.name}.ran`;
+  run('node', ['scripts/regression.mjs',
+    ...(part === undefined ? [] : rows)]);
+}
+// Written last, so a part that stopped early leaves no finished record.
+if (part !== undefined) {
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
+  assert.equal(head.status, 0, head.stderr);
+  writeFileSync(`${recordRoot}/${part.name}.json`,
+    JSON.stringify({ part: part.name, commit: head.stdout.trim() }));
+}
+console.log(part === undefined
+  ? 'Verified compiler, gates, executable programs, rejection '
+    + 'diagnostics, properties, and regression proofs.'
+  : `Verified the gates and part ${part.name} only.`);
 console.log(`Performance qualification was not run: ${perfCount} files ` +
   'under npm run perf.');

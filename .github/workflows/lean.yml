@@ -1,7 +1,7 @@
 # Runs the proof-dossier gate for each Lean dossier on its own hosted
-# runner, so the three clean builds run side by side. The gate rebuilds from
-# clean, refuses placeholders, reads the theorems back from Lean and
-# compares the axioms report (research/composition-proofs/README.md).
+# runner, one after another. The gate rebuilds from clean, refuses
+# placeholders, reads the theorems back from Lean and compares the axioms
+# report (research/composition-proofs/README.md).
 name: lean
 
 on:
@@ -14,10 +14,12 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces a branch's run. Each commit on main has a group of
+# its own, so one landing never cancels another's run.
 concurrency:
-  group: lean-${{ github.ref }}
-  # A newer push replaces a branch's run. Every push to main runs to the end.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: >-
+    lean-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
 
 env:
   ELAN_VERSION: v4.5.0
@@ -30,6 +32,9 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
+      # One at a time: verify.yml uses the other five of the six jobs a push
+      # may run at once (author, 2026-12-25).
+      max-parallel: 1
       matrix:
         include:
           - name: app

@@ -853,10 +853,26 @@ passing.
 Every push to any branch runs two GitHub Actions workflows on hosted Linux
 runners, which are free for a public repository:
 
-- .github/workflows/verify.yml runs `npm run verify`, unchanged;
+- .github/workflows/verify.yml runs `npm run verify` in five parts, then a
+  `complete` job;
 - .github/workflows/lean.yml runs the proof gate once for each Lean
   dossier (Composition/App, Effects/Proofs, Effects/Statements/Controls),
   each on a runner of its own.
+
+`node scripts/verify.mjs <part>` runs every gate and one part's share of the
+tests: parallel-1, serial-1, serial-2, regression-1 or regression-2
+(scripts/verify-parts.mjs). With no argument, verify still runs everything.
+The `complete` job runs even after a failure. It requires every part to have
+succeeded, then builds the full lists from the checkout and compares them
+with what the test runner reported (scripts/verify-parts-check.mjs). It
+refuses a test file or regression row that ran twice or not at all, a skipped
+test, a file with no tests, and a part that ran another commit. It does not
+notice a test file deleted from the repository; a whole verify would not
+either.
+
+One push runs at most six jobs at once, since all of the author's projects
+appear to share GitHub's limit of 20 (author, 2026-12-25). The five parts and
+the Lean gates, which run one at a time, use exactly six.
 
 Tool versions, actions and the commit of the skills repository that holds
 check-axioms.sh are pinned in the workflow files, and the token can only
