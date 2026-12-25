@@ -1,0 +1,49 @@
+# Runs `npm run verify` on GitHub's hosted Linux runners, which are free for
+# public repositories, so routine acceptance does not depend on the load on
+# the author's machine. It runs the same command as a local verify and skips
+# nothing. Performance qualification (`npm run perf`) is not run here
+# (docs/engineering.md, "Verification contract").
+name: verify
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  # A newer push replaces a branch's run. Every push to main runs to the end.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    # The most a hosted job may run is 360 minutes.
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Some checks read earlier commits, so fetch the whole history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.6.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.26.4
+          cache: false
+      - name: Install the pinned PureScript tools
+        run: npm install -g purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
+      - name: Install the npm dependency
+        run: npm ci
+      - name: Record the machine
+        run: nproc; free -g; df -h .; node --version; go version
+      - name: Verify
+        run: npm run verify
+      - name: Record disk use
+        if: always()
+        run: df -h .; du -sh .build output .spago || true
