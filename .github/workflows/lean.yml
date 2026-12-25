@@ -1,0 +1,77 @@
+# Runs the proof-dossier gate for each Lean dossier on its own hosted
+# runner, so the three clean builds run side by side. The gate rebuilds from
+# clean, refuses placeholders, reads the theorems back from Lean and
+# compares the axioms report (research/composition-proofs/README.md).
+name: lean
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "research/composition-proofs/**"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.ref }}
+  # A newer push replaces a branch's run. Every push to main runs to the end.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  ELAN_VERSION: v4.5.0
+  ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+
+jobs:
+  gate:
+    name: gate (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: app
+            source: Composition/App
+            axioms: Composition/App/Axioms.lean
+            report: app-axioms.out
+            theorems: app-theorems.txt
+          - name: effects
+            source: Effects/Proofs
+            axioms: Effects/Proofs/Axioms.lean
+            report: effects-axioms.out
+            theorems: effects-theorems.txt
+          - name: controls
+            source: Effects/Statements/Controls
+            axioms: Effects/Statements/Controls/Axioms.lean
+            report: effects-controls-axioms.out
+            theorems: effects-controls-theorems.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: waxwing
+          persist-credentials: false
+      - name: Check out the gate script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Ethan826/skills
+          ref: f66b62796db8274745a65b2c8d8f3fb397e6dc4d # v6.0.0
+          path: skills
+          persist-credentials: false
+      - name: Install the pinned elan
+        run: |
+          file=elan-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL -o "$RUNNER_TEMP/$file" \
+            "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/$file"
+          echo "$ELAN_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Run the gate
+        working-directory: waxwing/research/composition-proofs
+        run: >-
+          bash "$GITHUB_WORKSPACE/skills/skills/proof-dossier/check-axioms.sh"
+          "${{ matrix.source }}" "${{ matrix.axioms }}"
+          "${{ matrix.report }}" "${{ matrix.theorems }}"
