@@ -132,11 +132,12 @@ const requireKnown = (rows, names) => {
 // back in row order. Rows print as they finish; the summary is
 // deterministic. The row prover, baseline builder and lock path are
 // injected; the defaults are the real ones. An unknown name, or a lock
-// another run holds, throws before anything runs or is deleted.
+// another run holds, throws before anything runs or is deleted. `report`
+// receives the rows whose proofs finished, taken from the pool's results.
 export const runRegression = async (rows, names = [],
   jobs = regressionJobs(),
   { prove: proveRow = proveAndClean, buildBase = buildBaseline,
-    lock = regressionLock } = {}) => {
+    lock = regressionLock, report = () => {} } = {}) => {
   requireKnown(rows, names);
   const proved = rows.filter(row => names.length === 0
     || names.includes(row.name));
@@ -151,7 +152,10 @@ export const runRegression = async (rows, names = [],
       proveRow);
     const single = await runPool(proved.filter(row => row.alone), 1,
       proveRow);
-    const failedNames = new Set([...pooled, ...single]
+    const results = [...pooled, ...single];
+    report({ proved: results.filter(result => result.ok)
+      .map(result => result.item.name) });
+    const failedNames = new Set(results
       .filter(result => !result.ok).map(result => result.item.name));
     const failed = proved.map(row => row.name)
       .filter(name => failedNames.has(name));

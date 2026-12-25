@@ -16,8 +16,10 @@ const concurrency = testConcurrency();
 // hosted runners. With no argument, verify runs everything.
 const part = partFrom(process.argv.slice(2));
 mkdirSync('.build', { recursive: true });
-rmSync(recordRoot, { recursive: true, force: true });
-if (part !== undefined) mkdirSync(recordRoot, { recursive: true });
+if (part !== undefined) {
+  rmSync(recordRoot, { recursive: true, force: true });
+  mkdirSync(recordRoot, { recursive: true });
+}
 const run = (command, args) => {
   const result = spawnSync(command, args, { stdio: 'inherit' });
   assert.ifError(result.error);

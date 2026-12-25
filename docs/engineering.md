@@ -865,10 +865,12 @@ tests: parallel-1, serial-1, serial-2, regression-1 or regression-2
 The `complete` job runs even after a failure. It requires every part to have
 succeeded, then builds the full lists from the checkout and compares them
 with what the test runner reported (scripts/verify-parts-check.mjs). It
-refuses a test file or regression row that ran twice or not at all, a skipped
-test, a file with no tests, and a part that ran another commit. It does not
-notice a test file deleted from the repository; a whole verify would not
-either.
+refuses a test file or regression row that ran twice or not at all, a test or
+suite marked skip or todo, a file with no tests, and a part that ran another
+commit. test/regression-rows.test.mjs finds a group of regression rows left
+out of the run list. Nothing here notices a test file deleted from the
+repository or a gate removed from scripts/verify.mjs; a whole verify would not
+either, so both are left to review.
 
 One push runs at most six jobs at once, since all of the author's projects
 appear to share GitHub's limit of 20 (author, 2026-12-25). The five parts and

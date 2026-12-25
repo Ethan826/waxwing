@@ -13,13 +13,12 @@ import { exitCodeFor, runRegression } from './regression-run.mjs';
 // at the end and the exit status is 1.
 // `node scripts/regression.mjs [name…]` proves only the named rows; an
 // unknown name is an error (exit 1).
-// WAXWING_REGRESSION_RECORD=<file> also writes the rows proved and the rows
-// that failed there, for scripts/verify-parts-check.mjs.
-const names = process.argv.slice(2);
-const failed = await runRegression(allRows, names);
+// WAXWING_REGRESSION_RECORD=<file> also writes there the rows whose proofs
+// finished, for scripts/verify-parts-check.mjs.
 const record = process.env.WAXWING_REGRESSION_RECORD;
-if (record !== undefined) {
-  const proved = names.length === 0 ? allRows.map(row => row.name) : names;
-  writeFileSync(record, JSON.stringify({ proved, failed }));
-}
+const report = outcome => {
+  if (record !== undefined) writeFileSync(record, JSON.stringify(outcome));
+};
+const failed = await runRegression(allRows, process.argv.slice(2), undefined,
+  { report });
 process.exitCode = exitCodeFor(failed);

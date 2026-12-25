@@ -26,12 +26,18 @@ const fileFindings = (part, { name, success, counts }) => [
     .map(key => `${part}: ${name} has ${counts[key]} ${key}`)
 ];
 
+const entryFindings = (part, entry) => entry.marked === undefined
+  ? fileFindings(part, entry)
+  : [`${part}: "${entry.marked}" is ${entry.as}`];
+
+// A regression record lists only finished proofs, so a failed row shows up
+// as one that did not run.
 const ranFindings = (part, ran) => Array.isArray(ran)
-  ? ran.flatMap(entry => fileFindings(part, entry))
-  : ran.failed.map(name => `${part}: ${name} failed`);
+  ? ran.flatMap(entry => entryFindings(part, entry)) : [];
 
 export const itemsOf = ran =>
-  Array.isArray(ran) ? ran.map(entry => entry.name) : ran.proved;
+  Array.isArray(ran) ? ran.filter(entry => entry.marked === undefined)
+    .map(entry => entry.name) : ran.proved;
 
 const timesIn = items => {
   const times = new Map();

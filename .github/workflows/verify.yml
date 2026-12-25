@@ -16,7 +16,8 @@ permissions:
   contents: read
 
 # A newer push replaces a branch's run. Each commit on main has a group of
-# its own, so one landing never cancels another's run.
+# its own, so one landing never cancels another's run. GitHub ignores case
+# in group names, so branch names that differ only in case share a group.
 concurrency:
   group: >-
     verify-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
@@ -62,6 +63,8 @@ jobs:
           path: .build/verify-part/
           include-hidden-files: true
           if-no-files-found: error
+          # A rerun of the whole workflow uploads the same names again.
+          overwrite: true
           retention-days: 14
 
   # Runs even after a failure: a skipped job would count as success.

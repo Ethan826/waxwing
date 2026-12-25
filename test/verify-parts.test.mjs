@@ -17,7 +17,7 @@ const passed = name => ({ name, success: true, counts: { tests: 2,
   passed: 2, failed: 0, cancelled: 0, skipped: 0, todo: 0 } });
 const goodRecords = () => Object.fromEntries(partNames.map(name =>
   [name, { commit: 'abc', ran: name.startsWith('regression')
-    ? { proved: [...plan[name]], failed: [] }
+    ? { proved: [...plan[name]] }
     : plan[name].map(passed) }]));
 const findingsAfter = change => {
   const records = goodRecords();
@@ -79,9 +79,11 @@ const faults = {
   ['test/x is not in this checkout']],
   'another commit': [records => { records['serial-1'].commit = 'old'; },
     ['serial-1: ran old, not abc']],
-  'a failed row': [records => {
-    records['regression-2'].ran.failed.push('r4'); },
-  ['regression-2: r4 failed']],
+  'a row that did not finish': [records => {
+    records['regression-2'].ran.proved.pop(); }, ['r4 did not run']],
+  'a skipped suite': [records => {
+    records['serial-1'].ran.push({ marked: 'later', as: 'skipped' }); },
+  ['serial-1: "later" is skipped']],
   'a skipped test': [records => {
     records['serial-1'].ran[0].counts.skipped = 1; },
   ['serial-1: test/s1 has 1 skipped']],
@@ -104,7 +106,7 @@ test('the reporter leaves out a file that fails to load', t => {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const write = (name, text) => writeFileSync(join(dir, name), text);
   write('good.test.mjs', "import t from 'node:test';\nt('a', () => {});\n"
-    + "t('b', { skip: true }, () => {});\n");
+    + "t.describe('b', { skip: true }, () => {});\n");
   write('broken.test.mjs', "import './absent.mjs';\n");
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
@@ -116,9 +118,10 @@ test('the reporter leaves out a file that fails to load', t => {
   const ran = readFileSync(join(dir, 'ran'), 'utf8').trim().split('\n')
     .map(line => JSON.parse(line));
   assert.deepEqual(itemsOf(ran), ['good.test.mjs']);
-  assert.equal(ran[0].counts.skipped, 1);
+  assert.ok(ran.some(entry => entry.marked === 'b'
+    && entry.as === 'skipped'));
   assert.deepEqual(findingsOf(
     { parallel: ['good.test.mjs', 'broken.test.mjs'] }, ['one'],
     { one: { commit: 'abc', ran } }, 'abc'),
-  ['one: good.test.mjs has 1 skipped', 'broken.test.mjs did not run']);
+  ['one: "b" is skipped', 'broken.test.mjs did not run']);
 });
