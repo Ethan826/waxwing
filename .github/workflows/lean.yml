@@ -6,10 +6,9 @@ name: lean
 
 on:
   push:
+    # No path filter: a filter looks only at the commits a push adds, so a
+    # branch whose commits GitHub already has would get no run.
     branches: ["**"]
-    paths:
-      - "research/composition-proofs/**"
-      - ".github/workflows/lean.yml"
   workflow_dispatch:
 
 permissions:
