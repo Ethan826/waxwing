@@ -22,7 +22,7 @@ const goodRecords = () => Object.fromEntries(partNames.map(name =>
 const findingsAfter = change => {
   const records = goodRecords();
   change(records);
-  return findingsOf(plan, records, 'abc');
+  return findingsOf(lists, partNames, records, 'abc');
 };
 
 test('dealing gives each item to exactly one share', () => {
@@ -69,6 +69,9 @@ const faults = {
     ['serial-2: no finished record', 'test/s2 did not run']],
   'a file the runner never reported': [records => {
     records['parallel-1'].ran.pop(); }, ['test/c did not run']],
+  'an item that no part was dealt': [records => {
+    records['regression-1'].ran.proved = ['r1', 'r5']; },
+  ['r3 did not run']],
   'a row run by two parts': [records => {
     records['regression-1'].ran.proved.push('r2'); }, ['r2 ran 2 times']],
   'an unexpected file': [records => {
@@ -114,7 +117,8 @@ test('the reporter leaves out a file that fails to load', t => {
     .map(line => JSON.parse(line));
   assert.deepEqual(itemsOf(ran), ['good.test.mjs']);
   assert.equal(ran[0].counts.skipped, 1);
-  assert.deepEqual(findingsOf({ one: ['good.test.mjs', 'broken.test.mjs'] },
+  assert.deepEqual(findingsOf(
+    { parallel: ['good.test.mjs', 'broken.test.mjs'] }, ['one'],
     { one: { commit: 'abc', ran } }, 'abc'),
   ['one: good.test.mjs has 1 skipped', 'broken.test.mjs did not run']);
 });

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { splitTestNames } from './perf.mjs';
 import { allRows } from './regression-rows.mjs';
-import { partNames, planOf } from './verify-parts.mjs';
+import { partNames } from './verify-parts.mjs';
 
 // Shows that the parts of a split verify together ran every test file and
 // every regression row exactly once:
@@ -10,7 +10,8 @@ import { partNames, planOf } from './verify-parts.mjs';
 // <dir> holds the two files each part wrote under .build/verify-part:
 // <part>.ran, what the runner reported, and <part>.json, written last and
 // naming the commit. The lists compared against are built here from this
-// checkout, not read from the parts.
+// checkout, not read from the parts, and not through the code that deals
+// the items out: a fault there must not hide the item it drops.
 //
 // What it does not catch: a test file deleted from the repository, which
 // shrinks a whole verify in the same way, and a forged record.
@@ -38,12 +39,11 @@ const timesIn = items => {
   return times;
 };
 
-// Every way the records fall short of the plan; empty when they cover it.
-// `records` maps a part's name to { commit, ran }.
-export const findingsOf = (plan, records, commit) => {
-  const names = Object.keys(plan);
+// Every way the records fall short of the full `lists`; empty when the parts
+// `names` cover them. `records` maps a part's name to { commit, ran }.
+export const findingsOf = (lists, names, records, commit) => {
   const present = names.filter(name => records[name] !== undefined);
-  const expected = names.flatMap(name => plan[name]);
+  const expected = Object.values(lists).flat();
   const times = timesIn(present.flatMap(name => itemsOf(records[name].ran)));
   const known = new Set(expected);
   return [
@@ -89,15 +89,15 @@ if (import.meta.main) {
   if (dir === undefined) throw new Error('usage: verify-parts-check.mjs <dir>');
   const commit = execFileSync('git', ['rev-parse', 'HEAD'],
     { encoding: 'utf8' }).trim();
-  const plan = planOf(listsHere());
   const records = Object.fromEntries(partNames
     .map(name => [name, recordIn(dir, name)]));
-  const findings = findingsOf(plan, records, commit);
+  const findings = findingsOf(listsHere(), partNames, records, commit);
   findings.forEach(finding => console.error(finding));
   if (findings.length > 0) process.exit(1);
   const tests = partNames.flatMap(name => records[name].ran)
     .reduce((sum, entry) => sum + (entry.counts?.tests ?? 0), 0);
   console.log(`Verified in ${partNames.length} parts at ${commit}: `
-    + `${partNames.map(name => `${name} ${plan[name].length}`).join(', ')}; `
+    + `${partNames.map(name =>
+      `${name} ${itemsOf(records[name].ran).length}`).join(', ')}; `
     + `${tests} tests; each item ran exactly once.`);
 }
