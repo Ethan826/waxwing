@@ -848,6 +848,30 @@ performance qualification (`npm run perf`: run or not run, result,
 conditions) separately. A perf check that did not run is never described as
 passing.
 
+## Hosted checks
+
+Every push to any branch runs two GitHub Actions workflows on hosted Linux
+runners, which are free for a public repository:
+
+- .github/workflows/verify.yml runs `npm run verify`, unchanged;
+- .github/workflows/lean.yml runs the proof gate once for each Lean
+  dossier (Composition/App, Effects/Proofs, Effects/Statements/Controls),
+  each on a runner of its own.
+
+Tool versions, actions and the commit of the skills repository that holds
+check-axioms.sh are pinned in the workflow files, and the token can only
+read. Neither workflow filters by path: GitHub applies a path filter only
+to the commits a push adds, so a branch whose commits it already had got
+no run (2026-12-25).
+
+The Lean workflow was tested with two planted defects on 2026-12-25. A
+`sorry` failed all three gates, since each searches the whole project, and
+a line removed from the controls report failed the controls gate alone.
+
+Neither workflow runs `npm run perf`. Its budgets were not set on these
+runners, and unchanged code has exceeded some of them on a Linux container
+(BACKLOG T007).
+
 ## Review conventions, not full automated lint yet
 
 Types/instances, constants, public functions, private functions; descriptive
