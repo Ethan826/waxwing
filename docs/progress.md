@@ -1,5 +1,14 @@
 # Bootstrap evidence and current checkpoint
 
+## W3's comment names its gate (2026-12-26)
+
+Checked commit: 04c1108c (branch w3-comment). Verify run 51986676616 and Lean
+run 51986676720, both successful on the first attempt: 3,770 and 246 tests,
+none skipped, 556 of 556 regression proofs, the three proof gates and W3 on
+the whole corpus. One comment in Effects/Statements/Written.lean, which said
+the gate was not yet built; no statement changed. Branch w3-gate (6cfc6a88),
+superseded by the landed gate, is deleted. `npm run perf` not run.
+
 ## The W3 corpus gate (2026-12-26)
 
 Checked commit: 2e5ac8c8 (branch w3-corpus). Lean run 51973881127 and verify
