@@ -1,5 +1,29 @@
 # Bootstrap evidence and current checkpoint
 
+## Performance comparison on hosted runners (2026-12-26)
+
+Checked commit: 54c738dc (branch perf-compare). Verify run 51883994065 and
+Lean run 51883994035, both successful on the first attempt: 3,755 and 246
+tests, none skipped, 556 of 556 regression proofs, and all three Lean gates.
+
+- scripts/perf-compare.mjs and .github/workflows/perf-compare.yml time the
+  compiler on a branch and where the branch left main, on one runner
+  (docs/engineering.md, "Performance comparison"). It reports and does not
+  block a landing (author, 2026-12-25).
+- Calibration, run 51872269147 on an earlier version: the counts are in
+  docs/engineering.md. No test of identical code was reported slower or
+  faster, in 152 comparisons over two runs.
+- First run of the real workflow, 51883996569, on identical compilers: 74
+  tests compared, none slower or faster, 3 unclear, median change -0.4%, in
+  41 minutes. The three unclear tests changed by -11.4% to +12.7% (median).
+- Review: Codex, land after fixes. Fixed: crashed, empty and skipping files
+  went unreported; samples were paired by position; a test short on one side
+  was left out; mixed results and the base commit were not shown; claims in
+  the documentation. Not changed: a base without spago.lock stops with an
+  error, and one `go build` timer gets up to a few seconds more. The fixes
+  were not reviewed again.
+- BACKLOG TOOL003 closed (author, 2026-12-25). `npm run perf` not run.
+
 ## Hosted verify split into five parts (2026-12-25)
 
 Checked commit: adc8a2b0 (branch ci-split). Verify run 51858340771 and Lean
