@@ -17,7 +17,8 @@ export const linksFrom = async load => {
   const Atom = await load('Domain.Recorded.Atom');
   const ReadBack = await load('Features.Check.Strategy.ReadBack.Type');
   const { imageType } = await load('Features.Check.Generate.Elab.Image');
-  const { specializeWith } = await load('Features.Specialize');
+  const { specializeWith, specializationKeys } =
+    await load('Features.Specialize');
   const { keyed } = await load('Format.Go.Families');
   const { emit } = await load('Format.Go');
   const { wire } = await load('Format.Diagnostic');
@@ -25,6 +26,9 @@ export const linksFrom = async load => {
   const { resolve } = await load('Features.Resolve');
   const { check } = await load('Features.Check');
   const { Right } = await load('Data.Either');
+  const { Nothing } = await load('Data.Maybe');
+  const { unnumberedMentionsTypeVariable } =
+    await load('Domain.Checked.Unnumbered');
 
   const isType = value => tyClasses.some(name => value instanceof Type[name]);
 
@@ -48,7 +52,16 @@ export const linksFrom = async load => {
     return rebuild;
   };
 
-  // L1: every row closed and empty, every remaining label mark N.
+  // L1: every row closed and empty, every remaining label mark N, in the
+  // types and in the written syntax lowering walks beside a field's type.
+  // One fact of a declaration's own row is kept, whether it mentions a
+  // type variable: lowering reads it (Seeds.purs `monomorphic`), since a
+  // variable only that row mentions makes the function generic.
+  const generic = new Row.Row([new Row.Label(Row.FailEffect.value,
+    [new Type.TVar(new Checked.Rigid(0))], Row.NoFail.value)], Nothing.value);
+  const ownRow = declaration => ({ ...declaration,
+    row: unnumberedMentionsTypeVariable(declaration.row) ? generic
+      : Row.closedRow });
   const isPure = Row.isPure;
   const blanked = program => {
     const found = { rows: 0, marks: 0 };
@@ -57,12 +70,21 @@ export const linksFrom = async load => {
         if (!isPure(value)) found.rows += 1;
         return Row.closedRow;
       }
+      if (value instanceof Syntax.FunRef) return new Syntax.FunRef(
+        value.value0, rebuild(value.value1), Nothing.value,
+        rebuild(value.value3));
+      if (value instanceof Syntax.THandlerRef) return new Syntax.THandlerRef(
+        value.value0, { ...value.value1, mark: Nothing.value,
+          arguments: rebuild(value.value1.arguments) }, Nothing.value);
       if (!(value instanceof Row.Label)) return undefined;
       if (!(value.value2 instanceof Row.NoFail)) found.marks += 1;
       return new Row.Label(value.value0, rebuild(value.value1),
         Row.NoFail.value);
     };
-    return { program: rebuiltBy(change)(program), ...found };
+    const blank = rebuiltBy(change)(program);
+    const functions = blank.functions.map((declaration, index) =>
+      ownRow({ ...declaration, row: program.functions[index].row }));
+    return { program: { ...blank, functions }, ...found };
   };
 
   // L2: a type read, settled and turned back; a slot by its own sort.
@@ -127,6 +149,15 @@ export const linksFrom = async load => {
     return holes;
   };
 
+  /** The program with only the functions lowering visits. */
+  const visited = program => {
+    const keys = specializationKeys(program);
+    const reached = new Set(keys instanceof Right ? keys.value0
+      .filter(key => key.function).map(key => key.declaration) : []);
+    return { ...program, functions: program.functions.filter(({ id }) =>
+      reached.has(id)) };
+  };
+
   /** What lowering gives: the Go text, or the diagnostic. */
   const lowered = (program, representative = Type.TInt.value) => {
     const made = specializeWith(representative)(program);
@@ -164,6 +195,6 @@ export const linksFrom = async load => {
     return found;
   };
 
-  return { Type, blanked, settledProgram, holeCount, lowered, resolvedOf,
-    checkedOf, writtenTypes };
+  return { Type, blanked, settledProgram, holeCount, visited, lowered,
+    resolvedOf, checkedOf, writtenTypes };
 };

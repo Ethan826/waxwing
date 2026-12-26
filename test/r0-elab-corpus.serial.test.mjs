@@ -6,6 +6,7 @@ import { load, mentioned } from './r0-generate-support.mjs';
 import { elabRows, named } from './r0-elab-corpus-run.mjs';
 import { compareRow } from './r0-elab-compare.mjs';
 import { plain } from './r0-elab-erase.mjs';
+import { linksFrom } from './r0-links-support.mjs';
 import { certifyFrom } from './r0-certify-support.mjs';
 
 // R0 Task 7.1b, D1 spec §10 over the pinned corpus. T1 (EL1): every
@@ -27,9 +28,25 @@ const Effects = await load('Features.Check.Strategy.Effects.Package');
 const { holes } = await load('Features.Check.Holes');
 const { imageType } = await load('Features.Check.Generate.Elab.Image');
 const { readType } = await load('Features.Check.Strategy.ReadBack.Type');
+const { check } = await load('Features.Check');
+const { lowered } = await linksFrom(load);
 const rows = await elabRows();
 const { agreementFindings, sortOf } = await certifyFrom(load);
 const judged = rows.filter(row => row.judged !== null);
+// Each program with the declarations `build` gives, by function id.
+const builtOf = row => row.judged !== null ? row.elaborated.value0
+  : row.built && named(row.built) === 'Right' ? row.built.value0 : undefined;
+const linksPrograms = given => {
+  const found = new globalThis.Map();
+  for (const row of given.filter(item => item.program !== undefined)) {
+    if (!found.has(row.program)) found.set(row.program,
+      { at: row.at, program: row.program, made: new globalThis.Map() });
+    const made = builtOf(row);
+    if (made !== undefined) found.get(row.program).made.set(row.decl.id,
+      made);
+  }
+  return [...found.values()];
+};
 const pairs = map => Map.toUnfoldable(unfoldableArray)(map)
   .map(pair => [pair.value0, pair.value1]);
 const fresh = variable => 'fresh' in variable;
@@ -144,6 +161,28 @@ test('T2 (effect-erased) beyond Solved: every witnessed certificate', t => {
   assert.deepEqual(built.filter(row => named(row.built) !== 'Right')
     .map(row => `${row.at}: ${named(row.built.value0)}`), []);
   assert.deepEqual(t2(t, beyond), pinned.beyond);
+});
+
+// H5e over `build`'s own output, the sites T2 leaves out included: each
+// program with every declaration `build` gives put in place of today's
+// lowers to the same Go, or is refused alike.
+test('H5e: lowering what build gives is lowering today\'s program', t => {
+  const links = linksPrograms(rows);
+  const found = { programs: 0, declarations: 0 };
+  const wrong = links.filter(({ program, made }) => {
+    const checked = check(program);
+    if (named(checked) !== 'Right') return false;
+    const today = checked.value0;
+    const functions = today.functions.map(one => made.get(one.id) ?? one);
+    found.programs += 1;
+    found.declarations += functions.filter((one, at) =>
+      one !== today.functions[at]).length;
+    return !isDeepStrictEqual(lowered({ ...today, functions }),
+      lowered(today));
+  });
+  t.diagnostic(JSON.stringify(found));
+  assert.ok(found.declarations > 0);
+  assert.deepEqual(wrong.map(({ at }) => at), []);
 });
 
 // T8's corpus half. The projection renumbers holes, so it cannot see

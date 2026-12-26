@@ -28,6 +28,29 @@ export const r0LinksRows = [
     message: /settling the holes first changed the Go/
   },
   {
+    // L2: an unsolved record-sorted slot lowered as a type hole, Int, not
+    // as the empty record the validator reads.
+    name: 'r0-links-record-slot',
+    file: 'src/Features/Specialize/Values.purs',
+    needle: '  RecordSort, TVar hole@(Hole _) → TRecord'
+      + ' (recordRow [] [ hole ])\n',
+    replacement: '',
+    probe: 'r0-links-record-slot',
+    message: /settling a record slot first changed the Go|does not lower/
+  },
+  {
+    // L4: a function's instance is marked at the body's root, not at its
+    // call's path, so two calls share their variables.
+    name: 'r0-links-call-path',
+    file: 'src/Features/Check/Generate/Callee.purs',
+    needle: '    (atUse context path signature.parameters signature.row'
+      + ' signature.result)\n',
+    replacement: '    (atUse context (path { steps = [] })'
+      + ' signature.parameters signature.row\n        signature.result)\n',
+    probe: 'r0-links-call-path',
+    message: /a call's marked type names another call's variables/
+  },
+  {
     // L4: at a use, a type variable is marked as the declaration's own
     // variable, so one side of the generator link renames it.
     name: 'r0-links-renamed-variable',

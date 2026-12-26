@@ -4,6 +4,8 @@
 // Each runs the corpus check's own comparison (test/r0-links-support.mjs)
 // over the compiler under test, on one small program.
 import { fail, passed, shape, toolkit } from './regression-r0-amin-support.mjs';
+import { agrees } from './r0-links-agree.mjs';
+import { linkProbes } from './r0-links-probes.mjs';
 import { linksFrom } from './r0-links-support.mjs';
 
 const twoRows = 'fn f(g: Unit -> Unit -> Unit with Console): Int = 0;\n'
@@ -25,13 +27,6 @@ const compared = async (context, source, change) => {
   return goOf(program) === goOf(change(links, program));
 };
 
-const variablesIn = value => {
-  if (value === null || typeof value !== 'object') return [];
-  if ('RigidVar' in value || 'FreshVar' in value)
-    return [JSON.stringify(value)];
-  return Object.values(value).flatMap(variablesIn);
-};
-
 export const r0LinksProbes = {
   'r0-links-lowering-reads-row': async context => {
     if (!await compared(context, twoRows, (links, program) =>
@@ -43,6 +38,14 @@ export const r0LinksProbes = {
     if (!await compared(context, holedPayload, (links, program) =>
       links.settledProgram(links.blanked(program).program)))
       fail('settling the holes first changed the Go');
+    passed(context);
+  },
+  'r0-links-record-slot': async context => {
+    const { source } = linkProbes.find(({ origin }) =>
+      origin === 'inline:links-record-slot');
+    if (!await compared(context, source, (links, program) =>
+      links.settledProgram(links.blanked(program).program)))
+      fail('settling a record slot first changed the Go');
     passed(context);
   },
   // `0 -> { x: 1, ...2 }` at a use, marked and plain.
@@ -64,11 +67,23 @@ export const r0LinksProbes = {
       new Marked.AtUse(path))(type);
     const plain = recordedWith(variable =>
       new Atom.FreshVar(path, new Atom.Inst(variable)))(type);
-    const [left, right] = [marked.value0, plain].map(found =>
-      variablesIn(shape(found)));
-    if (right.length !== 3) fail('the plain type lost a variable');
-    if (JSON.stringify(left) !== JSON.stringify(right))
+    if (!agrees(shape(marked.value0), shape(plain)))
       fail('the marked type names other variables than the plain one');
+    passed(context);
+  },
+  // Two calls of one generic function, at every node.
+  'r0-links-call-path': async context => {
+    const { entries, fieldsOf } = await toolkit(context);
+    const fields = fieldsOf('fn id(x: a): a = x;\nfn f(): Int = '
+      + '{ let a = id(1); let b = id(true); 0 };\nfn main(): Int = f();\n',
+    'f');
+    const plain = new Map(entries(fields.types).map(([path, type]) =>
+      [JSON.stringify(path), type]));
+    const nodes = entries(fields.effects.nodes);
+    if (nodes.length !== plain.size) fail('a node has no plain type');
+    if (nodes.some(([path, marked]) =>
+      !agrees(marked, plain.get(JSON.stringify(path)))))
+      fail('a call\'s marked type names another call\'s variables');
     passed(context);
   }
 };

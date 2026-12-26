@@ -9,7 +9,8 @@ import { erase } from './r0-marked-erase.mjs';
 
 const Atom = await load('Domain.Recorded.Atom');
 const Origin = await load('Domain.Recorded.Origin');
-const { recordedWith } = await load('Features.Check.Generate.Elab.Recorded');
+export const { recordedWith } =
+  await load('Features.Check.Generate.Elab.Recorded');
 
 /** The path every example hangs at. */
 export const path = { root: Origin.InBody.value, steps: [] };
@@ -26,6 +27,5 @@ export const namingsAt = Marked => [
 
 /** A marked type's erasure, as canonical text. */
 export const canonicalType = marked => stableStringify(erase(marked));
-/** The plain recorded form, its variables named by `variable`. */
-export const fromRecorded = (type, variable) =>
-  stableStringify(decodeType(recordedWith(variable)(type)));
+/** A plain recorded type, as canonical text. */
+export const canonicalPlain = type => stableStringify(decodeType(type));

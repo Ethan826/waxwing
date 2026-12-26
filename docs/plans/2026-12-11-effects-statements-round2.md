@@ -836,6 +836,9 @@ is H3.
   in TyG in this round: a record constructor in TyG touches every proved theorem
   over types (D3 and its dependents).
 - Bounded differentials:
+  [Correction, 2026-12-26: H5e (1) below is false as worded. Lowering reads
+  one fact of a function's own effect row, whether it mentions a type variable
+  (Seeds.purs `monomorphic`). See docs/plans/2026-12-26-h5e-h5f-links.md.]
   H5e. (1) `build` and lowering read nothing of the package but the witness, and
   nothing of effect rows or marks: lowering's printed output is unchanged when
   every effect row in the checked IR is replaced by ⟨⟩ and every mark by N, over
