@@ -5,6 +5,7 @@
 // over the compiler under test, on one small program.
 import { fail, passed, shape, toolkit } from './regression-r0-amin-support.mjs';
 import { agrees } from './r0-links-agree.mjs';
+import { instancesFrom } from './r0-links-instances.mjs';
 import { linkProbes } from './r0-links-probes.mjs';
 import { linksFrom } from './r0-links-support.mjs';
 
@@ -71,19 +72,17 @@ export const r0LinksProbes = {
       fail('the marked type names other variables than the plain one');
     passed(context);
   },
-  // Two calls of one generic function, at every node.
+  // Two calls of one generic function: each recorded instance.
   'r0-links-call-path': async context => {
-    const { entries, fieldsOf } = await toolkit(context);
-    const fields = fieldsOf('fn id(x: a): a = x;\nfn f(): Int = '
-      + '{ let a = id(1); let b = id(true); 0 };\nfn main(): Int = f();\n',
-    'f');
-    const plain = new Map(entries(fields.types).map(([path, type]) =>
-      [JSON.stringify(path), type]));
-    const nodes = entries(fields.effects.nodes);
-    if (nodes.length !== plain.size) fail('a node has no plain type');
-    if (nodes.some(([path, marked]) =>
-      !agrees(marked, plain.get(JSON.stringify(path)))))
-      fail('a call\'s marked type names another call\'s variables');
+    const { load, fieldsOf, tablesOf } = await toolkit(context);
+    const source = 'fn id(x: a): a = x;\nfn f(): Int = '
+      + '{ let a = id(1); let b = id(true); 0 };\nfn main(): Int = f();\n';
+    const { agreed, wrong } = (await instancesFrom(load))({
+      program: (await linksFrom(load)).resolvedOf(source),
+      tables: tablesOf(source), fields: fieldsOf(source, 'f') });
+    if (wrong.length > 0)
+      fail('a use\'s instance is not its callee\'s signature at that use');
+    if (agreed.function !== 2) fail('the probe does not hold two uses');
     passed(context);
   }
 };

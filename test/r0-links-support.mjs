@@ -27,6 +27,7 @@ export const linksFrom = async load => {
   const { check } = await load('Features.Check');
   const { Right } = await load('Data.Either');
   const { Nothing } = await load('Data.Maybe');
+  const { mentionsTypeVariable } = await load('Domain.Type.Parts');
   const { unnumberedMentionsTypeVariable } =
     await load('Domain.Checked.Unnumbered');
 
@@ -54,14 +55,16 @@ export const linksFrom = async load => {
 
   // L1: every row closed and empty, every remaining label mark N, in the
   // types and in the written syntax lowering walks beside a field's type.
-  // One fact of a declaration's own row is kept, whether it mentions a
-  // type variable: lowering reads it (Seeds.purs `monomorphic`), since a
-  // variable only that row mentions makes the function generic.
+  // One fact is kept, whether the function is generic: lowering decides
+  // it by any type variable in the signature or the function's own row,
+  // rows nested in the signature's types included (Seeds.purs
+  // `monomorphic`). A function generic today gets a fixed own row that
+  // says so and holds nothing else of the original.
   const generic = new Row.Row([new Row.Label(Row.FailEffect.value,
     [new Type.TVar(new Checked.Rigid(0))], Row.NoFail.value)], Nothing.value);
-  const ownRow = declaration => ({ ...declaration,
-    row: unnumberedMentionsTypeVariable(declaration.row) ? generic
-      : Row.closedRow });
+  const isGeneric = ({ parameters, result, row }) =>
+    [...parameters, result].some(ty => mentionsTypeVariable(ty))
+      || unnumberedMentionsTypeVariable(row);
   const isPure = Row.isPure;
   const blanked = program => {
     const found = { rows: 0, marks: 0 };
@@ -76,6 +79,8 @@ export const linksFrom = async load => {
       if (value instanceof Syntax.THandlerRef) return new Syntax.THandlerRef(
         value.value0, { ...value.value1, mark: Nothing.value,
           arguments: rebuild(value.value1.arguments) }, Nothing.value);
+      if (value instanceof Syntax.RowRef)
+        return new Syntax.RowRef(value.value0, [], Nothing.value);
       if (!(value instanceof Row.Label)) return undefined;
       if (!(value.value2 instanceof Row.NoFail)) found.marks += 1;
       return new Row.Label(value.value0, rebuild(value.value1),
@@ -83,7 +88,8 @@ export const linksFrom = async load => {
     };
     const blank = rebuiltBy(change)(program);
     const functions = blank.functions.map((declaration, index) =>
-      ownRow({ ...declaration, row: program.functions[index].row }));
+      ({ ...declaration, row: isGeneric(program.functions[index]) ? generic
+        : Row.closedRow }));
     return { program: { ...blank, functions }, ...found };
   };
 

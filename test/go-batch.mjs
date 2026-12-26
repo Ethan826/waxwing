@@ -202,9 +202,9 @@ export const runGoBatch = (file, cases, label = '') => {
       return command(binary, [ident]);
     },
     // The raw process outcome, for tests of panics and exit status.
-    result: name => {
+    result: (name, encoding = 'utf8') => {
       const [binary, ident] = binaryFor(name);
-      return spawnSync(binary, [ident], { encoding: 'utf8', timeout: 60000 });
+      return spawnSync(binary, [ident], { encoding, timeout: 60000 });
     }
   };
 };

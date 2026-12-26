@@ -660,7 +660,7 @@
   },
   {
    "file": "test/go-batch.mjs",
-   "line": "return spawnSync(binary, [ident], { encoding: 'utf8', timeout: 60000 });",
+   "line": "return spawnSync(binary, [ident], { encoding, timeout: 60000 });",
    "category": "termination safeguard"
   },
   {

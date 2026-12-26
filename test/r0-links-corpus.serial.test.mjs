@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { recordedWith, canonicalPlain, canonicalType, namingsAt }
   from './r0-links-written.mjs';
 import { agrees } from './r0-links-agree.mjs';
+import { instancesFrom } from './r0-links-instances.mjs';
 import { shape } from './regression-r0-amin-support.mjs';
 import { load } from './r0-generate-support.mjs';
 import { linkProbes } from './r0-links-probes.mjs';
@@ -22,6 +23,10 @@ const { Inputs, Marked } = {
   Inputs: await load('Features.Check.Generate.Inputs'),
   Marked: await load('Features.Check.Generate.Marked')
 };
+const Generate = await load('Features.Check.Generate');
+const Elaborating = await load('Domain.Elaborating');
+const { fields } = await load('Domain.Recorded');
+const instanceFindings = await instancesFrom(load);
 const sources = await sourcesOf();
 const text = lowered => lowered.go ?? JSON.stringify(lowered.refused);
 
@@ -97,4 +102,27 @@ test('L4: a written type, marked and erased, is its recorded form', t => {
   // Every written type reads under every naming.
   assert.deepEqual(Object.keys(found).sort(), ['AtUse compared',
     'Declared compared', 'InAnnotation compared']);
+});
+
+test('L4: a use\'s recorded instance is its callee\'s signature there', t => {
+  const agreed = { function: 0, ctor: 0, operation: 0 };
+  const wrong = [];
+  for (const { origin, source } of sources) {
+    const program = links.resolvedOf(source);
+    if (program === null) continue;
+    const { tables, signatures } = Inputs.generationInputs(program);
+    for (const decl of program.functions) {
+      const made = Generate.generate(tables)(signatures)(decl);
+      if (made.constructor.name !== 'Right') continue;
+      const found = instanceFindings({ program, tables,
+        fields: fields(Elaborating.problem(made.value0)) });
+      for (const [kind, count] of Object.entries(found.agreed))
+        agreed[kind] += count;
+      wrong.push(...found.wrong.map(place =>
+        `${origin}#${decl.name} ${place}`));
+    }
+  }
+  t.diagnostic(JSON.stringify(agreed));
+  assert.deepEqual(wrong.slice(0, 10), []);
+  assert.ok(Object.values(agreed).every(count => count > 0));
 });

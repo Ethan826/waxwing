@@ -3,6 +3,7 @@
 // test/regression-r0-links.mjs. Each restores one defect in a whole,
 // compiling form.
 const lower = 'src/Features/Specialize/Lower.purs';
+const callee = 'src/Features/Check/Generate/Callee.purs';
 export const r0LinksRows = [
   {
     // L1: lowering reads an effect row: an arrow whose first two rows
@@ -36,19 +37,30 @@ export const r0LinksRows = [
       + ' (recordRow [] [ hole ])\n',
     replacement: '',
     probe: 'r0-links-record-slot',
-    message: /settling a record slot first changed the Go|does not lower/
+    message: /settling a record slot first changed the Go/
   },
   {
     // L4: a function's instance is marked at the body's root, not at its
     // call's path, so two calls share their variables.
     name: 'r0-links-call-path',
-    file: 'src/Features/Check/Generate/Callee.purs',
-    needle: '    (atUse context path signature.parameters signature.row'
-      + ' signature.result)\n',
-    replacement: '    (atUse context (path { steps = [] })'
-      + ' signature.parameters signature.row\n        signature.result)\n',
+    edits: [
+      { file: callee,
+        needle: 'import Domain.Recorded.Origin (OriginKind(..), Path,'
+          + ' RowGroup(..), RuleId)\n',
+        replacement: 'import Domain.Recorded.Origin (OriginKind(..),'
+          + ' Path(..), RowGroup(..), RuleId)\n' },
+      { file: callee,
+        needle: '  markedTypes ← lifted\n    (atUse context path'
+          + ' signature.parameters',
+        replacement: '  markedTypes ← lifted\n    (atUse context (rootOf path)'
+          + ' signature.parameters' },
+      { file: callee,
+        needle: '  callee = CalleeFunction function\n',
+        replacement: '  callee = CalleeFunction function\n'
+          + '  rootOf (Path place) = Path place { steps = [] }\n' }
+    ],
     probe: 'r0-links-call-path',
-    message: /a call's marked type names another call's variables/
+    message: /a use's instance is not its callee's signature at that use/
   },
   {
     // L4: at a use, a type variable is marked as the declaration's own

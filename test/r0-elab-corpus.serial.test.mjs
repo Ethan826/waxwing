@@ -166,7 +166,7 @@ test('T2 (effect-erased) beyond Solved: every witnessed certificate', t => {
 // H5e over `build`'s own output, the sites T2 leaves out included: each
 // program with every declaration `build` gives put in place of today's
 // lowers to the same Go, or is refused alike.
-test('H5e: lowering what build gives is lowering today\'s program', t => {
+test('H5e: lowering what build gives is lowering today\'s program', () => {
   const links = linksPrograms(rows);
   const found = { programs: 0, declarations: 0 };
   const wrong = links.filter(({ program, made }) => {
@@ -180,8 +180,8 @@ test('H5e: lowering what build gives is lowering today\'s program', t => {
     return !isDeepStrictEqual(lowered({ ...today, functions }),
       lowered(today));
   });
-  t.diagnostic(JSON.stringify(found));
-  assert.ok(found.declarations > 0);
+  // Pinned like T1 and T2 above, so that fewer substitutions fail here.
+  assert.deepEqual(found, { programs: 768, declarations: 2486 });
   assert.deepEqual(wrong.map(({ at }) => at), []);
 });
 

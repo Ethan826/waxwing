@@ -37,8 +37,10 @@ test('a refusal does not depend on the representative', () => {
 });
 
 const outcomeOf = name => {
-  const { status, signal, stdout, stderr } = batch.result(name);
-  return { status, signal, stdout, stderr };
+  // Raw bytes: decoding could make different output look alike.
+  const { status, signal, stdout, stderr } = batch.result(name, 'buffer');
+  return { status, signal, stdout: stdout.toString('hex'),
+    stderr: stderr.toString('hex') };
 };
 
 test('L3: a program runs the same with holes as Int or as Bool', () => {
@@ -46,8 +48,6 @@ test('L3: a program runs the same with holes as Int or as Bool', () => {
   const wrong = differing.filter(({ index, origin }) => {
     const int = outcomeOf(`int${index}`);
     assert.equal(int.status, 0, `${origin}: ${int.stderr}`);
-    // A byte that is not UTF-8 would decode alike whatever it was.
-    assert.ok(!`${int.stdout}${int.stderr}`.includes('\uFFFD'), origin);
     return JSON.stringify(int)
       !== JSON.stringify(outcomeOf(`bool${index}`));
   });
