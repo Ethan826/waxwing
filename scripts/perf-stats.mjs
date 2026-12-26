@@ -75,9 +75,13 @@ export const reportOf = (results, rounds) => {
     : [`### ${title}: ${found.length}`, '', ...table(found
       .sort((left, right) => right.change - left.change)), ''];
   const lost = having('not compared');
+  const changes = results.filter(result => result.change !== undefined)
+    .map(result => result.change);
   return [
     `Rounds: ${rounds}. Slower or faster means every round agreed and the `
       + `median change was at least ${100 * minimumChange}%.`, '',
+    ...(changes.length === 0 ? [] : [`Median change over the ${
+      changes.length} compared tests: ${percent(median(changes))}.`, '']),
     ...section('Slower', having('slower')),
     ...section('Faster', having('faster')),
     ...(lost.length === 0 ? [] : [`### Not compared: ${lost.length}`, '',

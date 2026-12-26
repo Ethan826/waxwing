@@ -908,6 +908,26 @@ method is durable-effect's. The perf files' own time limits would stop them
 early on a slow runner, so scripts/perf-clock.mjs slows the clock that they
 read. The test runner measures the durations with a clock of its own.
 
+Measured on 2026-12-26 in seven hosted runs of ten rounds (run 51872269147,
+37 to 66 minutes each):
+
+| Difference between the sides | Tests reported slower | Median change |
+| --- | --- | --- |
+| None, first run | 0 of 74 | -0.1% |
+| None, second run | 0 of 78 | +0.1% |
+| 3% planted | 2 of 73 | +3.1% |
+| 5% planted | 14 of 73 | +5.1% |
+| 10% planted | 58 of 74 | +10.4% |
+| 20% planted | 71 of 75 | +19.8% |
+| `duplicate-scan-timing`'s defect | 8 of 75, up to +971% | +0.1% |
+
+So a 20% slowdown of one test is nearly always found, a 10% one usually, and
+a 5% one seldom. A small slowdown of the whole compiler shows in the median
+change over all tests, which each report gives. The planted runs had two
+faults of their own: the wait added after each test made one 130 ms test look
+faster in two runs, and one test that starts a compiler failed. Neither
+happened in the runs without a planted slowdown.
+
 The comparison reports and does not block a landing (author, 2026-12-25). It
 does not replace `npm run perf`. A test that fails or is missing on either
 side is listed as not compared, and a test under 50 ms is left out.

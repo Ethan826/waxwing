@@ -56,6 +56,7 @@ test('the report names what changed and what was not compared', () => {
     ...sampled('same', 'base', 100), ...sampled('same', 'head', 100)],
   rounds), rounds);
   assert.match(report, /### Slower: 1\n/);
+  assert.match(report, /Median change over the 2 compared tests: \+25\.0%/);
   assert.match(report, /\| a\\\|b \| 100 \| 150 \| \+50\.0% \|/);
   assert.match(report, /### Not compared: 1\n[^]*\n- gone\n/);
   assert.match(report, /No difference shown: 1\./);

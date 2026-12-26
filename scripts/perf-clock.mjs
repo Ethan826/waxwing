@@ -11,8 +11,11 @@ const real = performance.now.bind(performance);
 performance.now = () => real() / slowdown;
 
 // WAXWING_PERF_PLANT=0.05 makes each test 5% longer by waiting after it, to
-// measure which slowdowns the comparison finds.
-const planted = Number(process.env.WAXWING_PERF_PLANT ?? 0);
+// measure which slowdowns the comparison finds. Only in the process that
+// runs a perf file: in a compiler that a test starts, the hooks would write
+// test output among the diagnostics.
+const isPerfFile = (process.argv[1] ?? '').endsWith('.perf.test.mjs');
+const planted = isPerfFile ? Number(process.env.WAXWING_PERF_PLANT ?? 0) : 0;
 if (planted > 0) {
   let started = 0;
   beforeEach(() => { started = real(); });
