@@ -1,0 +1,69 @@
+# Compares the compiler's speed on a branch with its speed at a base commit,
+# both on one hosted runner (docs/engineering.md, "Performance comparison").
+# It reports and never fails for a slowdown (author, 2026-12-25). Run it by
+# hand, or push the commit to a branch named perf/<something>.
+name: perf-compare
+
+on:
+  push:
+    branches: ["perf/**"]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Commit or branch to compare against"
+        default: main
+      rounds:
+        description: "Rounds, from 6 to 100"
+        default: "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BASE: ${{ inputs.base || 'main' }}
+      ROUNDS: ${{ inputs.rounds || '10' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.6.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.26.4
+          cache: false
+      - name: Install the pinned PureScript tools
+        run: npm install -g purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
+      - name: Make the base tree
+        # The branch's tree with only the compiler taken from where the
+        # branch left the base, so both sides run the same tests.
+        working-directory: head
+        run: |
+          from=$(git merge-base "$(git rev-parse --verify --quiet \
+            "origin/$BASE^{commit}" || git rev-parse --verify \
+            "$BASE^{commit}")" HEAD)
+          git worktree add --detach ../base HEAD
+          cd ../base
+          git rm -rq src
+          git checkout "$from" -- src spago.yaml spago.lock
+          echo "Base $from, head $(git rev-parse HEAD)" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff --cached --stat HEAD | tail -1
+      - name: Build both
+        run: |
+          for side in base head; do
+            (cd "$side" && npm ci && npm run build)
+          done
+      - name: Compare
+        run: node head/scripts/perf-compare.mjs base head "$ROUNDS"

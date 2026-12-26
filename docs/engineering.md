@@ -887,9 +887,30 @@ The Lean workflow was tested with two planted defects on 2026-12-25. A
 a line removed from the controls report failed the controls gate alone. A
 line over 80 columns failed the verify workflow.
 
-Neither workflow runs `npm run perf`. Its budgets were not set on these
+Neither workflow measures performance (see "Performance comparison"
+below) or runs `npm run perf`. Its budgets were not set on these
 runners, and unchanged code has exceeded some of them on a Linux container
 (BACKLOG T007).
+
+## Performance comparison
+
+Hosted runners differ in speed by a factor of two or more, so a fixed time
+limit says little there. .github/workflows/perf-compare.yml instead times the
+compiler on a branch and at the commit where the branch left main, both on
+one runner. Run it by hand from the Actions page, or push the commit to a
+branch named perf/<something>.
+
+Both sides run the branch's own perf files; only src and the Spago files come
+from the base. Ten rounds follow one uncounted round, and the side that goes
+first alternates. A test is reported as slower or faster only if every round
+agrees and the median change is at least 5% (scripts/perf-stats.mjs). The
+method is durable-effect's. The perf files' own time limits would stop them
+early on a slow runner, so scripts/perf-clock.mjs slows the clock that they
+read. The test runner measures the durations with a clock of its own.
+
+The comparison reports and does not block a landing (author, 2026-12-25). It
+does not replace `npm run perf`. A test that fails or is missing on either
+side is listed as not compared, and a test under 50 ms is left out.
 
 ## A warm Lean build for new worktrees
 
