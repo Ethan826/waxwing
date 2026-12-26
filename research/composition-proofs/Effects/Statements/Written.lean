@@ -77,7 +77,9 @@ for every corpus declaration whose read-back returns a package,
 whether or not `validate` accepts it. A package that is not Written
 refutes W3 and fails the gate; one whose obligations do not all read
 (`oblsOf = none`) is outside the claim and counted separately
-(fix-check B). The gate is not yet built, so `C` is a parameter. -/
+(fix-check B). The gate is research/effects-w3/check.mjs. `C` stays a
+parameter because the corpus data is generated and is not in the
+repository. -/
 def W3 (C : List (Problem × List MObl × Pkg)) : Prop :=
   ∀ c ∈ C, ∀ os, oblsOf (complete c.1 c.2.2) c.2.1 = some os → Written os
 
