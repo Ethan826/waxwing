@@ -14,10 +14,11 @@ import { r012Rows } from './regression-r012.mjs';
 import { r0Rows } from './regression-r0.mjs';
 import { ieRows } from './regression-ie.mjs';
 import { growthRows } from './regression-growth.mjs';
+import { r0LinksRows } from './regression-r0-links.mjs';
 import { arithRows } from './regression-arith.mjs';
 // Every regression row, in run order: scripts/regression.mjs proves them,
 // and scripts/verify-parts.mjs deals their names out to the parts.
 export const allRows = [...coreRows, ...fnRows, ...fx008Rows, ...fxRows,
   ...textRows, ...fx020Rows, ...r001Rows, ...r004Rows, ...r005Rows,
   ...r005bRows, ...r005bEndRows, ...r005bRenderRows, ...r012Rows, ...ieRows,
-  ...r0Rows, ...growthRows, ...arithRows];
+  ...r0Rows, ...growthRows, ...arithRows, ...r0LinksRows];

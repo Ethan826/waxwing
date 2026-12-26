@@ -387,6 +387,8 @@ Effects.J5_holds
 Effects.K1_holds
 Effects.K2_holds
 Effects.K3_holds
+Effects.Links.eraseM_agrees
+Effects.Links.settleRT_agrees
 Effects.MarkProofs.M1_R_refuted_holds
 Effects.MarkProofs.M1_holds
 Effects.MarkProofs.M2_holds

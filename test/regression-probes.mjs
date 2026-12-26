@@ -27,6 +27,7 @@ import { r0PortProbes } from './regression-r0-port.mjs';
 import { r0A2Probes } from './regression-r0-a2.mjs';
 import { r0T2Probes } from './regression-r0-t2.mjs';
 import { scopeAProbes } from './regression-r0-scope-a.mjs';
+import { r0LinksProbes } from './regression-r0-links.mjs';
 import { ieProbes } from './regression-ie.mjs';
 import { growthProbes } from './regression-growth.mjs';
 import { arithProbes } from './regression-arith.mjs';
@@ -39,5 +40,6 @@ export const externalProbes = {
   ...r012Probes, ...r0Probes, ...r0G0Probes, ...r0OnlineProbes,
   ...r0WitnessProbes, ...r0CxProbes, ...r0ElabProbes, ...r0AminProbes,
   ...r0PortProbes, ...r0A2Probes, ...r0T2Probes, ...scopeAProbes,
-  ...growthProbes, ...ieProbes, ...diagProbes, ...arithProbes
+  ...growthProbes, ...ieProbes, ...diagProbes, ...arithProbes,
+  ...r0LinksProbes
 };

@@ -393,6 +393,8 @@ Regenerated and compared by the proof-dossier gate (README). -/
 #print axioms Effects.K1_holds
 #print axioms Effects.K2_holds
 #print axioms Effects.K3_holds
+#print axioms Effects.Links.eraseM_agrees
+#print axioms Effects.Links.settleRT_agrees
 #print axioms Effects.MarkProofs.M1_R_refuted_holds
 #print axioms Effects.MarkProofs.M1_holds
 #print axioms Effects.MarkProofs.M2_holds

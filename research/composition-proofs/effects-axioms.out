@@ -387,6 +387,8 @@
 'Effects.K1_holds' depends on axioms: [propext, Quot.sound]
 'Effects.K2_holds' depends on axioms: [propext, Quot.sound]
 'Effects.K3_holds' depends on axioms: [propext, Quot.sound]
+'Effects.Links.eraseM_agrees' does not depend on any axioms
+'Effects.Links.settleRT_agrees' depends on axioms: [propext]
 'Effects.MarkProofs.M1_R_refuted_holds' depends on axioms: [propext]
 'Effects.MarkProofs.M1_holds' depends on axioms: [propext, Quot.sound]
 'Effects.MarkProofs.M2_holds' depends on axioms: [propext, Quot.sound]

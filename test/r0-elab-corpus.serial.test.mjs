@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import { decodeType } from './r0-canonical-decode.mjs';
 import { load, mentioned } from './r0-generate-support.mjs';
 import { elabRows, named } from './r0-elab-corpus-run.mjs';
@@ -24,6 +25,8 @@ const { unfoldableArray } = await load('Data.Unfoldable');
 const Elaborating = await load('Domain.Elaborating');
 const Effects = await load('Features.Check.Strategy.Effects.Package');
 const { holes } = await load('Features.Check.Holes');
+const { imageType } = await load('Features.Check.Generate.Elab.Image');
+const { readType } = await load('Features.Check.Strategy.ReadBack.Type');
 const rows = await elabRows();
 const { agreementFindings, sortOf } = await certifyFrom(load);
 const judged = rows.filter(row => row.judged !== null);
@@ -89,6 +92,21 @@ test('ImageVariable: every witness image names rigid and hole variables only',
     assert.deepEqual(images.filter(image => mentioned(image.ty)
       .some(variable => fresh(variable) && !isHole(variable)))
       .map(image => image.at), []);
+  });
+
+// H5f, L5 (docs/plans/2026-12-26-h5e-h5f-links.md): `imageType` turns
+// each image into a checked type that reads back as the image.
+test('L5: every witness image turned into a type reads back as itself',
+  () => {
+    const wrong = judged.flatMap(row =>
+      pairs(row.compilation.value0.bindings)
+        .filter(([, binding]) => named(binding) === 'Inline')
+        .filter(([, { value0: image }]) => {
+          const turned = imageType(image);
+          return named(turned) !== 'Right' || !isDeepStrictEqual(
+            decodeType(readType(turned.value0)), decodeType(image));
+        }).map(() => row.at));
+    assert.deepEqual(wrong, []);
   });
 
 // T2 at each Solved verdict, on `elaborate`'s IR; and, beyond EL1, at
