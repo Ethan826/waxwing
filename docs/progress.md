@@ -1,5 +1,41 @@
 # Bootstrap evidence and current checkpoint
 
+## The W3 corpus gate (2026-12-26)
+
+Checked commit: 2e5ac8c8 (branch w3-corpus). Lean run 51973881127 and verify
+run 51973881039, both successful on the first attempt: 3,770 and 246 tests,
+none skipped, 556 of 556 regression proofs, the three proof gates (106, 638
+and 11 theorems) and W3 on the whole corpus.
+
+- W3 (Effects/Statements/Written.lean) is proved by kernel `decide` for all
+  2,821 effect packages the compiler reads back from the corpus, 146,097
+  obligations, none outside the claim, in one theorem. W3 stays awaiting
+  proof: this says nothing about other programs.
+- The gate (research/composition-proofs/README.md) runs on hosted runners
+  after the three proof gates and took 9 minutes, 6 min 36 s of it building
+  the Lean data. The exported data is not committed (author, 2026-12-26).
+- The exported data equals what the compiler recorded, by a second reader.
+  What that reader shares with the exporter is listed in
+  research/effects-w3/independent.mjs.
+- Fifteen planted faults are each caught by the check meant for them.
+- Pins: 16 entries added to effects-theorems.txt, effects-axioms.out and
+  Axioms.lean, none changed; research/effects-w3/pinned.json is new. The
+  author approved both.
+- Reviews: Codex, land after fixes (three major findings, on label order,
+  text that Lean could read differently, and unread elements counted by
+  name). Codex's second look was stopped by its provider's content filter. A
+  Claude reviewer did it instead: land after fixes (three minor findings). All
+  were fixed, and that reviewer's reproductions now fail or have a test. The
+  last fixes were not reviewed again.
+- Finding: the records plan's note X25 said label order cannot change a
+  verdict. It can. The plan has a dated correction, and
+  research/effects-w3/order.mjs checks the order.
+- An earlier full run (51970243653, on 586db6e0) failed: Lean's nesting limit
+  refused the data of test/fixtures/r0/rt2/h5-type-depth.json#deep. The
+  exporter now raises that limit for obligation data too.
+- Also in this landing: the author's land-when-green ruling (BACKLOG
+  TOOL007). `npm run perf` not run; src/ is unchanged.
+
 ## Performance comparison on hosted runners (2026-12-26)
 
 Checked commit: 54c738dc (branch perf-compare). Verify run 51883994065 and
