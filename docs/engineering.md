@@ -994,6 +994,11 @@ On the shared machine run it with WAXWING_VERIFY_TEST_CONCURRENCY=2 and
 WAXWING_REGRESSION_JOBS=1. Going above 2 there needs the author's explicit
 approval.
 
+When both workflows pass on the exact commit and any review says land, land
+and push without asking the author again (author, 2026-12-26; BACKLOG
+TOOL007). Ask first if the change moves a pin or a recorded baseline, or if
+anything about it is unusual.
+
 Each landing's entry in docs/progress.md names the commit that was
 checked, links or names the runs, gives their results and lists the
 branches they covered. This is a review
