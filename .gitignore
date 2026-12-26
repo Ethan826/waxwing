@@ -5,3 +5,5 @@ output/
 .DS_Store
 .psc-ide-port
 .worktrees/
+# W3 gate data, written by research/effects-w3/export-lean.mjs
+research/composition-proofs/Effects/W3/

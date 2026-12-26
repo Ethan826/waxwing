@@ -110,6 +110,39 @@ to 56 rows). The machine was busy (load averages 12 to 18 during the
 run), which inflates the wall time. An earlier run on a quieter
 machine, before that widening, took 70 s wall and about 190 s CPU.
 
+The W3 corpus gate checks the statement W3 (Effects/Statements/Written.lean)
+on real data. For every corpus declaration whose effect read-back returns a
+package, it shows by kernel `decide` that the recorded obligations are
+Written, provided they all read through the completed package. W3 remains
+awaiting proof: the gate says nothing about programs outside the corpus.
+From the repository root, after `node scripts/build.mjs`:
+
+    node research/effects-w3/check.mjs
+    node research/effects-w3/mutants.mjs
+
+The first command exports the compiler's data as Lean under Effects/W3,
+which git ignores (the author keeps the data out of the repository). It
+then:
+
+- reads the Lean text back, accepts only the forms the exporter writes, and
+  compares it with what the compiler recorded
+  (research/effects-w3/independent.mjs, whose header lists what the two
+  still share). Labels and variables must be numbered in the order the
+  compiler sorts them, since the order can change a verdict;
+- compares the counts, a digest of the data and a digest of every corpus
+  declaration's outcome with research/effects-w3/pinned.json;
+- builds one theorem, W3 on the whole corpus, and confirms from the built
+  proof which element theorems and axioms it rests on and how many elements
+  have an obligation that does not read (none today).
+
+The second plants fifteen faults and shows that the check meant for each one
+catches it. The two take a lock, so they cannot run at the same time. Run
+the whole corpus on the hosted runners (`lean.yml`, job W3 corpus): one
+module needs 3.4 GB. On a smaller machine check chosen elements with
+`check.mjs --only origin#name`. After an intended change to the compiler's
+packages or to the exporter, `node research/effects-w3/pin.mjs` rewrites the
+pins, which is a reviewed change.
+
 ## Files and theorems
 
 | File | Dossier | Theorems |
@@ -186,6 +219,7 @@ machine, before that widening, took 70 s wall and about 190 s CPU.
 | Effects/Proofs/Built/Record.lean | effects round 2 §3.2, records N1: H5c's record case at one node | `canonical_eraseTy`, `rowOf_tail`, `NodeOK`, `rec_case` |
 | Effects/Proofs/Built/Types.lean | effects round 2 §3.2: H5-types | `subst_eraseM_congr`, `lookup_sortOf`, `H5_types_holds` |
 | Effects/Proofs/Controls/Built.lean | effects round 2 §3.2: non-vacuity | `H5b_inhabited`, `H5c_inhabited`, `H5c_rec_inhabited`, `H5c_rec_inhabited_splice`, `H5_types_inhabited`, `H5c_inhabited_inner`, `H5_types_inhabited_inner` |
+| Effects/Proofs/W3/Package.lean, Element.lean, Gate.lean | statements round 2, §2.3 (the W3 gate) | `indexes_sound`, `w3_readBack`, `w3_of_chunks`, `w3_append`, `w3_cons`, `w3_nil` and their lemmas |
 
 ## Assumption dependencies (axioms.out)
 

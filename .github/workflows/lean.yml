@@ -1,7 +1,8 @@
 # Runs the proof-dossier gate for each Lean dossier on its own hosted
 # runner, one after another. The gate rebuilds from clean, refuses
 # placeholders, reads the theorems back from Lean and compares the axioms
-# report (research/composition-proofs/README.md).
+# report (research/composition-proofs/README.md). The w3 job then checks W3
+# on every effect package of the corpus (research/effects-w3/check.mjs).
 name: lean
 
 on:
@@ -79,3 +80,37 @@ jobs:
           bash "$GITHUB_WORKSPACE/skills/skills/proof-dossier/check-axioms.sh"
           "${{ matrix.source }}" "${{ matrix.axioms }}"
           "${{ matrix.report }}" "${{ matrix.theorems }}"
+
+  # After the gates, so that a push still runs at most six jobs at once. If a
+  # gate fails this job is skipped, and the run has failed anyway.
+  w3:
+    name: W3 corpus
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.6.0
+      - name: Install the pinned elan
+        run: |
+          file=elan-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL -o "$RUNNER_TEMP/$file" \
+            "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/$file"
+          echo "$ELAN_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the compiler
+        run: |
+          npm install -g purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
+          npm ci
+          npm run build
+      - name: Show that each planted fault is caught
+        run: node research/effects-w3/mutants.mjs
+      - name: Check W3 on the whole corpus
+        run: /usr/bin/time -v node research/effects-w3/check.mjs

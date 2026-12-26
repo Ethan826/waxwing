@@ -1,0 +1,13 @@
+{
+  "packages": 2821,
+  "obligations": 146097,
+  "withRecords": 1203,
+  "none": 0,
+  "readFaults": {
+    "Declined OperationWithRow": 1,
+    "Declined UnframedInstall": 9,
+    "UnreadImage": 2
+  },
+  "outcomes": "a0a1be88e3706efa100e30ac292e51dcfb4ed39ee0abb9ad3cc350763337fdeb",
+  "digest": "0b2615838dd0d1d83ef24f006327b1dbbdbfcfd58df085a25b75efb620304622"
+}

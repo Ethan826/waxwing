@@ -857,7 +857,8 @@ runners, which are free for a public repository:
   `complete` job;
 - .github/workflows/lean.yml runs the proof gate once for each Lean
   dossier (Composition/App, Effects/Proofs, Effects/Statements/Controls),
-  each on a runner of its own.
+  each on a runner of its own, and then the W3 corpus gate
+  (research/composition-proofs/README.md).
 
 `node scripts/verify.mjs <part>` runs every gate and one part's share of the
 tests: parallel-1, serial-1, serial-2, regression-1 or regression-2
@@ -874,7 +875,7 @@ either, so both are left to review.
 
 One push runs at most six jobs at once, since all of the author's projects
 appear to share GitHub's limit of 20 (author, 2026-12-25). The five parts and
-the Lean gates, which run one at a time, use exactly six.
+the Lean jobs, which run one at a time, use exactly six.
 
 Tool versions, actions and the commit of the skills repository that holds
 check-axioms.sh are pinned in the workflow files, and the token can only

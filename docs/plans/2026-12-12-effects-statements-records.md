@@ -98,6 +98,14 @@ Left out, new X rows:
   relative order within equal labels under any order). The exporter numbers
   labels in the code's String order anyway, so sorted lists literally equal the
   code's. Today names.mjs numbers by first use.
+  Correction (2026-12-26, after the W3 gate's Codex review): the inference is
+  wrong. Records are compared position by position after sorting, so when two
+  records have different labels, the order decides which fields meet, and a
+  verdict can change. For `{a: effectful arrow}` against `{a: effect-free
+  arrow, b: Int}`, String order gives not Written and the reverse order gives
+  Written. No proof relies on the inference. The exporter must number labels
+  in String order, and research/effects-w3/order.mjs now checks that it does,
+  and that record tails (X26) keep the compiler's order too.
 - X26. Record-tail order is `tvarLe` on numbers; the exporter numbers flexible
   variables in `Ord Var` order, for the same reason. Revised (review 7):
   package record tails are rigids or holes, never flexible variables, and
