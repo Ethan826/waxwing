@@ -4,15 +4,18 @@
 // round agrees, a sign test. Implemented separately here, over many tests.
 //
 // If two versions are equally fast, one test is slower in all of n rounds
-// with probability 1 in 2^n: 1 in 1,024 at ten rounds. The suite holds about
-// a hundred tests, so six rounds (1 in 64) would raise false alarms in most
-// runs. A difference must also reach `minimumChange`, so that a steady but
-// tiny one is not reported.
+// with probability 1 in 2^n, if rounds are independent: 1 in 1,024 at ten
+// rounds. The suite holds about a hundred tests, so six rounds (1 in 64)
+// would raise false alarms in most runs. Hosted rounds need not be
+// independent, so docs/engineering.md gives measured counts too. A
+// difference must also reach `minimumChange`, so that a steady but tiny one
+// is not reported.
 export const minimumRounds = 6;
 export const defaultRounds = 10;
 export const minimumChange = 0.05;
 
-// Tests shorter than this are left out: scheduling noise dominates them.
+// A test shorter than this on both sides is left out: scheduling noise
+// dominates it.
 export const shortestMs = 50;
 
 export const median = values => {
@@ -22,28 +25,32 @@ export const median = values => {
     : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
+// Rounding must not push a change of exactly `minimumChange` below it.
+const tolerance = 1e-9;
+
+// 'unclear': the median change is large enough, but some round disagrees.
 const verdictOf = (ratios, change) => {
-  if (ratios.every(ratio => ratio > 1) && change >= minimumChange)
-    return 'slower';
-  if (ratios.every(ratio => ratio < 1) && change <= -minimumChange)
-    return 'faster';
-  return 'no difference';
+  if (Math.abs(change) < minimumChange - tolerance) return 'no difference';
+  if (ratios.every(ratio => ratio > 1)) return 'slower';
+  return ratios.every(ratio => ratio < 1) ? 'faster' : 'unclear';
 };
 
-const usable = (samples, rounds) =>
-  samples.length === rounds && samples.every(sample => sample.passed);
+// Exactly one passing sample for each round, 1 to `rounds`, in order.
+const usable = (samples, rounds) => samples.length === rounds
+  && samples.every((sample, i) => sample.passed && sample.round === i + 1);
 
 // One test's result. `base` and `head` hold its samples in round order,
-// each { ms, passed }.
+// each { round, ms, passed }.
 export const compareTest = (base, head, rounds) => {
   if (!usable(base, rounds) || !usable(head, rounds))
     return { verdict: 'not compared' };
   const baseMs = median(base.map(sample => sample.ms));
-  if (baseMs < shortestMs) return { verdict: 'too short', baseMs };
+  const headMs = median(head.map(sample => sample.ms));
+  if (baseMs < shortestMs && headMs < shortestMs)
+    return { verdict: 'too short', baseMs, headMs };
   const ratios = base.map((sample, i) => head[i].ms / sample.ms);
   const change = median(ratios) - 1;
-  return { verdict: verdictOf(ratios, change), baseMs, change,
-    headMs: median(head.map(sample => sample.ms)),
+  return { verdict: verdictOf(ratios, change), baseMs, headMs, change,
     low: Math.min(...ratios) - 1, high: Math.max(...ratios) - 1 };
 };
 
@@ -84,10 +91,13 @@ export const reportOf = (results, rounds) => {
       changes.length} compared tests: ${percent(median(changes))}.`, '']),
     ...section('Slower', having('slower')),
     ...section('Faster', having('faster')),
+    ...section('Unclear, some rounds disagreed', having('unclear')),
     ...(lost.length === 0 ? [] : [`### Not compared: ${lost.length}`, '',
-      'These failed or were missing in at least one round.', '',
+      'These failed, were skipped or were missing in at least one round.',
+      '',
       ...lost.map(result => `- ${result.test}`), '']),
     `No difference shown: ${having('no difference').length}. Too short to `
-      + `compare (under ${shortestMs} ms): ${having('too short').length}.`
+      + `compare (under ${shortestMs} ms on both sides): ${
+        having('too short').length}.`
   ].join('\n');
 };

@@ -32,6 +32,24 @@ const parse = args => {
 const linesOf = path => readFileSync(path, 'utf8').split('\n')
   .filter(line => line !== '').map(line => JSON.parse(line));
 
+// The samples of one run of a perf file. If the run went wrong and no
+// top-level test shows it, none of its times count, and the file itself is
+// listed as failed. That covers a skipped nested test, a run that failed
+// though its tests passed, and a file that crashed or has no tests: Node
+// reports those as a test named after the file.
+export const samplesOf = (file, rows, status) => {
+  const short = file.replace('test/', '');
+  const isFile = row => row.name.endsWith('.perf.test.mjs');
+  const top = rows.filter(row => row.nesting === 0 && !isFile(row));
+  const hidden = top.length === 0
+    || rows.some(row => row.nesting !== 0 || isFile(row))
+    || (status !== 0 && top.every(row => row.passed));
+  const samples = top.map(({ name, passed, ms }) =>
+    ({ test: `${short}: ${name}`, passed: passed && !hidden, ms }));
+  return hidden ? [...samples, { test: `${short} (the whole file)`,
+    passed: false, ms: 0 }] : samples;
+};
+
 // One perf file run in one tree: a sample for each top-level test.
 const runFile = (scratch, dir, file, env) => {
   const out = join(scratch, 'samples');
@@ -42,8 +60,7 @@ const runFile = (scratch, dir, file, env) => {
     env: { ...process.env, ...env, NODE_OPTIONS:
       `--import=${here('./perf-clock.mjs').href}` } });
   if (ran.error) throw ran.error;
-  return linesOf(out).map(({ name, passed, ms }) =>
-    ({ test: `${file.replace('test/', '')}: ${name}`, passed, ms }));
+  return samplesOf(file, linesOf(out), ran.status);
 };
 
 // All samples. Round 0 is the uncounted one.

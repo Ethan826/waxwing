@@ -901,9 +901,11 @@ one runner. Run it by hand from the Actions page, or push the commit to a
 branch named perf/<something>.
 
 Both sides run the branch's own perf files; only src and the Spago files come
-from the base. Ten rounds follow one uncounted round, and the side that goes
-first alternates. A test is reported as slower or faster only if every round
-agrees and the median change is at least 5% (scripts/perf-stats.mjs). The
+from the base. By default ten rounds follow one uncounted round, and the side
+that goes first alternates. A test is reported as slower or faster only if
+every round agrees and the median change is at least 5%
+(scripts/perf-stats.mjs). A change that large on which some round disagrees
+is listed as unclear. The
 method is durable-effect's. The perf files' own time limits would stop them
 early on a slow runner, so scripts/perf-clock.mjs slows the clock that they
 read. The test runner measures the durations with a clock of its own.
@@ -921,16 +923,24 @@ Measured on 2026-12-26 in seven hosted runs of ten rounds (run 51872269147,
 | 20% planted | 71 of 75 | +19.8% |
 | `duplicate-scan-timing`'s defect | 8 of 75, up to +971% | +0.1% |
 
-So a 20% slowdown of one test is nearly always found, a 10% one usually, and
-a 5% one seldom. A small slowdown of the whole compiler shows in the median
-change over all tests, which each report gives. The planted runs had two
+So a test that took 20% longer was nearly always reported, 10% longer
+usually, and 5% longer seldom. The planted delay was a wait added after each
+test. A test's time covers everything it does, which for some includes a Go
+build, so a slowdown in one phase of the compiler shows up diluted. A small
+slowdown of the whole compiler shows in the median change over all tests,
+which each report gives; one confined to a few tests does not, as the last
+row shows. These runs came before the unclear label, so they counted such
+tests as showing no difference. The planted runs had two
 faults of their own: the wait added after each test made one 130 ms test look
 faster in two runs, and one test that starts a compiler failed. Neither
 happened in the runs without a planted slowdown.
 
 The comparison reports and does not block a landing (author, 2026-12-25). It
-does not replace `npm run perf`. A test that fails or is missing on either
-side is listed as not compared, and a test under 50 ms is left out.
+does not replace `npm run perf`. A test that fails, is skipped or is missing
+on either side is listed as not compared, and a test under 50 ms on both sides
+is left out and counted. Two tests with the same name can still do different
+work if the two compilers behave differently; r0-cx-cost.perf.test.mjs, for
+example, times certificates that the compiler itself finds.
 
 ## A warm Lean build for new worktrees
 

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       base:
-        description: "Commit or branch to compare against"
+        description: "Branch or commit; the base is where the head left it"
         default: main
       rounds:
         description: "Rounds, from 6 to 100"
@@ -50,15 +50,15 @@ jobs:
         # branch left the base, so both sides run the same tests.
         working-directory: head
         run: |
-          from=$(git merge-base "$(git rev-parse --verify --quiet \
-            "origin/$BASE^{commit}" || git rev-parse --verify \
-            "$BASE^{commit}")" HEAD)
+          asked=$(git rev-parse --verify --quiet "origin/$BASE^{commit}" \
+            || git rev-parse --verify "$BASE^{commit}")
+          from=$(git merge-base "$asked" HEAD)
           git worktree add --detach ../base HEAD
           cd ../base
           git rm -rq src
           git checkout "$from" -- src spago.yaml spago.lock
-          echo "Base $from, head $(git rev-parse HEAD)" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Base $from, where the head left $BASE ($asked);" \
+            "head $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
           git diff --cached --stat HEAD | tail -1
       - name: Build both
         run: |
