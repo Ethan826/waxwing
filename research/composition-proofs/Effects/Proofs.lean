@@ -5,6 +5,7 @@ import Effects.Proofs.Defaults
 import Effects.Proofs.Built
 import Effects.Proofs.Controls
 import Effects.Proofs.Differential
+import Effects.Proofs.Emptying
 import Effects.Proofs.Index
 import Effects.Proofs.Links
 import Effects.Proofs.W3
