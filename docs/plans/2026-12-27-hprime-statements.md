@@ -1,8 +1,10 @@
 # Rule H′: statements for a returned handler's clause row
 
-Status: DRAFT, paper only, not approved. Drafted 2026-12-27 by an Opus agent
-against main at a16f7965, read-only; the coordinator's additions are marked.
-The author approved drafting only: no Lean, no proof, no compiler change.
+Status: statements HP1-HP7 approved by the author 2026-12-27, together with a
+Lean proof of HP4 only. HP8-HP12 are recorded, not approved. Approval covers
+investigating and proving; it adopts nothing and changes no compiler rule.
+Drafted 2026-12-27 by an Opus agent against main at a16f7965, read-only; the
+coordinator's additions are marked.
 Background: docs/plans/r0-amin-resultc-tail.md (claims RC and RC′, steps
 P1-P10), BACKLOG FX033 (the unsound programs H′ blocks).
 
@@ -534,14 +536,10 @@ Placed.lean). So the four programs that wait on H′ would still wait. The words
   which every program with `defer` relies on. HP9 then costs perhaps 300-600
   lines more.
 
-**The author is asked to decide:**
-1. Whether to approve HP1-HP7 as the static statements.
-2. Whether to prove them now, before the judgment of HP9 exists. They are the
-   smallest test of the idea: if HP4 fails, the approach is dead.
-3. Replace RC-reach's text with HP10.
-4. Whether to fund a source typing judgment and an operational model.
-   Recommendation: decide it as an FX008 question, since the abort safety of
-   every program with `defer` rests on the same missing theorem.
+**Decided by the author, 2026-12-27:** HP1-HP7 are the static statements;
+prove HP4 first, and bring the result before proving more. Open: a source typing
+judgment and an operational model, recommended as an FX008 question, since the
+abort safety of every program with `defer` rests on the same missing theorem.
 
 **Stop conditions.** HP4 fails in Lean for any obligation kind, or an
 annotation probe gives an unsound acceptance.
