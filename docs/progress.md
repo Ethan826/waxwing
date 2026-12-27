@@ -1,5 +1,32 @@
 # Bootstrap evidence and current checkpoint
 
+## Rule H′: the statements, and a Lean proof of HP4 (2026-12-27)
+
+Two landings. The statements document, a38331b0 (branch hprime-statements):
+verify run 52185914982 and Lean run 52185915015. The proof, ffd8d082 (branch
+hprime-hp4): verify run 52188230560 and Lean run 52188230567, with 4,061
+tests, 574 of 574 regression proofs, the three proof gates (106, 664 and 11
+theorems) and W3 on the whole corpus. All four runs passed on the first
+attempt.
+
+- HP4 is proved as approved (`Effects.HP4_holds`): emptying one rigid
+  effect-row variable keeps a declaration's obligations true, if they hold no
+  effect hole. Two neighbors are refuted: HP4 with effect holes and the
+  filling left alone, and HP4 with a label in place of the empty row.
+- Limits. HP4 does not show H′ sound, does not free the four waiting
+  programs, and changes no compiler rule. Obligations with holes must be
+  filled in before it applies. HP1-HP3 and HP5-HP7 are approved statements
+  without proofs; HP8-HP12 are recorded, not approved. Text:
+  docs/plans/2026-12-27-hprime-statements.md.
+- Pins (author's OK, 2026-12-27): the effects axioms report and theorem list
+  gain 24 theorems, and no earlier line changes. They use `propext` and
+  `Quot.sound` at most.
+- Review: a fresh Claude reviewer, of 328c586f, "land". Its three wording
+  findings are fixed in ffd8d082, which was not reviewed again.
+- Tokens, by the harness's count: proof 118,137 of 120,000; review 78,186
+  against the 40,000 approved, an overrun.
+- src/ is unchanged. `npm run perf` not run.
+
 ## A body performs only what its signature allows: E10 (2026-12-27)
 
 Checked commit: 47fecf87 (branch e10-check). Verify run 52141006058 and Lean
