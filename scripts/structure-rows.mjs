@@ -2,7 +2,7 @@
 // the places that write the row a body is checked in, or that generation
 // records it in, are a fixed list. E10 (a body performs only what its
 // signature allows) is checked at each of them by the programs of
-// test/e10-programs.mjs, so a new one fails here until it has its own.
+// test/e10-probes.mjs, so a new one fails here until it has its own.
 // Read from each src module's syntax tree (tools/style/src/Style/Rows.purs),
 // never its text.
 //

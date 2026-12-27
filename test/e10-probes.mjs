@@ -1,10 +1,13 @@
 // E10's programs (docs/plans/2026-12-27-e10-body-rows.md): for each place a
 // body's row is written, `bad` performs an effect its row does not allow and
-// `good` differs from it only in a written row. `name` is the declaration
-// judged; every open type is Unit. `inherits` marks a body that runs in the
-// row around it, so it has no planted fault of its own. `labels` are the
-// effects the package search uses: every effect that `f`'s own text names,
-// handled ones included (Log is 0, Ask 1).
+// `good` differs from it only in a written row, except in `handle, own
+// failure` and `deferred failure`, where the failing expression moves. `name`
+// is the declaration judged; every open type is Unit. `inherits` marks a body
+// that runs in the row around it, so it has no planted fault of its own.
+// `labels` are the effects the package search uses: every effect that `f`'s
+// own text names, handled ones included (Log is 0, Ask 1).
+// This file is not named `*programs.mjs`, whose exports join the pinned R0
+// corpus (test/r0-corpus.mjs).
 const prelude = 'effect Log { fn log(): Unit; };\n'
   + 'effect Ask { fn ask(): Unit; };\ntype E = E;\n'
   + 'fn quiet(g: Unit -> Unit with pure): Unit with pure = g(());\n'

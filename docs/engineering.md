@@ -97,15 +97,15 @@ adding a bypass allowlist.
   reviewed change whose digest diff must be explained; a new recorder
   needs its removal edit first;
 - body-row gate (scripts/structure-rows.mjs, in checkStructure;
-  docs/plans/2026-12-27-e10-body-rows.md): the declarations that write the
-  row a body is checked in (the record label `current`) or that generation
-  records it in (`ambient`, and uses of `enter` and `ambientAt`) are a
-  fixed list with counts, read from each src module's CST
+  docs/plans/2026-12-27-e10-body-rows.md): the declarations that write the row
+  a body is checked in (the record label `current`) or that generation records
+  it in (`ambient`, and uses of `enter`, `ambientAt` and the constructor
+  `AmbientAt`) are a fixed list with counts, read from each src module's CST
   (tools/style/src/Style/Rows.purs). A new writer fails until it has a
-  must-fail program and a planted fault of its own (test/e10-programs.mjs,
-  scripts/regression-r0-e10.mjs). Blind spots: a row passed under another
-  name, and a listed writer that writes a wrong row, which the planted
-  faults cover. test/structure-rows.test.mjs holds the probes;
+  must-fail program and a planted fault of its own (test/e10-probes.mjs,
+  scripts/regression-r0-e10.mjs). Blind spots: a row passed under another name,
+  and a listed writer that writes a wrong row, which the planted faults cover.
+  test/structure-rows.test.mjs holds the probes;
 - purs graph parses imports; the five-layer gate (Domain, Features, Format,
   Runtime, Program; docs/plans/2026-10-07-five-layers-design.md) rejects
   unlayered modules and imports of a later layer, restricts Domain, Features

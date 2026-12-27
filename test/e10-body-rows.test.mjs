@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './r0-generate-support.mjs';
-import { e10Programs } from './e10-programs.mjs';
+import { e10Programs } from './e10-probes.mjs';
 import { packagesFrom } from './e10-packages.mjs';
 import { bodyTargets, strayTargets } from './e10-ambient.mjs';
 import { shape } from './regression-r0-amin-support.mjs';
@@ -47,13 +47,18 @@ for (const { place, bad, good, name, labels } of e10Programs) {
   });
 }
 
-test('the recorded table holds the row each body consumes into', () => {
+test('the recorded table holds the row a consuming body names', () => {
+  const compared = new Set();
   for (const { place, bad, good, name } of e10Programs)
     for (const source of [bad, good]) {
       const { effects } = cases.problemOf(source, name);
-      assert.ok(bodyTargets(effects, entries).length > 0, place);
+      for (const target of bodyTargets(effects, entries))
+        compared.add(target.place);
       assert.deepEqual(strayTargets(effects, entries), [], place);
     }
+  // Every one of the six places is compared in some program.
+  assert.deepEqual([...compared].sort(),
+    ['clause', 'defer', 'function', 'handle', 'lambda', 'with']);
 });
 
 test('each place has a planted fault on both sides', () => {

@@ -6,11 +6,19 @@ import { shape } from './regression-r0-amin-support.mjs';
 
 // The sites whose target is the body's own row.
 const bodySites = ['AtCall', 'AtStage', 'AtApply', 'AtPipe', 'AtPerform',
-  'AtCallback', 'AtFail', 'AtDefer'];
+  'AtCallback', 'AtFail', 'AtDefer', 'InstallR', 'AtInstalledC'];
 const text = JSON.stringify;
 const encloses = (body, path) => text(body.root) === text(path.root)
   && body.steps.every((step, index) => text(step) === text(path.steps[index]));
 
+// Which of the six places a body's path belongs to: its last two names.
+const places = { '': 'function', 'With body': 'with',
+  'Handle body': 'handle', 'Lambda body': 'lambda',
+  'Defer value': 'defer', 'clauses body': 'clause' };
+const placeOf = path => places[path.steps.flatMap(step => step.Named ?? [])
+  .slice(-2).join(' ')];
+
+// One entry for each such obligation; a body that consumes nothing has none.
 export const bodyTargets = (effects, entries) => {
   const bodies = entries(effects.ambient);
   return effects.obligations.map(({ value, provenance }) =>
@@ -20,8 +28,8 @@ export const bodyTargets = (effects, entries) => {
     .map(({ value, at }) => {
       const around = bodies.filter(([body]) => encloses(body, at.path))
         .sort(([left], [right]) => right.steps.length - left.steps.length);
-      return { path: at.path, target: value.Consume[0].target,
-        recorded: around[0]?.[1] };
+      return { place: around[0] && placeOf(around[0][0]),
+        target: value.Consume[0].target, recorded: around[0]?.[1] };
     });
 };
 

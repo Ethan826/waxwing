@@ -1,12 +1,12 @@
 // Regression probes for the E10 check (docs/plans/
 // 2026-12-27-e10-body-rows.md), imported through
 // test/regression-probes.mjs; rows in scripts/regression-r0-e10.mjs. Each
-// takes one place's bad program (test/e10-programs.mjs) and runs it
+// takes one place's bad program (test/e10-probes.mjs) and runs it
 // through the compiler under test: the live checker must refuse it, or no
 // package of the grammar may pass for what generation records.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { e10Program } from './e10-programs.mjs';
+import { e10Program } from './e10-probes.mjs';
 import { packagesFrom } from './e10-packages.mjs';
 import { strayTargets } from './e10-ambient.mjs';
 import { fail, passed, toolkit } from './regression-r0-amin-support.mjs';
