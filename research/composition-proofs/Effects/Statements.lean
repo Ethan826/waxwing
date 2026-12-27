@@ -15,6 +15,8 @@ docs/plans/2026-12-12-effects-statements-records.md) adds records to
 the model, restates H5c, H5c-rec, H5-types and B1a, gives B3a and B3b
 settleTy's record-tail argument, and adds Records
 (eraseRec_agrees, N2) and Index (IDX0-3, CC, CH, over Model/Index).
+Emptying (approved 2026-12-27, docs/plans/2026-12-27-hprime-statements.md)
+adds HP4 and its two refuted variants, over Model/Emptying.
 -/
 import Effects.Statements.Marks
 import Effects.Statements.Rows
@@ -27,3 +29,4 @@ import Effects.Statements.Written
 import Effects.Statements.Built
 import Effects.Statements.Records
 import Effects.Statements.Index
+import Effects.Statements.Emptying
