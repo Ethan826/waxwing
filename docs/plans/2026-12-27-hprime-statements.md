@@ -16,11 +16,11 @@ Every argument here is reasoned unless it says otherwise.
 - No program was found that H′ wrongly accepts. That is a search result.
 - Under H′ the row variable ϱ appears in the signature only as R's tail, so
   replacing it by the empty row changes nothing else there. The same erased
-  code then has a closed handler type whose C is the closed fresh tail. This
-  would replace the unproved parametricity step P4 for H′ (HP1, HP4-HP7), once
-  HP9 joins the declarations.
+  code should then have a closed handler type whose C is the closed fresh
+  tail. This would replace the unproved parametricity step P4 for H′, but only
+  once HP9, G7 and the positional invariant (A1) are proved as well.
 - The static statements do not prove that cleanup never ends in a typed
-  failure. HP12 is conditional and names every gap.
+  failure. HP12 is conditional and lists the gaps found.
 - The earlier claim RC-reach is false as worded, and so are P6 and RC′ where
   they use it: it counts operations that an outer handler's own clauses
   perform during the run (k2f has that shape). HP10 gives corrected text.
@@ -68,8 +68,8 @@ Names in backticks exist in Effects/Model (read). New names are marked.
 Rows are completed (`ERow`): labels and a tail, closed or `rigid r`.
 
 D0. Settled obligations (revised, review 1). Every static statement is over
-settled obligations: `Obl` after `fillTy`/`fillRow`, so no hole is left and
-`OblOK` no longer depends on the filling. `cutObl ϱ` applies D4 to every type
+hole-free obligations: an `Obl` in which no type or row holds a hole, so
+`OblOK` does not depend on the filling. `cutObl ϱ` applies D4 to every type
 and row of a settled obligation. A declaration's obligations are taken
 together with its own written signature, cut at the same time.
 
@@ -97,10 +97,13 @@ D5. The use's type (revised, reviews 2 and 5). Let σ give every variable of f
 an image, with σ(ϱ) = ⟨X, t⟩ (labels X, tail t). Let μ be the use's mark
 openings (`openHandlers`): a top-level parameter's handled mark written M, or
 the result's written N, may become another mark. Let ⟨Y, u⟩ be what C's fresh
-tail is finally bound to; by default Y is empty and u closed.
-`keep` is the projection that generation applies to a copied label
+tail is finally bound to; by default Y is empty and u closed. Every row that σ
+or Y supplies is well keyed at every depth (`wkRow`), label arguments included,
+as the language requires of a concrete row. `keep` is the projection that
+generation applies to a copied label
 (Generate/Owned.purs `bareLabel`): the mark stays; the arguments go, except
-that a `Fail` label keeps its payload's head, which is its key.
+that a `Fail` label keeps enough of its payload for its key: a data payload's
+head, any other payload whole.
 The opened use's result is
 `handler e as (μ m) ⟨Ls++X, t⟩ (some ⟨keep Ls ++ Y, u⟩)`.
 With R's tail instead, C is `⟨keep Ls ++ X, t⟩`: X arrives through the tail's
@@ -108,12 +111,12 @@ binding and is not projected. Images of `as` and Ls are under σ.
 
 D6. Widening (revised, review 2). `Widen h h'` relates a written instance h =
 `handler e as m ⟨Ls,closed⟩ none` to h' =
-`handler e as m ⟨Ls++X,t⟩ (some ⟨keep Ls++Y,u⟩)`, for any well-keyed X, Y and
-any t, u. The left side's `none` reads as C = R (rule J). An opened use of a
-closed signature owns C = ⟨keep Ls, closed⟩ instead; the two readings agree at
-every site that reads C, since none reads C's arguments. On an arrow,
-widening acts on the final result only. Everywhere else the two sides are
-identical as terms, not only `TyEq`. It is a proof device, not a proposed
+`handler e as m ⟨Ls++X,t⟩ (some ⟨keep Ls++Y,u⟩)`, for any X, Y well keyed at
+every depth and any t, u. The left side's `none` reads as C = R (rule J). An
+opened use of a closed signature owns C = ⟨keep Ls, closed⟩ instead; the two
+readings agree at every site that reads C, since none reads C's arguments. On
+an arrow, widening acts on the final result only. Everywhere else the two sides
+are identical as terms, not only `TyEq`. It is a proof device, not a proposed
 language rule, and has no run-time code.
 
 D7. Clause rows. A literal has rows c_1..c_n and own mark m. Conditions
@@ -237,34 +240,32 @@ The converse is false: k2o's shape.
 
 ### HP7
 
-Merges. STATIC. Derived candidate for a literal typed in the declaration;
-otherwise conditional on HP9 (revised, review 7).
+E4 at every widening. STATIC. Derived candidate (revised twice).
 
-HP1 and HP5(c) hold for every ⟨Y,u⟩, not only the closed one. So when a value
-comes from a literal typed in the current declaration, any binding of the
-fresh tail by `if`, `let`, a parameter or a data field is covered. The other
-side of a merge keeps its own C, equal to this one by Definition 4.1(d).
+Let f meet H′ and let ℓ be a handler literal in f. Suppose that after emptying
+ϱ, ℓ's type is `TyEq` to f∅'s result, ℓ's clause rows are closed, and E4 (D7)
+holds for ℓ. Then E4 holds for ℓ at every type h' with `Widen` of f∅'s result
+to h', whatever ⟨Y,u⟩ is.
 
-A handler returned by another function g has its literal typed in g. HP4 on
-the caller's obligations says nothing about that literal. If g meets H′, its
-use is a widening of g∅'s (HP1), and the literal is covered by HP4 and HP5 for
-g. That step joins two declarations, so it belongs to HP9. If g does not meet
-H′, it needs HP8 as well.
+Rests on: HP5(c), and E4 being unchanged under `TyEq` (label order across
+keys, and R's marks under rule J). Separates: x1l. Its merge is as unsound as
+x1, because HP1 fails for mk, not because of the merge.
 
-This is meant to replace P9 on H′'s side; it does so only with HP9.
-Separates: x1l. Its merge is as unsound as x1, because HP1 fails for mk, not
-because of the merge.
+What it leaves to HP9: a literal whose clause row ends in another rigid
+variable (`handler Ask { ask() => k(()) }` with k : Unit -> Unit with ...e);
+the other side of an `if` or `let`; and every use in another declaration.
 
 ### HP8
 
 O-SUB, stated alone. STATIC. Unresolved; the first draft was false (revised,
 review 6).
 
-Let σ(ϱ) = ⟨X,t⟩, X well keyed, spliced after the labels. If all of a
+Let σ(ϱ) = ⟨X,t⟩, X well keyed at every depth (`wkRow`), spliced after the
+labels. If all of a
 declaration's settled obligations hold, they hold after σ, provided that every
 site whose reading ignores the source's tail comes with its companion:
   (i) each installed-C consumption (and `Framed`) with its own InstallR
-      consumption, where R ends in rigid ϱ whenever C does and count_κ(C) =
+      consumption; and whenever C ends in rigid ϱ, R does too and count_κ(C) =
       count_κ(R) for every κ;
   (ii) each `atDefer` and `atDeferredRow` consumption with `DeferOK` on the
       same source row, which refuses a rigid tail there.
@@ -273,11 +274,15 @@ Without (i) it is false: C = ⟨[],ϱ⟩, R = ⟨[],closed⟩, m = f = M, ρ =
 ⟨[Log M],ϱ⟩. The installed-C site reads no tail, so this passes. With X =
 [Log N] the pair becomes M ⊑ N and fails. Without (ii) it is false: an
 `atDefer` consumption of ⟨[],ϱ⟩ into ⟨[],closed⟩ passes, and fails after X =
-[Log N]. Whether (i) and (ii) are enough is open. Real packages record these
+[Log N]. With X well keyed at the top only it is false as
+well: X = [Get(Unit -> Unit with Fail(a))] holds a keyless label inside, and a
+type holding it is not `TyEq` to itself. Whether (i) and (ii) are enough is
+open. Real packages record these
 companions (Strategy/Effects/RecordCompanions.purs); that they always do is
 not shown here.
 
-H′ itself does not need HP8 for its own variable. Uses outside H′ do, in
+H′ does not need HP8 for ϱ itself. It does need substitution for a function's
+other variables, at its uses in other declarations (HP9). Uses outside H′ do, in
 either rule. Nearest stronger, false: the same with 3.4's rule (`E2RowGe`).
 
 ### HP9
@@ -286,9 +291,11 @@ Whole-program reduction. STATIC, unresolved: it needs a declarative typing
 judgment for source programs, which the Lean model lacks (it has recorded
 obligations only).
 
-Let B be the judgment where C's tail is always R's tail, and BW be B plus
-widening at a function's use. If P is accepted under H′, then P, with ϱ
-emptied in every H′ signature, is derivable in BW.
+Let B be the judgment where a returned handler's C always has R's tail, and
+where, as today, a handler type annotated on a lambda parameter has a C whose
+tail is its own. Let BW be B plus widening at a function's use. If P is
+accepted under H′, then P, with ϱ emptied in every H′ signature, is derivable
+in BW.
 
 What a proof must supply (revised, review 7):
 - in each declaration, the derivation after emptying its own ϱ (HP4);
@@ -297,10 +304,18 @@ What a proof must supply (revised, review 7):
   applications and recursive uses alike;
 - at each use of a function that does not, the unchanged instance, with HP8
   wherever its own literal's conditions are needed at the use;
-- merges of handlers from different declarations (HP7).
+- stability of E4 under a function's other type and row variables: for
+  `g(): Handler(Box(a) with Get(a) + ...s)` used at a = Int, something must
+  carry E4 from `Get(a)` to `Get(Int)`;
+- merges of a returned handler with a literal or with a handler from another
+  declaration, and its arrival at an annotated parameter, whose C has a tail
+  of its own.
 
 All signatures change at once, so no induction over calls is expected; that
-is an argument, not a result. Separates: aroundBoth and k2f are refused in B
+is an argument, not a result. Without the annotation's own
+tail the claim is false: k2f's handler passed through
+`fn(h: Handler(nofail Ask with Log + ...e)) => with h {...}` would be refused
+in BW. Separates: aroundBoth and k2f are refused in B
 with their written signatures; the claim is about the emptied ones. Caution:
 BACKLOG FX034 (recorded) says the live checker cannot install a handler with a
 closed clause row, so the twin of k2f may not compile today. HP9 is about the
@@ -313,8 +328,9 @@ Reach, corrected. ABOUT RUNS. Unresolved (revised, review 8).
 An activation is one run of one clause. The operations that belong to it are
 defined by cause, not by time. They are the operations performed by its own
 body, by every function it calls, and by every deferred expression registered
-in either, and, for each operation that goes to a frame the activation itself
-installed, the operations that belong to that inner activation. When an
+in either. For each such operation that goes to a frame installed by any of
+these, or by an inner activation that belongs, the operations of the
+activation it starts belong too. When an
 operation goes to a frame of the activation's starting context, it belongs;
 the activation it starts there, and everything below that, does not.
 
@@ -358,7 +374,8 @@ Gaps, all of them:
 G1. HP9 needs a source judgment and a proof.
 G2. Abort safety of B is unproved ([FX008-5], A1). The fallback has
     this same gap. It is not a cost of H′.
-G3. Abort safety of BW over B: widening at merges. This is all H′ adds.
+G3. Abort safety of BW over B: widening at uses and merges, and where it
+    meets an annotation's own tail. This is all H′ adds.
 G4. HP8 for uses outside H′. Again, not a cost of H′.
 G5. The live compiler against the recorded obligations (U6, U7).
     Definition 4.2 at c into C is not what the live code checks.
@@ -478,7 +495,7 @@ measurements.
 | 2 | HP5, HP6 | 100-250 | Appending labels keeps ranks. |
 | 3 | HP2, HP3 | 100-200 | The exact edge difference. |
 | 4 | HP1, HP7 | 150-300 | Needs new `Sig`, `occR`, `cut`, `Widen`. |
-| 5 | HP8 | 200-400 | Optional. Not needed for H′; useful to the whole judgment. |
+| 5 | HP8 | 200-400 | Optional. HP1-HP7 do not use it; HP9 needs it or something like it. |
 
 Steps 1-4 total roughly 500-1,050 lines. The roadmap's figure for T5 is
 1.2-2.5M tokens if a static statement holds. I have no better basis for a token
@@ -518,7 +535,7 @@ Placed.lean). So the four programs that wait on H′ would still wait. The words
   lines more.
 
 **The author is asked to decide:**
-1. Whether to approve HP1-HP7 as the static statements, HP7 with its condition.
+1. Whether to approve HP1-HP7 as the static statements.
 2. Whether to prove them now, before the judgment of HP9 exists. They are the
    smallest test of the idea: if HP4 fails, the approach is dead.
 3. Replace RC-reach's text with HP10.
@@ -538,7 +555,7 @@ annotation probe gives an unsound acceptance.
 | C's fresh tail may be bound to any row, not only closed | Covers merges in one statement | HP7 splits by case |
 | RC-reach corrected, not kept | k2f contradicts the wording | None if the old text meant this |
 | HP9 labeled unresolved, though static | The Lean model has no source typing | A label changes |
-| HP8 kept apart from H′ | H′ does not use it | One dependency added back |
+| HP8 kept apart from HP1-HP7 | They do not use it; HP9 does | One dependency added back |
 | "Inert" defined but not used in HP1-HP8 | It needs a run-time model | None for the static part |
 | The weaker hypothesis noted, not proposed | H′ stays the live rule | Some safe programs stay refused |
 | `Fail` handling follows the Lean model, difference named | Reuse of `Framed` | One extra lemma for the live edges |
@@ -553,7 +570,7 @@ annotation probe gives an unsound acceptance.
   2019.
 - **Repository:** I read the ranges you listed, except that I saw only
   declaration names in most Lean files. HP4's reliance on `typeHead` ignoring
-  effect tails is unchecked.
+  effect tails was checked afterwards by the coordinator (above).
 - **Labels:** program verdicts are recorded ones. Every argument for HP1-HP12
   is reasoned.
 
@@ -564,3 +581,11 @@ program that H′ wrongly accepts was found. All ten are answered above, each
 marked "revised, review n" or in D0. The main effects: HP8 is now unresolved,
 HP7 is conditional across declarations, HP12 is about runs, and the claim that
 HP1-HP7 would let the validator stop forcing is withdrawn.
+
+Claude (Opus), of eda94c19 (2026-12-27): "approve after fixes", ten findings,
+six major. HP2-HP6 stood. All ten are fixed: rows supplied by a use must be
+well keyed at every depth (HP1, HP8); HP7 now has a formal conclusion for one
+literal; HP9 lists substitution of a function's other variables and the tails
+of annotated parameters; HP10 covers frames installed by called functions; the
+summary no longer claims more than HP1-HP7 give. The last fixes were not
+reviewed again.
