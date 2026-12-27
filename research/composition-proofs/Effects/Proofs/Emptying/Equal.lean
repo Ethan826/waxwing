@@ -62,7 +62,8 @@ private theorem keeps_data {t : Nat} {as : List Ty} {rs : List ERow}
     p2_map (fun x hx _ hxy => ⟨ra_cut (hr x hx) hxy.1, rm_cut hxy.2⟩) h3⟩
 
 /-- The cut keeps E1 at a handler type, from its parts. The clause rows
-are compared by marks alone, so nothing is asked of them. -/
+are compared by keys, marks and tails, never by label arguments, so
+nothing is asked of their argument types. -/
 private theorem keeps_handler {e : ERef} {as : List Ty} {mk : Term}
     {inf : ERow} {cl : Option ERow} (ha : ∀ p ∈ as, Keeps ϱ p)
     (hi : ∀ a ∈ inf.labels, ∀ p ∈ a.args, Keeps ϱ p) :

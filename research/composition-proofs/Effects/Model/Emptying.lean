@@ -16,8 +16,9 @@ def cutTail (ϱ : Nat) : HTail → HTail
   | .rigid r => if r = ϱ then .closed else .rigid r
   | .hole h => .hole h
 
-/-- D4 on a type: `cutTail` at every effect tail, at any depth. Labels,
-marks, type variables and record tails stay. -/
+/-- D4 on a type: `cutTail` at every effect tail, at any depth,
+label arguments included. No label is added or removed; marks, type
+variables and record tails stay. -/
 def cutTy (ϱ : Nat) : HTy → HTy :=
   mapTy .var (fun ls t => ⟨ls, cutTail ϱ t⟩) id
 /-- D4 on a row. -/

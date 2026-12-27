@@ -190,7 +190,8 @@ it is false: k2f has a nofail handled label and needs (e) dropped.
 
 ### HP4
 
-The empty instance. STATIC. Derived candidate. THE KEY STATEMENT.
+The empty instance. STATIC. Proved in Lean (`Effects.HP4_holds`).
+THE KEY STATEMENT.
 For every ϱ and every list of settled obligations os (D0): if every o in
 os is `OblOK`, then every `cutObl ϱ o` is `OblOK`.
 
@@ -205,7 +206,8 @@ Case check:
 - handlerLit: `aborts` can only become false.
 - install: a cut C tail drops its two conditions.
 - defer, entry, failConcrete: unchanged or easier.
-Rests on: `typeHead` never reads an effect tail (to be checked in Lean).
+Rests on: `typeHead` never reads an effect tail (proved:
+`Effects.Empty.keyW_cut`).
 Uses only one-variable, label-free substitution. It is much weaker than
 O-SUB (HP8).
 Separates: replace "closed" by a row with one label and HP4 is false
@@ -477,7 +479,8 @@ E_INTERNAL, which hides the Ls channel from tests.
 - HP4's reliance on `typeHead` was read in the model: it returns nothing for
   an arrow or a handler and reads no effect row (Effects/Model/Types.lean:
   131-142). `E2Row`, `Framed`, `HandlerLitOK`, `DeferOK` and `EntryOK` were
-  read against the case list of HP4. This is reading, not a proof.
+  read against the case list of HP4. That was reading, not a proof;
+  `Effects.HP4_holds` now proves HP4.
 - Part 4, item 11 was run. A handler reaches an annotated lambda parameter
   from a literal, a `let`, an `if`, a function under test, `id`, a data
   value, a parameter or a second annotation. Of 648 combinations of source,
