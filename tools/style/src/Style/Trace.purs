@@ -9,17 +9,24 @@
 module Style.Trace (Facts, Imported, InstanceFact, Use, facts) where
 
 import Prelude
-import Data.Array as Array
 import Data.Foldable (foldMap, intercalate)
 import Data.Maybe (maybe)
 import Data.Tuple (Tuple(..))
 import PureScript.CST (RecoveredParserResult(..), parseModule)
 import PureScript.CST.Traversal
   ( defaultMonoidalVisitor
-  , foldMapDecl
   , foldMapType
   )
 import PureScript.CST.Types as CST
+import Style.Labels
+  ( declarationName
+  , delimitedItems
+  , identText
+  , labelUses
+  , moduleText
+  , separatedItems
+  , wrappedItems
+  )
 
 type Use = { declaration ∷ String, form ∷ String }
 
@@ -72,24 +79,6 @@ moduleFacts
 traceLabel ∷ String
 traceLabel = "trace"
 
-moduleText ∷ CST.Name CST.ModuleName → String
-moduleText (CST.Name { name: CST.ModuleName text }) = text
-
-separatedItems ∷ ∀ a. CST.Separated a → Array a
-separatedItems (CST.Separated items) = Array.cons items.head
-  (map itemOf items.tail)
-  where
-  itemOf (Tuple _ item) = item
-
-wrappedItems ∷ ∀ a. CST.Wrapped (CST.Separated a) → Array a
-wrappedItems (CST.Wrapped wrapped) = separatedItems wrapped.value
-
-delimitedItems ∷ ∀ a. CST.Delimited a → Array a
-delimitedItems (CST.Wrapped wrapped) = maybe [] separatedItems wrapped.value
-
-identText ∷ CST.Name CST.Ident → String
-identText (CST.Name { name: CST.Ident text }) = text
-
 properText ∷ CST.Name CST.Proper → String
 properText (CST.Name { name: CST.Proper text }) = text
 
@@ -136,49 +125,11 @@ imported (CST.ImportDecl declaration) =
   hidingOf (Tuple keyword _) = maybe false (const true) keyword
   listed (Tuple _ list) = foldMap importName (wrappedItems list)
 
-declarationName ∷ CST.Declaration Void → String
-declarationName = case _ of
-  CST.DeclValue fields → identText fields.name
-  CST.DeclInstanceChain _ → "instance"
-  _ → ""
-
 declarationUses ∷ CST.Declaration Void → Array Use
-declarationUses declaration = map located (foldMapDecl visitor declaration)
+declarationUses declaration = map located
+  (labelUses (eq traceLabel) declaration)
   where
-  visitor = defaultMonoidalVisitor
-    { onExpr = expressionForms, onBinder = binderForms }
-  located form = { declaration: declarationName declaration, form }
-
-expressionForms ∷ CST.Expr Void → Array String
-expressionForms = case _ of
-  CST.ExprRecordAccessor accessor →
-    formIf "accessor" (Array.any isTraceLabel (separatedItems accessor.path))
-  CST.ExprRecordUpdate _ updates → foldMap updateForms (wrappedItems updates)
-  CST.ExprRecord fields → foldMap (labeledForms "field") (delimitedItems fields)
-  _ → []
-
-binderForms ∷ CST.Binder Void → Array String
-binderForms = case _ of
-  CST.BinderRecord fields → foldMap (labeledForms "binder")
-    (delimitedItems fields)
-  _ → []
-
-updateForms ∷ CST.RecordUpdate Void → Array String
-updateForms = case _ of
-  CST.RecordUpdateLeaf label _ _ → formIf "update" (isTraceLabel label)
-  CST.RecordUpdateBranch label nested → formIf "update" (isTraceLabel label)
-    <> foldMap updateForms (wrappedItems nested)
-
-labeledForms ∷ ∀ a. String → CST.RecordLabeled a → Array String
-labeledForms form = case _ of
-  CST.RecordPun name → formIf form (identText name == traceLabel)
-  CST.RecordField label _ _ → formIf form (isTraceLabel label)
-
-formIf ∷ String → Boolean → Array String
-formIf form found = if found then [ form ] else []
-
-isTraceLabel ∷ CST.Name CST.Label → Boolean
-isTraceLabel (CST.Name { name: CST.Label text }) = text == traceLabel
+  located use = { declaration: declarationName declaration, form: use.form }
 
 declarationInstances ∷ CST.Declaration Void → Array InstanceFact
 declarationInstances = case _ of
