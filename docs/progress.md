@@ -1,5 +1,33 @@
 # Bootstrap evidence and current checkpoint
 
+## What is judged is what is built: H5e and H5f (2026-12-27)
+
+Checked commit: 348a0a93 (branch h5-links). Verify run 52001141598 and Lean
+run 52001141588, both successful on the first attempt: 3,774 and 255 tests,
+none skipped, 561 of 561 regression proofs (five new, `r0-links-*`), the three
+proof gates (106, 640 and 11 theorems) and W3 on the whole corpus.
+
+- On the corpus, lowering gives the same Go when effect rows and marks are
+  blanked, when holes are settled first, and when `build`'s declarations are
+  put in place of today's. The recorded types equal the written ones, and
+  every image reads back as itself. Counts and limits:
+  docs/plans/2026-12-26-h5e-h5f-links.md. These are checks, not proofs; J2 and
+  J-sound stay open.
+- Finding: lowering does read one fact of a function's effect rows, whether
+  the function is generic, so H5e (1) in the round-2 specification was false.
+  It has a dated correction. BACKLOG FX038 proposes removing the read; it is
+  not approved or started.
+- Pins: two theorems added to effects-theorems.txt, effects-axioms.out and
+  Axioms.lean (`Effects.Links.eraseM_agrees`, no axioms; `settleRT_agrees`,
+  propext), and one line of the timing inventory follows `result` in
+  test/go-batch.mjs, still 60 s. The author approved these (2026-12-27).
+- Reviews: Codex twice, of 6831e1b4 ("do not land") and of e72d5a13 ("land
+  after fixes"). All findings are fixed or stated as limits. The last fixes
+  were not reviewed again, which the author accepted.
+- The verify run on e72d5a13 (51993702728) had failed: two planted faults were
+  not proved. One did not compile, and the other's program could not show it.
+- src/ is unchanged. `npm run perf` not run.
+
 ## W3's comment names its gate (2026-12-26)
 
 Checked commit: 04c1108c (branch w3-comment). Verify run 51986676616 and Lean
