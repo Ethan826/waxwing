@@ -7,11 +7,12 @@
 // never its text.
 //
 // Rule. Under src, the record labels `current` (the live checker's row) and
-// `ambient` (generation's) are written, in an update or a literal, only by
-// the declarations below, in exactly the counts listed. Within
-// Features.Check.Generate, the same holds for each use of
-// Generate.Ambient's `enter` and Obligation's `ambientAt`, which record a
-// body's row. A listed entry that no longer matches is a finding too.
+// `ambient` (generation's) are written, in an update or a literal, only by the
+// declarations below, in exactly the counts listed. Within
+// Features.Check.Generate and under it, the same holds for each use of
+// Generate.Ambient's `enter`, Obligation's `ambientAt` and Out's constructor
+// `AmbientAt`, which record a body's row. A listed entry that no longer
+// matches is a finding too.
 //
 // Limits (reasoned). The gate keys on names: a row passed under another
 // label, a renamed `enter` or a whole environment built elsewhere is not
@@ -20,7 +21,7 @@
 // planted faults of scripts/regression-r0-e10.mjs do. A module that does
 // not parse is a finding.
 export const watched = { labels: ['current', 'ambient'],
-  names: ['enter', 'ambientAt'] };
+  names: ['enter', 'ambientAt', 'AmbientAt'] };
 // Falls only with the owner's approval.
 export const rowFloor = 460;
 
@@ -52,7 +53,8 @@ export const rowWriters = [
   [`${generate}.Control`, 'lambda', 'enter', 'name', 1],
   [`${generate}.Block`, 'deferredItem', 'enter', 'name', 1],
   [`${generate}.HandlerClause`, 'handlerClause', 'enter', 'name', 1],
-  // `enter` itself.
+  // `enter` itself, and the item it and the function body write.
+  [`${generate}.Obligation`, 'ambientAt', 'AmbientAt', 'name', 1],
   [`${generate}.Ambient`, 'enter', 'ambient', 'update', 1],
   [`${generate}.Ambient`, 'enter', 'ambientAt', 'name', 1],
   // The recorded table of ambient rows, empty and as items are added.
@@ -63,7 +65,8 @@ export const rowWriters = [
   [`${check}.Strategy.Effects.Sites`, 'installCheck', 'ambient', 'field', 1]
 ];
 
-const inGeneration = name => name.startsWith(`${generate}.`);
+const inGeneration = name =>
+  name === generate || name.startsWith(`${generate}.`);
 const keyOf = (module, declaration, subject, form) =>
   `${module} ${declaration} \`${subject}\` (${form})`;
 

@@ -20,6 +20,7 @@ const findings = (edits, floor) =>
 const appended = (file, text) => ({ [file]: `${sources[file]}\n${text}\n` });
 const live = 'src/Features/Check/Match.purs';
 const generated = 'src/Features/Check/Generate/Pattern.purs';
+const root = 'src/Features/Check/Generate.purs';
 const oneFinding = (edits, pattern) => {
   const found = findings(edits);
   assert.equal(found.length, 1, JSON.stringify(found));
@@ -46,9 +47,15 @@ test('a new writer of the recorded row fails, in each form', () => {
     ['seventh context row = context { ambient = row }', 'ambient'],
     ['seventh path row = enter path row', 'enter'],
     ['seventh path row = Ambient.enter path row', 'enter'],
-    ['seventh path row = ambientAt path row', 'ambientAt']])
+    ['seventh path row = ambientAt path row', 'ambientAt'],
+    ['seventh path row = effected [ AmbientAt path row ]', 'AmbientAt']])
     oneFinding(appended(generated, writer), new RegExp(
       `Pattern seventh \`${subject}\` .* 1 times, allowed 0`));
+});
+
+test('the root module of generation is watched too', () => {
+  oneFinding(appended(root, 'seventh path row = enter path row'),
+    /Check\.Generate seventh `enter` .* 1 times, allowed 0/);
 });
 
 test('a second writer in a listed declaration, or a lost one, fails', () => {

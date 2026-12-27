@@ -2,7 +2,9 @@
 // 2026-12-27-e10-body-rows.md), spread into allRows; probes in
 // test/regression-r0-e10.mjs. Each gives one place's body another row,
 // first in the live checker, then in what generation records. The live
-// checker's `defer` has a row already, fx-defer-unified.
+// checker's deferred expression has its row in scripts/regression-fx.mjs,
+// fx-defer-unified; `defer-consumes` breaks its link to the outer row.
+// `recorded-table` records a wrong row in the table alone.
 const check = 'src/Features/Check';
 const generate = `${check}/Generate`;
 const row = (side, place, message, edits) => {
@@ -46,8 +48,9 @@ const liveRows = [
   // The body runs in the row around the lambda, not in its arrow's.
   live('lambda', edit(`${check}/Lambda.purs`,
     '        , current = row\n', '        , current = env.current\n')),
-  // The deferred row is consumed into itself, not the enclosing row.
-  live('defer',
+  // The deferred row is consumed into itself, not the enclosing row. The
+  // body's own row is fx-defer-unified's.
+  live('defer-consumes',
     edit(`${check}/Defer.purs`, '    , target: env.current\n',
       '    , target: row\n'),
     edit(`${check}/Defer.purs`, '            , current: env.current\n',
@@ -106,4 +109,10 @@ const recordedRows = [
       + '    (ownRow (Clauses site.clause) site.handler))\n'))
 ];
 
-export const r0E10Rows = [...liveRows, ...recordedRows];
+const tableRow = row('recorded', 'table',
+  /the recorded row is not the one its body consumes into/,
+  [edit(`${generate}/Ambient.purs`,
+    'context { ambient = row } <$ ambientAt path row\n',
+    'context { ambient = row }\n  <$ ambientAt path context.ambient\n')]);
+
+export const r0E10Rows = [...liveRows, ...recordedRows, tableRow];

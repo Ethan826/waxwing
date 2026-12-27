@@ -21,8 +21,8 @@ import Data.Tuple (Tuple(..))
 import PureScript.CST.Traversal (defaultMonoidalVisitor, foldMapDecl)
 import PureScript.CST.Types as CST
 
--- `form` is "accessor", "update", "field" (a literal's field or pun) or
--- "binder" (a record pattern's).
+-- `form` is "accessor" (once per path that names the label), "update", "field"
+-- (a literal's field or pun) or "binder" (a record pattern's).
 type LabelUse = { label ∷ String, form ∷ String }
 
 -- Every use of a label that `wanted` accepts.
@@ -32,13 +32,16 @@ labelUses wanted = Array.filter (wanted <<< _.label) <<< foldMapDecl visitor
   visitor = defaultMonoidalVisitor
     { onExpr = expressionUses, onBinder = binderUses }
 
--- Every use of an identifier that `wanted` accepts, however qualified.
+-- Every use, in an expression, of an identifier or a constructor that
+-- `wanted` accepts, however qualified.
 identUses ∷ (String → Boolean) → CST.Declaration Void → Array String
 identUses wanted = foldMapDecl visitor
   where
   visitor = defaultMonoidalVisitor { onExpr = identifiers }
   identifiers = case _ of
     CST.ExprIdent (CST.QualifiedName { name: CST.Ident text }) →
+      Array.filter wanted [ text ]
+    CST.ExprConstructor (CST.QualifiedName { name: CST.Proper text }) →
       Array.filter wanted [ text ]
     _ → []
 
@@ -69,7 +72,7 @@ delimitedItems (CST.Wrapped wrapped) = maybe [] separatedItems wrapped.value
 expressionUses ∷ CST.Expr Void → Array LabelUse
 expressionUses = case _ of
   CST.ExprRecordAccessor accessor →
-    map (used "accessor") (separatedItems accessor.path)
+    Array.nub (map (used "accessor") (separatedItems accessor.path))
   CST.ExprRecordUpdate _ updates → foldMap updateUses (wrappedItems updates)
   CST.ExprRecord fields → map (labeledUse "field") (delimitedItems fields)
   _ → []

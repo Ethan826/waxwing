@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { e10Program } from './e10-programs.mjs';
 import { packagesFrom } from './e10-packages.mjs';
+import { strayTargets } from './e10-ambient.mjs';
 import { fail, passed, toolkit } from './regression-r0-amin-support.mjs';
 
 const live = place => async context => {
@@ -16,8 +17,9 @@ const live = place => async context => {
   const result = compile(e10Program(place).bad);
   if (result.constructor.name === 'Right')
     fail(`${place}: accepted a body its row refuses`);
-  if (result.value0.problem.constructor.name === 'Internal')
-    fail(`${place}: an internal error, not a refusal`);
+  const { load } = await toolkit(context);
+  const { code } = (await load('Format.Diagnostic')).wire(result.value0);
+  if (code !== 'E_EFFECT') fail(`${place}: refused with ${code}`);
   passed(context);
 };
 
@@ -38,7 +40,14 @@ const probesFor = (side, probe, programs) => Object.fromEntries(
     [`r0-e10-${side}-${place}`, probe(program)]));
 
 export const r0E10Probes = {
-  ...probesFor('live', live, { ...places, defer: 'defer' }),
+  ...probesFor('live', live, { ...places, 'defer-consumes': 'defer' }),
   ...probesFor('recorded', recorded,
-    { ...places, defer: 'deferred failure' })
+    { ...places, defer: 'deferred failure' }),
+  'r0-e10-recorded-table': async context => {
+    const { fieldsOf, entries } = await toolkit(context);
+    const { bad, name } = e10Program('lambda');
+    if (strayTargets(fieldsOf(bad, name).effects, entries).length > 0)
+      fail('the recorded row is not the one its body consumes into');
+    passed(context);
+  }
 };

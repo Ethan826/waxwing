@@ -49,6 +49,12 @@ test('a planted trace reader in an inference module fails', () => {
     fails(appended(unify, reader), unifyUses);
 });
 
+test('an accessor path that names the label twice is one use', () => {
+  const uses = 'module M where\n\npeek state = state.trace.trace\n';
+  assert.deepEqual(facts(uses).uses,
+    [{ declaration: 'peek', form: 'accessor' }]);
+});
+
 test('an extra or a missing use in an allowlisted declaration fails', () => {
   fails(replaced(apply, '  { trace = recordPiped argument row state.trace }',
     '  { trace = recordPiped argument row (const state.trace state.trace) }'),
