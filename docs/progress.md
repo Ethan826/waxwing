@@ -1,5 +1,31 @@
 # Bootstrap evidence and current checkpoint
 
+## A body performs only what its signature allows: E10 (2026-12-27)
+
+Checked commit: 47fecf87 (branch e10-check). Verify run 52141006058 and Lean
+run 52141006066, both successful on the first attempt: 3,806 and 255 tests,
+none skipped, 574 of 574 regression proofs (thirteen new, `r0-e10-*`), the
+three proof gates (106, 640 and 11 theorems) and W3 on the whole corpus.
+
+- Charter R10's bounded check. The checker writes the row a body is checked in
+  at six places. At each, on the live side and in what generation records, a
+  program that must be refused is refused, a near miss is accepted, and a
+  planted fault lets the bad program through. No hole was found in the
+  compiler. Design, results and limits: docs/plans/2026-12-27-e10-body-rows.md.
+  This is a check on eleven pairs of programs, not a proof; U5 stays open.
+- A new structure gate, scripts/structure-rows.mjs, fails if a body's row is
+  written at any other place.
+- Finding: the validator never compares the recorded table of body rows with
+  the rows the obligations name. test/e10-ambient.mjs compares them on these
+  programs only.
+- Reviews: Codex, of e2b2e6f0, and a Claude re-check, of e7434caf, both "land
+  after fixes". All findings are fixed or stated as limits. The last fixes
+  were not reviewed again.
+- The verify run on e7434caf (52139664480) had failed: the probe file was named
+  `*programs.mjs`, so its programs joined the pinned R0 corpus. It was renamed;
+  the pin is unchanged. The run's other parts were canceled.
+- No pin moved and src/ is unchanged. `npm run perf` not run.
+
 ## What is judged is what is built: H5e and H5f (2026-12-27)
 
 Checked commit: 348a0a93 (branch h5-links). Verify run 52001141598 and Lean
