@@ -157,9 +157,9 @@ def PG2 : Prop :=
       (∀ n ∈ P.rigidTy, (through σ θ).ty n = θ.ty n) ∧
       ∀ r ∈ P.rigidRow, (through σ θ).row r = θ.row r
 
-/-- PG3, the headline: an accepted problem is valid. For every choice of
-the rigid variables that satisfies `D`, at every injective extension of
-the bases, some finite choice of the flexible ones satisfies `B`. -/
+/-- PG3: an accepted problem is valid. For every finite choice of the
+rigid variables that satisfies `D`, at every injective extension of the
+bases, some finite choice of the flexible ones satisfies `B`. -/
 def PG3 : Prop :=
   ∀ (o : Orders Label B) (P : SigProblemA Label B) (σ : SubstA Label B),
     RigidD P → G0Accepts o P σ → ValidOpenA P
@@ -232,6 +232,31 @@ def PG5 : Prop :=
     ∀ θ : AssignA Label B, SatA θ D →
       ∃ g, evalA (through σ θ) t = some g ∧ JHolds T kind g
 
+/-- PG6, the headline: one choice for everything. PG3 with requirements:
+the same finite choice of the flexible variables satisfies `B` and gives
+every accepted, defined requirement a type of which the ground rule
+holds, at every injective extension of the bases. `T₁` and `kind₁` are
+the declared types and base kinds at the extension; they agree with `T`
+and `kind` on what the problem can name. -/
+def PG6 : Prop :=
+  ∀ (T : Table Label B) (kind : B → BaseKind) (o : Orders Label B)
+    (P : SigProblemA Label B) (asks : List (TExprA Label B))
+    (σ : SubstA Label B), RigidD P → G0Accepts o P σ →
+    (∀ t ∈ asks, AskAccepted T kind o P.D σ t ∧
+      DefinedA P.D (canonA o (substTA σ t))) →
+    ∀ (B₁ : Type) (i : B → B₁), Function.Injective i →
+    ∀ (T₁ : Table Label B₁) (kind₁ : B₁ → BaseKind),
+      (∀ t, (T₁ t).isSome = (T t).isSome ∧ (Holder T₁ t ↔ Holder T t)) →
+      (∀ b, kind₁ (i b) = kind b) →
+    ∀ θR : AssignA Label B₁, (∀ n ∈ P.rigidTy, FinGA (θR.ty n)) →
+      (∀ r ∈ P.rigidRow, FinGA (.record (θR.row r))) →
+      SatA θR (P.mapBase i).D →
+      ∃ θF, FinAssignA θF ∧
+        SatA (combineA (P.mapBase i) θR θF) (P.mapBase i).B ∧
+        ∀ t ∈ asks, ∃ g,
+          evalA (combineA (P.mapBase i) θR θF) (t.mapBase i) = some g ∧
+          JHolds T₁ kind₁ g
+
 /-! ## False neighbors, refuted in G0Examples.lean -/
 
 /-- PG5 without its definedness condition. -/
@@ -254,7 +279,7 @@ def PG3Undefined : Prop :=
       canonA o (substTA σ t) = canonA o (substTA σ u)) → ValidOpenA P
 
 /-- PG3's converse: every valid problem has an accepted candidate. So a
-refusal by G0 never shows that a problem is invalid. -/
+refusal by G0 does not by itself show that a problem is invalid. -/
 def PG3Converse : Prop :=
   ∀ (o : Orders Label B) (P : SigProblemA Label B),
     RigidD P → ValidOpenA P → ∃ σ, G0Accepts o P σ

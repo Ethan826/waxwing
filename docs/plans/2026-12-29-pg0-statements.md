@@ -3,7 +3,7 @@
 Status: draft for the author's approval (BACKLOG PG001, Part A, approved
 2026-12-29 with a cap of 200k tokens). Statements only. Nothing here is
 proved except the refutations in section 4. Approval would authorize
-investigating and proving PG1-PG5, nothing more.
+investigating and proving PG1-PG6, nothing more.
 
 Lean: research/composition-proofs/Composition/App/G0Statements.lean
 (definitions and propositions) and G0Examples.lean (refutations and
@@ -35,16 +35,18 @@ All are derived (to be proved here) and not started.
 | Id | Claim | Separated from its neighbor by |
 | --- | --- | --- |
 | PG1 | A type the check calls defined has a value whenever `D` holds. | Its converse is false: with `D` = `r` disjoint from itself, `{...r, ...r}` has a value and the check refuses it (argued). |
-| PG2 | If the check accepts a candidate, then for every choice of the variables it left open that satisfies `D`, giving each bound variable its image's value satisfies every atom of `B`, and no rigid variable moves. | `PG3AnyKeys`, below. |
-| PG3 | The headline. If the check accepts a candidate, the problem is valid: for every choice of the rigid variables satisfying `D`, at every injective extension of the base types, some finite choice of the flexible ones satisfies `B`. | `PG3AnyKeys`, `PG3Undefined`, `PG3Converse`, below. |
-| PG4 | If every image is defined, the assignment of PG2 satisfies every binding equation. | `PG4Bare`, below. |
+| PG2 | If the check accepts a candidate, then for every choice of the variables it left open that satisfies `D`, giving each bound variable its image's value satisfies every atom of `B`, and no rigid variable moves. A variable whose image has no value keeps the value chosen for it; the check has then seen no atom that uses it. | `PG3AnyKeys`, below. |
+| PG3 | If the check accepts a candidate, the problem is valid: for every finite choice of the rigid variables satisfying `D`, at every injective extension of the base types, some finite choice of the flexible ones satisfies `B`. | `PG3AnyKeys`, `PG3Undefined`, `PG3Converse`, below. |
+| PG4 | If the candidate is generic (binds flexible variables only, and no image mentions a bound variable) and every image is defined, then whenever `D` holds the assignment of PG2 satisfies every binding equation. | `PG4Bare`, below; and `x := x -> x`, defined and not generic (reviewer, checked in Lean). |
 | PG5 | If the check accepts a requirement on a type that is defined under the candidate, the type has a value and the ground rule holds of that value. With S6 (proved), all three readings of the requirement follow. | `PG5Bare`, below. |
+| PG6 | The headline: PG3 and PG5 with one choice for both. If the check accepts the candidate and every requirement's type is defined under it, a single finite choice of the flexible variables satisfies `B` and every requirement, at every injective extension of the base types. | PG3 and PG5 side by side, which give two choices that need not agree. Added after the review and not reviewed. |
 
 Proof plan, not a promise. PG2 needs PG1, S9 (reordering a record changes
 nothing, proved) and a version of S3 (the substitution lemma, proved from
 the binding equations) that starts from the substituted term's value
 instead. PG3 follows from PG2 by giving open flexible variables a finite
-default. That checking a proposed unifier by substituting and comparing is
+default, and PG6 repeats that with PG5's argument at the extended bases.
+That checking a proposed unifier by substituting and comparing is
 sound for ordinary terms is textbook unification theory; what has to be
 proved here is the part about partial records and `D`. No new literature
 search was made for this draft.
@@ -74,7 +76,7 @@ them; a proof round would name them, which moves its pins.
 | --- | --- |
 | `PG3AnyKeys`: the candidate may bind rigid variables | `x = Int` with `x` rigid, `x := Int` |
 | `PG3Undefined`: compare the two sides, do not ask that they are defined | `{a: Int, a: Int} = {a: Int, a: Int}` |
-| `PG3Converse`: every valid problem has an accepted candidate | `{...r} = {}` where `D` makes `r` disjoint from itself, so empty. A refusal by G0 therefore never shows that a problem is invalid |
+| `PG3Converse`: every valid problem has an accepted candidate | `{...r} = {}` where `D` makes `r` disjoint from itself, so empty. A refusal by G0 does not by itself show that a problem is invalid |
 | `PG4Bare`: PG4 without defined images | `x := {a: Int, a: Int}`, used by no atom |
 | `PG5Bare`: PG5 without the definedness condition | printable `{a: Int, a: Int}` |
 
@@ -92,28 +94,36 @@ eight rows gave the answer written down beforehand). Row 3 puts the same
 record inside an applied type and is refused; row 5 adds an equation that
 mentions the type and is refused.
 
-Whether generation can emit such a requirement without also emitting an
-equation that mentions the type, which the check would refuse, is not
-known. No program is known to reach it. The limited condition was chosen in
-November so that no earlier refusal changed (dossier §18.198).
+Generation does emit requirements with no equation that mentions their
+type. For `fn f(): Int = { let g = fn(y) => show(y); 0 }` the problem's
+only equation is `Int = Int`, and its requirement is that `y`'s type is
+printable. The check accepts `y := {a: Int, a: Int}` there (found in
+review, probe rows 9 and 10). So for such a program only the search stands
+between the user and a wrong Solved, and the search is not trusted. No
+program is known for which the search proposes a malformed type. The
+limited condition was chosen in November so that no earlier refusal
+changed (dossier §18.198).
 
 Two ways to close it, for a later decision:
 
 - Ask for definedness on every requirement. It is a small change to a
   trusted module, and PG5's condition then disappears. Its effect on the
   corpus would be measured first.
-- Keep the code and show that generation always emits such an equation.
+- Keep the code and show that the search never proposes a malformed type.
+  That is a claim about untrusted code, so the first way is better.
 
 ## 6. What the model leaves out
 
 | Restriction | Consequence |
 | --- | --- |
-| Type variables and row variables are numbered separately, so a row variable cannot appear as a type | The compiled check accepts an equation that reads a row variable as a type (probe row 8). PG1-PG5 say nothing of such a problem. The site table gives each variable one sort; that generation and read-back respect it is not checked here. |
+| Type variables and row variables are numbered separately, so neither can be used as the other | The compiled check accepts an equation that reads a row variable as a type, and one that uses a type variable as a record's tail (probe rows 8 and 11). PG1-PG6 say nothing of such a problem: here the code accepts what the model refuses. The site table gives each variable one sort; that generation and read-back respect it is not checked here. |
 | A key need only be non-rigid; the compiler also requires it in the site table | The model accepts more candidates, so soundness of the model covers the compiler's |
 | `under` is applied to a bound row once; the compiler applies it twice for `lacks` and `disjoint` | The same for a generic candidate, since no image mentions a key (argued) |
-| Heads of applied types are plain numbers | Handler types fit only as opaque heads; their effect rows are erased before this check and are the effect validator's concern |
+| Heads of applied types are plain numbers | Handler types fit only as heads that the table does not declare; their effect rows are erased before this check and are the effect validator's concern |
 | `RigidD`: `D` holds only `lacks` and `disjoint` on rigid rows | An assumption about generation (Generate/Signature.purs). PG2 does not use it |
 | The declared types and the holder set are a `Table` and `Holder` | S6's assumptions, unchanged; see Statements.lean |
+| The bound row is not put in canonical form for `lacks` and `disjoint` | None: those tests ignore order (argued) |
+| The check judges the settled candidate, and also names the outside kinds it exposes | The model starts from the settled candidate and leaves the kinds out; rule 1 uses them to block Solved |
 | Requirements in the open set (§3.2(a)) are left out of `AskAccepted` | The compiled check passes over them, and rule 1 blocks Solved |
 
 ## 7. What proving these would not show
@@ -124,5 +134,17 @@ Two ways to close it, for a later decision:
   witness, defaults and lowering agree with the candidate
   (`certifySound`, `certifyPackageSound`, both still pending).
 - Anything about effects.
+- That `D` holds only facts about rigid rows, or that generation and
+  read-back use each variable at its own sort. Neither was traced here.
 
 A Solved verdict would still be labeled pending until those links exist.
+
+## 8. Review
+
+A fresh Claude reviewer, of 2dcdb11d: no counterexample to PG1-PG5 as
+written in Lean, and four places where this document claimed more than the
+Lean said (PG2, PG3, PG4, and what a refusal shows). It also found the
+program in section 5, the second half of the sort gap in section 6, and
+that no statement covered `B` and the requirements together, which is now
+PG6. The author's session reproduced the Lean and compiled findings. All
+are fixed above. PG6 and the new wording were not reviewed again.
