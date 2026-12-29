@@ -1,9 +1,10 @@
 # P-G0: what the substitution check guarantees (statements)
 
-Status: draft for the author's approval (BACKLOG PG001, Part A, approved
-2026-12-29 with a cap of 200k tokens). Statements only. Nothing here is
-proved except the refutations in section 4. Approval would authorize
-investigating and proving PG1-PG6, nothing more.
+Status: statements PG1-PG6 approved by the author on 2026-12-29 (BACKLOG
+PG001, Part A). Nothing here is proved except the refutations in section
+4. The comparison with the compiled check (Part B) and the proofs (Part C)
+wait for their costs to be approved, and so does the compiler change in
+section 5 (BACKLOG PG002).
 
 Lean: research/composition-proofs/Composition/App/G0Statements.lean
 (definitions and propositions) and G0Examples.lean (refutations and
