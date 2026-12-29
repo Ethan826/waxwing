@@ -127,6 +127,11 @@ export const scopeARows = [
     replacement: '(RTExpr(..), ReqAtom(..), Var)' }],
   probe: 'r0-scope-a-definedness',
   message: /r0-scope-a-definedness: \[/ },
+  // Definedness is asked before the judgement, hiding its refusal.
+  row('r0-scope-a-definedness-first', asked,
+    '        refusal entry.origin.atom\n',
+    '        definedIn entry *> refusal entry.origin.atom\n',
+    'r0-scope-a-definedness'),
   // GroundRule reads a nullary declared base as printable outright.
   row('r0-scope-a-ground-base', ground,
     'DataBase id → declared holders id',

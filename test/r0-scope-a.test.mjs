@@ -35,9 +35,9 @@ test('the exposure check names each shape a candidate exposes',
 
 test('an undefined requirement type is refused, applied or not',
   async () => {
-    const { mentioned, wrong } = await definedness(load);
+    const { onlyInts, wrong } = await definedness(load);
     // Only `Int = Int`: the generated case rests on its requirement.
-    assert.equal(mentioned, 1);
+    assert.ok(onlyInts);
     assert.deepEqual(wrong, []);
   });
 

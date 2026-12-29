@@ -1,9 +1,10 @@
-// Every requirement's type must be defined under the candidate (design
-// §16.1; BACKLOG PG002). G0 refuses `Undefined` a `BQ` type that
-// GroundRule judges `Holds` but that repeats a label, whether or not the
-// type has an `app` node. The hand-built cases keep a real problem's
-// flexible row variable, with `b` emptied so that only the requirement is
-// judged; the last cases judge a generated problem whole.
+// The type of every requirement outside the open set (§3.2(a)) must be
+// defined under the candidate (design §16.1; BACKLOG PG002). G0 refuses
+// `Undefined` a `BQ` type that GroundRule judges `Holds` but that repeats
+// a label, whether or not the type has an `app` node. The hand-built cases
+// keep a real problem's flexible row variable, with `b` emptied so that
+// only the requirement is judged; the last cases judge a generated problem
+// whole.
 
 const named = value => value.constructor.name;
 const main = 'fn main(): Int = 0;';
@@ -47,7 +48,13 @@ export const definedness = async load => {
     + ` { let g = fn(y) => show(y); 0 }; ${main}`, 'f');
   const shown = g0.atomVariable(unused.bq[0]);
 
+  // Fails as printable and repeats a label: the judgement's refusal stands.
+  const failing = new Atom.Printable(new Atom.Record([new Tuple('x',
+    new Atom.Arrow(int, int))], [row]));
+
   const cases = [
+    ['a failing type keeps its refusal', 'RequirementFails',
+      answer(asking(failing), row, record(['x']))],
     ...shapes.flatMap(([name, value]) => [
       [`${name}, repeated`, 'Undefined',
         answer(asking(value), row, record(['x']))],
@@ -56,7 +63,11 @@ export const definedness = async load => {
     ['generated, repeated', 'Undefined', answer(unused, shown, twice)],
     ['generated, control', 'Right', answer(unused, shown, record(['x']))]
   ];
-  return { mentioned: unused.b.length,
+  const [{ value: only }] = unused.b;
+  const ground = side => side instanceof Atom.Base
+    && side.value0 instanceof Atom.IntBase;
+  return { onlyInts: unused.b.length === 1 && ground(only.value0)
+      && ground(only.value1),
     wrong: cases.filter(([, wanted, got]) => got !== wanted)
       .map(([name, , got]) => `${name}: ${got}`) };
 };

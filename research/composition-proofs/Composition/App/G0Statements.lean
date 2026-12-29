@@ -199,7 +199,8 @@ mutual
 end
 
 mutual
-  /-- Asked.purs `applied`: an `app` node somewhere. -/
+  /-- An `app` node somewhere: Asked.purs's `applied`, removed when BACKLOG
+  PG002 was fixed. -/
   def AppliedA : TExprA Label B → Prop
     | .base _ => False
     | .arrow t u => AppliedA t ∨ AppliedA u
