@@ -87,6 +87,13 @@ PG2 and PG3 can be met: `{b: Int, ...r} = {b: Int, a: Int}` with
 
 ## 5. Finding: a requirement can be accepted on a malformed type
 
+Fixed on 2026-12-29 by the first way below (BACKLOG PG002): the check now
+asks for definedness on every requirement. The rest of this section
+describes the compiler as it was. `AskAccepted` in Lean still has the
+narrower condition, so it accepts more than the compiler now does. PG5 and
+PG6 stay as approved; dropping their definedness condition changes the
+statements and needs a new approval.
+
 `requirementUnder` (Strategy/Asked.purs) asks whether a type is defined
 only when the type contains an applied data type. For any other type it
 accepts "printable" even if a label repeats. The compiled check does so on
