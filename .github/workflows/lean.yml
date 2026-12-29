@@ -9,7 +9,9 @@ on:
   push:
     # No path filter: a filter looks only at the commits a push adds, so a
     # branch whose commits GitHub already has would get no run.
-    branches: ["**"]
+    # run/ and perf/ branches have workflows of their own; nothing lands
+    # from them.
+    branches: ["**", "!run/**", "!perf/**"]
   workflow_dispatch:
 
 permissions:

@@ -9,7 +9,9 @@ name: verify
 
 on:
   push:
-    branches: ["**"]
+    # run/ and perf/ branches have workflows of their own; nothing lands
+    # from them.
+    branches: ["**", "!run/**", "!perf/**"]
   workflow_dispatch:
 
 permissions:

@@ -23,7 +23,18 @@ no correct program) is held to the same standard (author, 2026-12-11).
 - Never disable checks, suppress warnings, skip tests, or weaken assertions
   to obtain green results. Demonstrate regression tests failing with the
   corresponding defect restored, in an isolated copy.
-- Run `npm run verify` before reporting completion. Report what actually ran
+- Keep heavy work off the author's shared machine. The full
+  `npm run verify`, the clean-rebuild Lean gates, the W3 corpus and perf
+  comparisons run on GitHub's hosted runners when a branch is pushed
+  (docs/engineering.md, "Hosted checks"); any other command expected to take
+  over a minute or so goes to a run/ branch ("One command on a hosted
+  runner"). Locally run the width and structure gates, incremental builds
+  and focused tests of what changed. A full local verify is only the
+  fallback when hosted runs are unavailable. An agent without permission to
+  push leaves the heavy checks to its coordinator and says so.
+- CI jobs at once per push: 6
+- Have a passing full verify, hosted as above, for the exact commit before
+  reporting completion. Report what actually ran
   and distinguish verified behavior from proposed behavior. Report
   functional acceptance (routine `npm run verify`) and performance
   qualification (`npm run perf`: run or not run, its result and conditions)

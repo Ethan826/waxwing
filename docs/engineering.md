@@ -860,7 +860,8 @@ passing.
 
 ## Hosted checks
 
-Every push to any branch runs two GitHub Actions workflows on hosted Linux
+Every push to a branch, except one named run/<something> or
+perf/<something>, runs two GitHub Actions workflows on hosted Linux
 runners, which are free for a public repository:
 
 - .github/workflows/verify.yml runs `npm run verify` in five parts, then a
@@ -902,6 +903,27 @@ Neither workflow measures performance (see "Performance comparison"
 below) or runs `npm run perf`. Its budgets were not set on these
 runners, and unchanged code has exceeded some of them on a Linux container
 (BACKLOG T007).
+
+## One command on a hosted runner
+
+.github/workflows/hosted-run.yml runs one command, for work too heavy for the
+shared machine that the workflows above do not cover: some regression rows, a
+mutant set, a corpus sweep, a long experiment. Push the commit to a branch
+named run/<something> and start it by hand:
+
+    git push origin HEAD:refs/heads/run/<something>
+    gh workflow run hosted-run.yml --ref run/<something> \
+      -f command='node scripts/regression.mjs r0-links-call-path'
+
+The runner has Node, Go, the PureScript tools, elan and a built compiler
+(`-f build=false` skips the build). Files that the command leaves in
+.build/hosted-run are kept for 14 days. A push to a run/ or perf/ branch
+starts neither verify nor lean, so nothing may land on the strength of one:
+push the commit to an ordinary branch for that. The branch, the command and
+its log are public. Delete the branch when the run is over.
+
+`npm run perf` is not moved here, because its fixed budgets do not hold on
+hosted runners.
 
 ## Performance comparison
 
