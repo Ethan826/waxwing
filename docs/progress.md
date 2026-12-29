@@ -1,5 +1,24 @@
 # Bootstrap evidence and current checkpoint
 
+## Heavy work stays off the shared machine (2026-12-29)
+
+Checked commit: 6b426db8 (branch hosted-run). Verify run 52593223703 and Lean
+run 52593223810, both successful on the first attempt: 4,061 tests, none
+skipped, 574 of 574 regression proofs, the three proof gates (106, 664 and 11
+theorems) and W3 on the whole corpus.
+
+- AGENTS.md now says that heavy checks run on hosted runners and what may run
+  locally. Until now it told every agent to run the full verify and did not
+  mention the hosted runs.
+- A new workflow, .github/workflows/hosted-run.yml, runs any one command on a
+  hosted runner (docs/engineering.md, "One command on a hosted runner"). A
+  throwaway branch tried it with a push trigger: run 52592782392 built the
+  compiler, proved one regression row and installed Lean in under two minutes.
+- Pushes to run/ and perf/ branches no longer start verify and lean. With
+  perf-compare they had passed the cap of six jobs.
+- No review was run. No pin moved and src/ is unchanged. `npm run perf` not
+  run.
+
 ## Rule H′: the statements, and a Lean proof of HP4 (2026-12-27)
 
 Two landings. The statements document, a38331b0 (branch hprime-statements):
