@@ -1,5 +1,29 @@
 # Bootstrap evidence and current checkpoint
 
+## P-G0: what the substitution check guarantees, stated (2026-12-29)
+
+Checked commit: 26a57467 (branch pg0-statements). Verify run 52602173237 and
+Lean run 52602172941, both successful on the first attempt: 4,061 tests, none
+skipped, 574 of 574 regression proofs, the three proof gates (106, 664 and 11
+theorems) and W3 on the whole corpus.
+
+- Statements PG1-PG6 are approved by the author. They say what every Solved
+  verdict rests on, and they no longer assume that a solution exists. None is
+  proved. Text and limits: docs/plans/2026-12-29-pg0-statements.md; Lean:
+  Composition/App/G0Statements.lean.
+- Five false neighbors are refuted in G0Examples.lean, as unnamed examples
+  that the axioms report does not list.
+- Finding (PG002): the check accepts a requirement on a malformed type such as
+  `{a: Int, a: Int}`, also on a generated problem. No program is known for
+  which the search proposes one. The compiler is unchanged.
+- Review: a fresh Claude reviewer, of 2dcdb11d. No counterexample to PG1-PG5
+  in Lean; its findings about the wording and the model's limits are fixed.
+  PG6 and the new wording were not reviewed.
+- Tokens: the review used 109,140 of its 120,000, by the harness's count. The
+  drafting was done in the author's session and was not measured, so the total
+  against the 200,000 approved is not known.
+- No pin moved and src/ is unchanged. `npm run perf` not run.
+
 ## Heavy work stays off the shared machine (2026-12-29)
 
 Checked commit: 6b426db8 (branch hosted-run). Verify run 52593223703 and Lean
