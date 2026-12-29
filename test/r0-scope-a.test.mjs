@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './r0-generate-support.mjs';
+import { definedness } from './r0-requirement-defined.mjs';
 import { scopeAChecks } from './r0-scope-a-checks.mjs';
 
 // Scope A's implementation checks (dossier §18.198-§18.200; proposal §8
@@ -32,9 +33,12 @@ test('the exposure check names each shape a candidate exposes',
     assert.deepEqual(await checks.exposureWrong(), []);
   });
 
-test('an undefined requirement type with an app node is refused',
+test('an undefined requirement type is refused, applied or not',
   async () => {
-    assert.deepEqual(await checks.definednessWrong(), []);
+    const { mentioned, wrong } = await definedness(load);
+    // Only `Int = Int`: the generated case rests on its requirement.
+    assert.equal(mentioned, 1);
+    assert.deepEqual(wrong, []);
   });
 
 test('GroundRule reads a nullary declared base as its type', async () => {

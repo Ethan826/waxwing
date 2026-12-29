@@ -114,6 +114,19 @@ export const scopeARows = [
   row('r0-scope-a-definedness-off', asked, '        *> definedIn entry\n',
     '        *> const (Right unit) (definedIn entry)\n',
     'r0-scope-a-definedness'),
+  // Only a type that is an application is asked to be defined, close to
+  // the condition that BACKLOG PG002 removed.
+  { name: 'r0-scope-a-definedness-applied', edits: [{ file: asked,
+    needle: '    | defined known (typeUnder entry) = Right unit\n',
+    replacement: '    | not (applied (typeUnder entry)) = Right unit\n'
+      + '    | defined known (typeUnder entry) = Right unit\n' },
+  { file: asked, needle: '  known = facts problem\n',
+    replacement: '  known = facts problem\n  applied = case _ of\n'
+      + '    App _ _ → true\n    _ → false\n' },
+  { file: asked, needle: '(ReqAtom(..), Var)',
+    replacement: '(RTExpr(..), ReqAtom(..), Var)' }],
+  probe: 'r0-scope-a-definedness',
+  message: /r0-scope-a-definedness: \[/ },
   // GroundRule reads a nullary declared base as printable outright.
   row('r0-scope-a-ground-base', ground,
     'DataBase id → declared holders id',

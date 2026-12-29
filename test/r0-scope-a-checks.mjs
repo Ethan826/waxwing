@@ -5,6 +5,7 @@
 import { choose, generator } from './coverage-oracle.mjs';
 import { tablesChecks } from './r0-scope-a-tables.mjs';
 import { boundaryChecks } from './r0-scope-a-boundary.mjs';
+import { definedness } from './r0-requirement-defined.mjs';
 
 const named = value => value.constructor.name;
 
@@ -100,6 +101,8 @@ export const scopeAChecks = async load => {
     return wrong;
   };
 
-  return { canonicalWrong, ...await tablesChecks(load),
+  const definednessWrong = async () => (await definedness(load)).wrong;
+
+  return { canonicalWrong, definednessWrong, ...await tablesChecks(load),
     ...await boundaryChecks(load) };
 };

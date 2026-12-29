@@ -4,7 +4,8 @@
 // different answer exits 1. Rows 1-8 keep one generated problem's site
 // table and replace its atoms, so they show what the check accepts, not
 // what generation emits. Rows 9 and 10 judge a generated problem whole.
-// Rows 9-11 were found in review, so their answers were known.
+// Rows 9-11 were found in review, so their answers were known. Rows 2,
+// 4 and 10 were accepted until BACKLOG PG002 was fixed.
 // usage: node research/pg0/probe.mjs
 import { load } from '../../test/r0-generate-support.mjs';
 import { stubsFrom } from '../../test/r0-stubs.mjs';
@@ -44,11 +45,11 @@ const twice = record(['a', 'a']);
 const rows = [
   ['an equation between equal undefined records', 'Undefined',
     [equal(twice)], []],
-  ['printable, a repeated label, no application', 'accepted',
+  ['printable, a repeated label, no application', 'Undefined',
     [], [printable(twice)]],
   ['printable, a repeated label inside an application', 'Undefined',
     [], [printable(box(twice))]],
-  ['printable, a variable bound to a repeated label', 'accepted',
+  ['printable, a variable bound to a repeated label', 'Undefined',
     [], [printable(new Atom.TVar(flex))], [[flex, twice]]],
   ['the same variable, also in an equation', 'Undefined',
     [equal(new Atom.TVar(flex))], [printable(new Atom.TVar(flex))],
@@ -81,7 +82,7 @@ const answers = rows.map(([name, expected, b, bq, bindings]) =>
   [name, expected, answer(b, bq, bindings)]);
 answers.splice(8, 0,
   ['generated: the one equation mentions no variable', true, onlyGround],
-  ['generated: the requirement at a repeated label', 'accepted',
+  ['generated: the requirement at a repeated label', 'Undefined',
     judged(twice)]);
 let wrong = 0;
 for (const [name, expected, got] of answers) {

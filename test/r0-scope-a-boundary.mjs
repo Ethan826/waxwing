@@ -1,5 +1,5 @@
-// Scope A's boundary checks (U3 end to end, exposure per shape,
-// requirement definedness, the ground rule's kind), split from
+// Scope A's boundary checks (U3 end to end, exposure per shape, the
+// ground rule's kind), split from
 // test/r0-scope-a-checks.mjs, which aggregates them.
 
 const named = value => value.constructor.name;
@@ -71,37 +71,6 @@ export const boundaryChecks = async load => {
     return wrong;
   };
 
-  // ---- The requirement-definedness refusal (design §16.1): a `BQ`
-  // type with an `app` node that GroundRule judges `Holds` but that the
-  // candidate leaves undefined (a label repeated by splicing) is refused
-  // `Undefined`. Built from a real problem with a flexible row variable;
-  // `b` emptied so only the requirement is judged.
-  const g0 = (await import('./r0-g0-support.mjs'));
-  const definednessWrong = async () => {
-    const { stubsFrom } = await import('./r0-stubs.mjs');
-    const stubs = await stubsFrom(load);
-    const support = await g0.g0From(load, stubs);
-    const source = [list, 'fn idR(y: { x: Int, ...s }): { x: Int, ...s } = y;',
-      'fn f(): Int = idR({ x: 1 }).x;', main].join(' ');
-    const problem = stubs.recorded.problem(source, 'f');
-    const rowVar = Maps.toUnfoldable(
-      (await load('Data.Unfoldable')).unfoldableArray)(problem.vars)
-      .map(pair => pair).find(pair => pair.value1.sort instanceof Atom.SortRow
-        && pair.value1.quant instanceof Atom.Exists)?.value0;
-    if (rowVar === undefined) return ['no flexible row variable'];
-    const x = new Tuple('x', int);
-    const bq = [{ origin: problem.b[0].origin, value: new Atom.Printable(
-      new Atom.App(new Atom.DataHead(0), [new Atom.Record([x], [rowVar])])) }];
-    const candidate = Maps.singleton(rowVar)(new Atom.Record([x], []));
-    const found = support.check({ ...problem, b: [], bq }, candidate);
-    const wanted = named(found) === 'Left'
-      && named(found.value0) === 'Undefined';
-    const control = support.check({ ...problem, b: [], bq },
-      Maps.singleton(rowVar)(new Atom.Record([new Tuple('y', int)], [])));
-    return [...(wanted ? [] : [`repeated label: ${named(found)}`]),
-      ...(named(control) === 'Right' ? [] : [`control: ${named(control)}`])];
-  };
-
   // ---- GroundRule reads `DataBase t` as the declared type `t` (S6's
   // `kind (dataB t) = .data t`).
   const groundKindWrong = async () => {
@@ -126,8 +95,9 @@ export const boundaryChecks = async load => {
   // exactly the kinds listed.
   const exposureWrong = async () => {
     const { stubsFrom } = await import('./r0-stubs.mjs');
+    const { g0From } = await import('./r0-g0-support.mjs');
     const stubs = await stubsFrom(load);
-    const support = await g0.g0From(load, stubs);
+    const support = await g0From(load, stubs);
     const Row = await load('Domain.Row');
     const source = [list, 'type F = F(Unit -> Unit);',
       'type W(a) = W(a, Unit -> Unit);', 'type R(...r) = R({ x: Int, ...r });',
@@ -176,5 +146,5 @@ export const boundaryChecks = async load => {
     return wrong;
   };
 
-  return { boundaryWrong, definednessWrong, groundKindWrong, exposureWrong };
+  return { boundaryWrong, groundKindWrong, exposureWrong };
 };
