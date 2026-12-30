@@ -30,13 +30,13 @@ private theorem eval_twice (θ : AssignA Nat Nat) :
       (singleA 0 (GA.base 0)) = none := by simp [compose, h]
   simp [evalA, evalFA, compose_empty, hc]
 
-/-- PG5 needs definedness: the check calls `twice` printable. -/
+/-- PG5 needs definedness: the ground rule calls `twice` printable. -/
 example : ¬ PG5Bare (Label := Nat) (B := Nat) := by
   intro h
   obtain ⟨g, hg, _⟩ := h noTypes allPrim same [] ⟨[], []⟩ twice
-    (by simp [AskAccepted, substTA, substFA, expandTailsA, FieldsA.append,
+    (by simp [substTA, substFA, expandTailsA, FieldsA.append,
       canonA, canonFA, same, FieldsA.toList, FieldsA.ofList, JudgedHolds,
-      JudgedHoldsF, AppliedA, AppliedFA])
+      JudgedHoldsF])
     someAssign (by simp [SatA])
   rw [eval_twice] at hg
   exact absurd hg (by simp)

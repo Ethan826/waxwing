@@ -1,10 +1,12 @@
 # P-G0: what the substitution check guarantees (statements)
 
 Status: statements PG1-PG6 approved by the author on 2026-12-29 (BACKLOG
-PG001, Part A). Nothing here is proved except the refutations in section
-4. The comparison with the compiled check (Part B) and the proofs (Part C)
-wait for their costs to be approved, and so does the compiler change in
-section 5 (BACKLOG PG002).
+PG001, Part A). The same day, after BACKLOG PG002 was fixed, the author
+approved an amendment: PG5 and PG6 lose the condition that the type is
+defined, because the check now asks. The author also approved proving all
+six (Part C, cap 330k tokens with a review). The comparison with the
+compiled check (Part B) waits for its cost to be approved. Nothing here is
+proved yet except the refutations in section 4.
 
 Lean: research/composition-proofs/Composition/App/G0Statements.lean
 (definitions and propositions) and G0Examples.lean (refutations and
@@ -39,8 +41,8 @@ All are derived (to be proved here) and not started.
 | PG2 | If the check accepts a candidate, then for every choice of the variables it left open that satisfies `D`, giving each bound variable its image's value satisfies every atom of `B`, and no rigid variable moves. A variable whose image has no value keeps the value chosen for it; the check has then seen no atom that uses it. | `PG3AnyKeys`, below. |
 | PG3 | If the check accepts a candidate, the problem is valid: for every finite choice of the rigid variables satisfying `D`, at every injective extension of the base types, some finite choice of the flexible ones satisfies `B`. | `PG3AnyKeys`, `PG3Undefined`, `PG3Converse`, below. |
 | PG4 | If the candidate is generic (binds flexible variables only, and no image mentions a bound variable) and every image is defined, then whenever `D` holds the assignment of PG2 satisfies every binding equation. | `PG4Bare`, below; and `x := x -> x`, defined and not generic (reviewer, checked in Lean). |
-| PG5 | If the check accepts a requirement on a type that is defined under the candidate, the type has a value and the ground rule holds of that value. With S6 (proved), all three readings of the requirement follow. | `PG5Bare`, below. |
-| PG6 | The headline: PG3 and PG5 with one choice for both. If the check accepts the candidate and every requirement's type is defined under it, a single finite choice of the flexible variables satisfies `B` and every requirement, at every injective extension of the base types. | PG3 and PG5 side by side, which give two choices that need not agree. Added after the review and not reviewed. |
+| PG5 | If the check accepts a requirement, its type has a value and the ground rule holds of that value. With S6 (proved), all three readings of the requirement follow. | `PG5Bare`, below. |
+| PG6 | The headline: PG3 and PG5 with one choice for both. If the check accepts the candidate and every requirement outside the open set, a single finite choice of the flexible variables satisfies `B` and every requirement, at every injective extension of the base types. | PG3 and PG5 side by side, which give two choices that need not agree. Added after the review and not reviewed. |
 
 Proof plan, not a promise. PG2 needs PG1, S9 (reordering a record changes
 nothing, proved) and a version of S3 (the substitution lemma, proved from
@@ -64,8 +66,8 @@ search was made for this draft.
 3. **Record order.** `G0Accepts` compares canonical forms, as the compiler
    does, for any ordering that only permutes.
 4. **Printable and comparable.** They get a statement of their own, PG5,
-   because PG3's claim is about `B` alone and PG5 needs a condition that
-   the compiled check does not enforce (section 5).
+   because PG3's claim is about `B` alone. PG5 needed a condition that the
+   compiled check did not enforce until PG002 was fixed (section 5).
 
 ## 4. False neighbors
 
@@ -79,7 +81,7 @@ them; a proof round would name them, which moves its pins.
 | `PG3Undefined`: compare the two sides, do not ask that they are defined | `{a: Int, a: Int} = {a: Int, a: Int}` |
 | `PG3Converse`: every valid problem has an accepted candidate | `{...r} = {}` where `D` makes `r` disjoint from itself, so empty. A refusal by G0 does not by itself show that a problem is invalid |
 | `PG4Bare`: PG4 without defined images | `x := {a: Int, a: Int}`, used by no atom |
-| `PG5Bare`: PG5 without the definedness condition | printable `{a: Int, a: Int}` |
+| `PG5Bare`: PG5 for a check that does not ask for definedness | printable `{a: Int, a: Int}` |
 
 One accepted problem and one refused beside it show that the hypotheses of
 PG2 and PG3 can be met: `{b: Int, ...r} = {b: Int, a: Int}` with
@@ -89,11 +91,9 @@ PG2 and PG3 can be met: `{b: Int, ...r} = {b: Int, a: Int}` with
 
 Fixed on 2026-12-29 by the first way below (BACKLOG PG002): the check now
 asks for definedness on every requirement outside the open set, which it
-passes over and rule 1 blocks. The rest of this section describes the
-compiler as it was. `AskAccepted` in Lean still has the narrower
-condition, so it accepts more than the compiler now does. PG5 and PG6 stay
-as approved; dropping their definedness condition changes the statements
-and needs a new approval.
+passes over and rule 1 blocks. `AskAccepted` in Lean was changed to match,
+and PG5 and PG6 were amended. The rest of this section describes the
+compiler as it was.
 
 `requirementUnder` (Strategy/Asked.purs) asks whether a type is defined
 only when the type contains an applied data type. For any other type it

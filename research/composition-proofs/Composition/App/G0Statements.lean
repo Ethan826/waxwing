@@ -198,21 +198,6 @@ mutual
     | .cons t rest => JudgedHolds T kind t ∧ JudgedHoldsArgs T kind rest
 end
 
-mutual
-  /-- An `app` node somewhere: Asked.purs's `applied`, removed when BACKLOG
-  PG002 was fixed. -/
-  def AppliedA : TExprA Label B → Prop
-    | .base _ => False
-    | .arrow t u => AppliedA t ∨ AppliedA u
-    | .tvar _ => False
-    | .record fs _ => AppliedFA fs
-    | .app _ _ => True
-
-  def AppliedFA : FieldsA Label B → Prop
-    | .nil => False
-    | .cons _ t rest => AppliedA t ∨ AppliedFA rest
-end
-
 /-- Asked.purs `requirementUnder` accepting a requirement on type `t`
 that is not in §3.2(a)'s open set. An open one is passed over there and
 blocks Solved by rule 1, so nothing is claimed of it here. -/
@@ -220,22 +205,21 @@ def AskAccepted (T : Table Label B) (kind : B → BaseKind)
     (o : Orders Label B) (D : ProblemA Label B) (σ : SubstA Label B)
     (t : TExprA Label B) : Prop :=
   JudgedHolds T kind (canonA o (substTA σ t)) ∧
-  (AppliedA (canonA o (substTA σ t)) →
-    DefinedA D (canonA o (substTA σ t)))
+    DefinedA D (canonA o (substTA σ t))
 
-/-- PG5. An accepted requirement holds of its type's value, if the type
-is defined under the candidate. S6 then gives all three readings of the
+/-- PG5. An accepted requirement's type has a value, and the ground rule
+holds of it. S6 then gives all three readings of the
 requirement. -/
 def PG5 : Prop :=
   ∀ (T : Table Label B) (kind : B → BaseKind) (o : Orders Label B)
     (D : ProblemA Label B) (σ : SubstA Label B) (t : TExprA Label B),
-    AskAccepted T kind o D σ t → DefinedA D (canonA o (substTA σ t)) →
+    AskAccepted T kind o D σ t →
     ∀ θ : AssignA Label B, SatA θ D →
       ∃ g, evalA (through σ θ) t = some g ∧ JHolds T kind g
 
 /-- PG6, the headline: one choice for everything. PG3 with requirements:
 the same finite choice of the flexible variables satisfies `B` and gives
-every accepted, defined requirement a type of which the ground rule
+every accepted requirement a type of which the ground rule
 holds, at every injective extension of the bases. `T₁` and `kind₁` are
 the declared types and base kinds at the extension; they agree with `T`
 and `kind` on what the problem can name. -/
@@ -243,8 +227,7 @@ def PG6 : Prop :=
   ∀ (T : Table Label B) (kind : B → BaseKind) (o : Orders Label B)
     (P : SigProblemA Label B) (asks : List (TExprA Label B))
     (σ : SubstA Label B), RigidD P → G0Accepts o P σ →
-    (∀ t ∈ asks, AskAccepted T kind o P.D σ t ∧
-      DefinedA P.D (canonA o (substTA σ t))) →
+    (∀ t ∈ asks, AskAccepted T kind o P.D σ t) →
     ∀ (B₁ : Type) (i : B → B₁), Function.Injective i →
     ∀ (T₁ : Table Label B₁) (kind₁ : B₁ → BaseKind),
       (∀ t, (T₁ t).isSome = (T t).isSome ∧ (Holder T₁ t ↔ Holder T t)) →
@@ -260,11 +243,12 @@ def PG6 : Prop :=
 
 /-! ## False neighbors, refuted in G0Examples.lean -/
 
-/-- PG5 without its definedness condition. -/
+/-- PG5 for a check that does not ask for definedness. -/
 def PG5Bare : Prop :=
   ∀ (T : Table Label B) (kind : B → BaseKind) (o : Orders Label B)
     (D : ProblemA Label B) (σ : SubstA Label B) (t : TExprA Label B),
-    AskAccepted T kind o D σ t → ∀ θ : AssignA Label B, SatA θ D →
+    JudgedHolds T kind (canonA o (substTA σ t)) →
+    ∀ θ : AssignA Label B, SatA θ D →
       ∃ g, evalA (through σ θ) t = some g ∧ JHolds T kind g
 
 /-- PG3 without `GenericA`: a candidate may bind a rigid variable. -/
