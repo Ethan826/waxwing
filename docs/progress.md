@@ -1,5 +1,40 @@
 # Bootstrap evidence and current checkpoint
 
+## Two more effect checks agree with their Lean model (2026-12-30)
+
+Checked commit: 5fb72755 (branch fx037-equal-failconcrete). Verify run
+52847173726 and Lean run 52847173676, both successful on the first attempt:
+4,083 tests (18 new), none skipped, 576 of 576 regression proofs, the three
+proof gates (144, 674 and 11 theorems) and W3 on the whole corpus.
+
+- BACKLOG FX037, parts 1 and 2. The effects differential now covers
+  `Equal.equalCheck` and `Sites.failConcreteCheck`, on 94 recorded types read
+  through one package, and data types of two owners and several shapes. On
+  21,062 new cases the compiled code gives the model's answer every time,
+  proved by kernel `decide`. Part 3 (tier 1, "covered twice", the shared
+  library) stays open, for stage 3 to drive.
+- The inputs were committed before their verdicts were read (N9 21a65e71,
+  N9a ae08bc41). N9a was chosen after N9's verdicts were read, and is labeled
+  so (research/effects-differential/grammar-recorded.mjs).
+- 18 planted faults are caught (test/effects-differential-planted.test.mjs).
+  Automatic mutants killed: 58 of 59, from 55; the last is an approved
+  fallback that never runs.
+- This is evidence about the listed cases, not a proof about the code. Lean
+  compares accept or refuse only; the manifest records the refusal index.
+- Pins (author's OK, 2026-12-29): the effects axioms report and theorem list
+  gain 10 theorems, and no earlier line changes; three reasons, covering four
+  entries, leave pinned.json; the manifest is regenerated.
+- Review: a fresh Claude reviewer, of d908f924, "land after fixes". It found
+  that N9 missed several faults in how recorded types are read and settled;
+  N9a answers that. Its smaller findings are fixed. By the author's decision,
+  N9a and the fixes were not reviewed again.
+- Tokens: review 149,880 by the harness's count, against 100,000 planned.
+  The author's session built it: about 105,000 to the end of the review and
+  27,000 after, by growth of its context. The cap of 220,000 was passed, and
+  the author approved up to 60,000 more. The figure of 133,000 (283,000 with
+  the review) given to the author then was read from another session's log.
+- src/ is unchanged. `npm run perf` not run.
+
 ## P-G0 Part B: the compiled check agrees with its proved model (2026-12-29)
 
 Checked commit: 7d72d0b3 (branch pg0-comparison). Verify run 52669329030 and
