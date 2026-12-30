@@ -377,8 +377,12 @@ Task 16 Step 1 describes, made with r0-results-diff on the dumps. The
 gate checks that the comparison was recorded. Whether the moves are
 acceptable is for the author to rule.
 
-Measured on 2026-11-29: met. The status cites
-test/fixtures/r0/t2-minting-comparison14.json, the repeat at b3b28a07,
+Measured on 2026-12-29: met. The status cites
+test/fixtures/r0/t2-minting-comparison15.json, at 9f918bfc, after the
+requirement-definedness fix (BACKLOG PG002). The results dump there is
+byte-identical to records 14's, so the record is records 14's with the new
+commit; comparison11.mjs was not rerun, because the two November dumps it
+also reads are gone. Records 14, whose text follows, were at b3b28a07,
 after the Int arithmetic (D001 Tasks 3 to 7), R020 and the rule-name
 change (records 13, at 257f0bee, went stale with those src changes;
 records 12, at 4372ce35, with the integration of main; records 11, at
@@ -392,8 +396,8 @@ Comparison 10's moved rows are unchanged
 (census 0, window 16, rt8 15, shadow 16), and 593 declarations move by
 Scope A, none of them among those, each checked against the two Scope A
 allowlists (its `scopeA` section; research/r0-scope-a/movement-check.mjs
-and comparison11.mjs). Its `commit` is
-b3b28a077cb59e435c46955e61f8ab3e395cbc6b, and src is unchanged since.
+and comparison11.mjs). Records 15's `commit` is
+9f918bfca41a75b706f23e80aa2bf4de7c63fbd1, and src is unchanged since.
 Whether the moves are acceptable is the author's to rule.
 
 ### 6. Performance qualified, read-back and validator apart
@@ -420,10 +424,10 @@ Measured on 2026-11-04 (3cad78cd): not met. There is no budget
 ruling and there are no budget figures, so the report lists the
 missing ruling, the missing figures and each of the four budgets the
 status lacks. A measurement is recorded:
-test/fixtures/r0/t2-performance-14.json, measured at b3b28a07
-(2026-11-29; read-back CPU ×2.33, RSS ×1.12; validator CPU ×2.07, RSS
-×1.06), with its conditions and both parts. Its `commit` is
-b3b28a077cb59e435c46955e61f8ab3e395cbc6b, and src is unchanged since.
+test/fixtures/r0/t2-performance-15.json, measured at 9f918bfc
+(2026-12-30; read-back CPU ×2.31, RSS ×1.12; validator CPU ×2.06, RSS
+×1.04), with its conditions and both parts. Its `commit` is
+9f918bfca41a75b706f23e80aa2bf4de7c63fbd1, and src is unchanged since.
 The budgets are approved (§18.168) and its figures are within them; the
 source identity check passes. The attribution of the
 failed perf files (test/fixtures/r0/t2-perf-attribution.json) is not

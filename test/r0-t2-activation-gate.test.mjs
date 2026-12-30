@@ -186,14 +186,13 @@ const reportRun = () => spawnSync('node',
 
 // Criteria 5 and 6 read each record's `commit` against HEAD's src tree.
 // On the committed tree both records are fresh (src unchanged since
-// b3b28a07, both; records 14, after D001, R020 and rule names,
-// 2026-11-29).
+// 9f918bfc, both; records 15, after BACKLOG PG002, 2026-12-29).
 // Must-fail: src changed since the commit names it stale; without the
 // field the record is unmet.
 test('criteria 5 and 6 see a record stale against src', () => {
   const run = reportRun();
   assert.ok(run.stdout.includes('    src unchanged since '
-    + 'b3b28a077cb59e435c46955e61f8ab3e395cbc6b\n'), run.stdout);
+    + '9f918bfca41a75b706f23e80aa2bf4de7c63fbd1\n'), run.stdout);
   assert.doesNotMatch(run.stdout, /stale: |no commit|or HEAD unread/);
   const stateOf = (change, id) => {
     const evidence = met();
