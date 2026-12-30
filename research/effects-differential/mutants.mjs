@@ -71,7 +71,10 @@ export const loadMutant = async mutant => {
     [short, scope.has(moduleName(short))
       ? await import(`${moduleUrl(moduleName(short)).href}?${tag}=${id}`)
       : todays[short]]))
-  return { modules: Object.fromEntries(entries), scope }
+  // Package is not a checked module, but recorded.mjs settles with it.
+  const helper = scope.has(moduleName('Package')) ? { Package: await import(
+    `${moduleUrl(moduleName('Package')).href}?${tag}=${id}`) } : {}
+  return { modules: { ...Object.fromEntries(entries), ...helper }, scope }
 }
 
 // The family's module: a mutant reaches a unit only through it.

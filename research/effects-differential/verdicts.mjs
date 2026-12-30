@@ -92,9 +92,11 @@ const sameTypes = Equal => (left, right) =>
   Equal.samePTy(empty)(pursType(left))(pursType(right))
 
 /** Each family's call over the given modules (by short name): a unit
- * and one case to the compiled function's own answer, unread: a
+ * and one case to the compiled function's own answer, unread (`Package`,
+ * not a checked module, is given only by a mutant that reaches it): a
  * Boolean (holds, sameTerm, wellKeyed), a Maybe (grouped) or a `Judged`. */
-export const callsOver = ({ Term, Rows, Equal, Consume, Sites }) => ({
+export const callsOver = ({ Term, Rows, Equal, Consume, Sites,
+  Package }) => ({
   holds: (_, [lower, upper]) => Term.holds(pursTerm(lower))(
     pursTerm(upper)),
   sameTerm: (_, [left, right]) => Term.sameTerm(pursTerm(left))(
@@ -109,8 +111,8 @@ export const callsOver = ({ Term, Rows, Equal, Consume, Sites }) => ({
   samePTy: (_, [left, right]) => sameTypes(Equal)(left, right),
   consume: consumed(Consume),
   framed: framed(Sites),
-  equal: equal(Equal),
-  failConcrete: failConcrete(Sites),
+  equal: equal(Equal, Package),
+  failConcrete: failConcrete(Sites, Package),
   wellKeyed
 })
 

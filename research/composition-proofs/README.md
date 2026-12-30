@@ -103,12 +103,18 @@ Effects/Proofs/Differential is the dossier's §8 differential. It checks
 the compiled PureScript's verdicts, which Effects/Differential holds,
 against the Lean transcriptions by kernel `decide`, one generated
 theorem per unit (Units/). The grammar and its amendments are in
-research/effects-differential/units.mjs. After a
-change under src/Features/Check/Strategy/Effects, run these from the
-repository root, then this gate:
+research/effects-differential/units.mjs; amendment N9's inputs are in
+grammar-recorded.mjs beside it. After a change under
+src/Features/Check/Strategy/Effects, run these from the repository root,
+then this gate:
 
     node scripts/build.mjs
     node research/effects-differential/export-lean.mjs
+
+Run this gate, and research/effects-differential/manifest.mjs when it must
+be regenerated, on a hosted runner (docs/engineering.md, "One command on a
+hosted runner"): an edit to Checks.lean or Mismatches.lean rebuilds every
+unit's proof.
 
 If the change moves a verdict, test/effects-differential.test.mjs fails
 in `npm run verify` until the data is regenerated; a change that moves

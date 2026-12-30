@@ -5,9 +5,9 @@
     "Keys end in the entry's ordinal among identical siblings in its declaration (#1, #2, ...); a mutant key without its kind covers every kind. 'retired' lists killed mutants allowed to disappear from the inventory."
   ],
   "reasons": {
-    "holes": "hole tails: the grammar's rows (ERow) have none, since a settled row holds no hole; owed by stage 4 (HRow has them)",
-    "holeThrow": "hole tails: the grammar's rows (ERow) have none, since a settled row holds no hole; owed by stage 4 (HRow has them); the throw after it is the compiler's pattern-match fallback",
-    "unread": "unread record: the inputs always bind every variable and position, and I3 makes this unreachable after it (Sites.purs)",
+    "holes": "hole tails: the rows these functions are given (ERow) have none, since a settled row holds no hole; owed by stage 4 (HRow has them)",
+    "holeThrow": "hole tails: the rows these functions are given (ERow) have none, since a settled row holds no hole; owed by stage 4 (HRow has them); the throw after it is the compiler's pattern-match fallback",
+    "unread": "unread record: installCheck's inputs always bind every variable and position, and I3 makes this unreachable after it (Sites.purs)",
     "handlerFallback": "handlerEqual's fallback: Equal.sameAt calls it only on two handler types, so the fallback (and its check(false)) never runs"
   },
   "blocks": {

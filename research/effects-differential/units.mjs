@@ -107,7 +107,7 @@ export const tables = {
   recordRows: { items: recordRows, size: 86, sort: 'ERow' },
   dataTypes: { items: dataTypes, size: 22, sort: 'Ty' },
   dataRows: { items: dataRows, size: 62, sort: 'ERow' },
-  recordedTypes: { items: recordedTypes, size: 77, sort: 'MTy' }
+  recordedTypes: { items: recordedTypes, size: 94, sort: 'MTy' }
 }
 
 for (const [name, table] of Object.entries(tables))

@@ -85,8 +85,8 @@ def framedSame (f own : Term) (handlerOf : Term → ERow → Ty)
 /-- A recorded obligation's verdict in the model: read through the
 shared package (Recorded.lean `oblOf`), then checked with every effect
 hole filled by the empty row, which is how the package settles; an
-obligation with no reading is refused, as the code refuses it at check
-0 (amendment N9). -/
+obligation with no reading is refused, as the code refuses it (N9).
+The refusal index is not compared here; the manifest records it. -/
 def recordedOK (o : MObl) : Bool :=
   match oblOf Data.sharedPackage o with
   | some read => decide (OblOK (fun _ => emptyRow) read)

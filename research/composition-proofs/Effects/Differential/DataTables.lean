@@ -602,7 +602,7 @@ def dataRows : List ERow :=
   ⟨[⟨.fail, [(.data 0 [] [⟨[⟨(.eff 0), [], .n⟩], .closed⟩])], .n⟩, ⟨.fail, [(.data 0 [(.base .int)] [⟨[], .closed⟩])], .m⟩], (.rigid 0)⟩,
   ⟨[⟨.fail, [(.data 0 [] [⟨[⟨(.eff 0), [], .n⟩], .closed⟩])], .n⟩, ⟨.fail, [(.data 0 [] [⟨[⟨(.eff 0), [], .n⟩], .closed⟩])], .n⟩], (.rigid 0)⟩]
 
-/-- 77 items. -/
+/-- 94 items. -/
 def recordedTypes : List MTy :=
   [(.base .int),
   (.base .bool),
@@ -680,7 +680,24 @@ def recordedTypes : List MTy :=
   (.handler (.eff 0) [] (.written .n) ⟨[], (some (.fresh 1))⟩ (some ⟨[], (some (.fresh 1))⟩)),
   (.handler (.eff 0) [] (.written .n) ⟨[], none⟩ (some ⟨[], (some (.fresh 9))⟩)),
   (.handler (.eff 0) [(.base .int)] (.written .n) ⟨[], none⟩ none),
-  (.handler (.eff 0) [(.var (.flex 1))] (.written .n) ⟨[], none⟩ none)]
+  (.handler (.eff 0) [(.var (.flex 1))] (.written .n) ⟨[], none⟩ none),
+  (.var (.flex 7)),
+  (.var (.flex 8)),
+  (.var (.flex 10)),
+  (.var (.flex 11)),
+  (.var (.flex 12)),
+  (.arrow (.base .int) ⟨[], none⟩ (.base .int)),
+  (.arrow (.base .unit) ⟨[], (some (.rigid 0))⟩ (.base .unit)),
+  (.arrow (.base .unit) ⟨[], (some (.rigid 1))⟩ (.base .unit)),
+  (.arrow (.base .unit) ⟨[⟨(.eff 0), [], (.written (.j [0]))⟩], none⟩ (.base .unit)),
+  (.arrow (.base .unit) ⟨[⟨(.eff 0), [], (.written (.j [1]))⟩], none⟩ (.base .unit)),
+  (.arrow (.base .unit) ⟨[⟨.fail, [(.base .int)], (.written .n)⟩], none⟩ (.base .unit)),
+  (.arrow (.base .unit) ⟨[⟨(.eff 1), [], (.written .n)⟩], none⟩ (.base .unit)),
+  (.arrow (.base .unit) ⟨[⟨.console, [], (.written .n)⟩], none⟩ (.base .unit)),
+  (.record [(0, (.base .int))] [(.flex 3)]),
+  (.record [(0, (.base .bool))] [(.flex 0)]),
+  (.record [] [(.flex 0), (.flex 3)]),
+  (.record [] [(.flex 3), (.flex 0)])]
 
 /-- rowEqual's withMarks reading, through `samePTy`. -/
 def wrap_withMarks (s : ERow) : Ty :=
@@ -704,8 +721,8 @@ def installed_owned (own : Term) (c : ERow) : Ty :=
 
 /-- The package recorded types are read through (N9). -/
 def sharedPackage : Pkg where
-  types := [(0, (.base .int)), (1, (.var (.hole 0))), (2, (.var (.rigid 0))), (3, (.data 0 [(.base .int)] [])), (4, (.record [(0, (.base .int))] [.rigid 0])), (5, (.record [(1, (.base .int))] [.hole 1])), (6, (.arrow (.base .unit) ⟨[⟨(.eff 0), [], .n⟩], (.hole 0)⟩ (.base .unit)))]
-  rows := [(0, ⟨[(0, (.base .int))], []⟩), (1, ⟨[], [.hole 2]⟩), (2, ⟨[(1, (.var (.hole 3)))], [.rigid 1]⟩)]
+  types := [(0, (.base .int)), (1, (.var (.hole 0))), (2, (.var (.rigid 0))), (3, (.data 0 [(.base .int)] [])), (4, (.record [(0, (.base .int))] [.rigid 0])), (5, (.record [(1, (.base .int))] [.hole 1])), (6, (.arrow (.base .unit) ⟨[⟨(.eff 0), [], .n⟩], (.hole 0)⟩ (.base .unit))), (7, (.data 0 [(.var (.hole 4))] [])), (8, (.arrow (.var (.hole 5)) ⟨[], .closed⟩ (.var (.hole 6)))), (10, (.handler (.eff 0) [(.var (.hole 7))] .n ⟨[], (.hole 2)⟩ none)), (11, (.data 0 [] [⟨[], (.hole 3)⟩])), (12, (.arrow (.base .unit) ⟨[], (.rigid 1)⟩ (.base .unit)))]
+  rows := [(0, ⟨[(0, (.base .int))], []⟩), (1, ⟨[], [.hole 2]⟩), (2, ⟨[(1, (.var (.hole 3)))], [.rigid 1]⟩), (3, ⟨[(0, (.base .bool))], []⟩)]
   effects := [(0, ⟨[⟨(.eff 0), [], .n⟩], .closed⟩), (1, ⟨[], (.hole 1)⟩), (2, ⟨[⟨(.eff 0), [], (.j [0])⟩], (.rigid 0)⟩)]
   marks := [(0, .n), (1, .m), (2, (.j [0]))]
 

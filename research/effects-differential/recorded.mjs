@@ -69,12 +69,21 @@ const written = {
 }
 const contextFor = found => ({ rigidMarks: [], package: found })
 const asWritten = contextFor(written)
-const settled = contextFor(Package.settle(written))
+// Settled by the given build's Package, so that a fault planted in
+// `settle` reaches the inputs; today's when none is given.
+const today = contextFor(Package.settle(written))
+const settledBy = given => given === undefined ? today
+  : contextFor(given.settle(written))
 
 /** `equalCheck` on the settled package. */
-export const equal = Equal => (_, [left, right]) =>
-  Equal.equalCheck(settled)(recordedType(left))(recordedType(right))
+export const equal = (Equal, given) => {
+  const settled = settledBy(given)
+  return (_, [left, right]) => Equal.equalCheck(settled)(
+    recordedType(left))(recordedType(right))
+}
 /** `failConcreteCheck` on the package, settled or as written. */
-export const failConcrete = Sites => (unit, type) =>
-  Sites.failConcreteCheck(unit.settled ? settled : asWritten)(
-    recordedType(type))
+export const failConcrete = (Sites, given) => {
+  const settled = settledBy(given)
+  return (unit, type) => Sites.failConcreteCheck(
+    unit.settled ? settled : asWritten)(recordedType(type))
+}
