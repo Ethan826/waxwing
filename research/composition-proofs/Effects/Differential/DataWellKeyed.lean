@@ -15,8 +15,14 @@ def wellKeyed_w : List (Ty) × Nat × List Nat :=
   (wellKeyedTypes,
   (8, [0x65]))
 
+/-- wellKeyed: 22 cases. -/
+def wellKeyed_data : List (Ty) × Nat × List Nat :=
+  (dataTypes,
+  (22, [0x2fffff]))
+
 /-- Every wellKeyed unit, in order, by name. -/
 def wellKeyedUnits : List (String × List (Ty) × Nat × List Nat) :=
-  [("wellKeyed_w", wellKeyed_w)]
+  [("wellKeyed_w", wellKeyed_w),
+  ("wellKeyed_data", wellKeyed_data)]
 
 end Effects.Differential.Data

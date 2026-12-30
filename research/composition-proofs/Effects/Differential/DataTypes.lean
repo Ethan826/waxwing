@@ -150,10 +150,23 @@ def samePTy_rec : List (Ty × Ty) × Nat × List Nat :=
   0x2000000010000000,
   0x8000000040000000]))
 
+/-- samePTy: 484 cases. -/
+def samePTy_data : List (Ty × Ty) × Nat × List Nat :=
+  (pairsOf dataTypes dataTypes,
+  (484, [0x400000800001,
+  0x8000010000020,
+  0x100000200000400,
+  0x2000004000008000,
+  0x80000100000,
+  0x1000002000004,
+  0x20000040000080,
+  0x800000000]))
+
 /-- Every samePTy unit, in order, by name. -/
 def samePTyUnits : List (String × List (Ty × Ty) × Nat × List Nat) :=
   [("samePTy_t1", samePTy_t1),
   ("samePTy_t2", samePTy_t2),
-  ("samePTy_rec", samePTy_rec)]
+  ("samePTy_rec", samePTy_rec),
+  ("samePTy_data", samePTy_data)]
 
 end Effects.Differential.Data

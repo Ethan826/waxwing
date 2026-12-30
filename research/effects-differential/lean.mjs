@@ -6,8 +6,10 @@
 // tails keep their numbers, rigids in VarId order and holes in the
 // order of their `holeVar` numbers, both as `Ord Var` sorts them (X26).
 import { fieldLabels } from './grammar.mjs'
+import { leanRecorded } from './lean-recorded.mjs'
 
-const list = items => `[${items.join(', ')}]`
+/** A Lean list of rendered items. */
+export const list = items => `[${items.join(', ')}]`
 const slotted = (value, render) => value !== null
   && typeof value === 'object' && 'slot' in value ? value.slot
   : render(value)
@@ -17,14 +19,18 @@ const termOf = term => term === 'N' ? '.n' : term === 'M' ? '.m'
 /** A mark term. */
 export const leanTerm = term => slotted(term, termOf)
 
-const bases = { Int: '.int', Bool: '.bool', Unit: '.unit' }
-const effectOf = effect => effect === 'Fail' ? '.fail'
+/** The base types by name. */
+export const bases = { Int: '.int', Bool: '.bool', Unit: '.unit',
+  Text: '.text' }
+/** An effect reference. */
+export const effectOf = effect => effect === 'Fail' ? '.fail'
   : effect === 'Console' ? '.console' : `(.eff ${effect})`
 
 const typeOf = type => {
   if ('base' in type) return `(.base ${bases[type.base]})`
   if ('data' in type)
-    return `(.data ${type.data} ${list(type.args.map(leanType))} [])`
+    return `(.data ${type.data} ${list(type.args.map(leanType))} `
+      + `${list((type.rows ?? []).map(leanRow))})`
   if ('rigid' in type) return `(.var (.rigid ${type.rigid}))`
   if ('hole' in type) return `(.var (.hole ${type.hole}))`
   if ('record' in type) return recordOf(type)
@@ -51,7 +57,8 @@ export const leanType = type => slotted(type, typeOf)
 
 const labelOf = label => `⟨${effectOf(label.effect)}, `
   + `${list(label.args.map(leanType))}, ${leanTerm(label.mark)}⟩`
-const tailOf = tail => tail === null ? '.closed' : `(.rigid ${tail})`
+const tailOf = tail => tail === null ? '.closed'
+  : typeof tail === 'number' ? `(.rigid ${tail})` : `(.hole ${tail.hole})`
 const rowOf = row => `⟨${list(row.labels.map(labelOf))}, `
   + `${tailOf(row.tail)}⟩`
 /** A row. */
@@ -68,4 +75,5 @@ export const leanKey = key => 'effect' in key
 
 /** A table item of the given Lean sort. */
 export const leanItem = (sort, item) => sort === 'Term' ? leanTerm(item)
-  : sort === 'Ty' ? leanType(item) : leanRow(item)
+  : sort === 'Ty' ? leanType(item)
+    : sort === 'MTy' ? leanRecorded(item) : leanRow(item)

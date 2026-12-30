@@ -15,4 +15,9 @@ theorem wellKeyed_w_agrees :
       (misAt wellKeyedMismatches "wellKeyed_w") :=
   bits_exact (by decide +kernel)
 
+theorem wellKeyed_data_agrees :
+    WellKeyedExact Data.wellKeyed_data
+      (misAt wellKeyedMismatches "wellKeyed_data") :=
+  bits_exact (by decide +kernel)
+
 end Effects.Differential

@@ -82,11 +82,16 @@
 //   while wiring the runner, before this note was written; W was not
 //   changed after. Cost is from the build: the new data are small
 //   (1024 + 8 cases) beside N8's.
+// - N9, data types and recorded types (BACKLOG FX037): stated, with
+//   its units and what it leaves out, at the head of
+//   grammar-recorded.mjs, committed before any verdict was read.
 // The unary functions (grouped, deferCheck, entryCheck,
 // handlerLitCheck) run on every D5 row under N5, plus extension rows.
 import { headTypes, marks, oneLabel, recordRows, recordTypes,
   representativeSites, rowTypes, sites, sixTerms, threeLabels, twoLabels,
   unaryRows, wellKeyedTypes } from './grammar.mjs'
+import { dataRows, dataTypes, recordedTypes }
+  from './grammar-recorded.mjs'
 
 /** The tables, by their Lean names, with their stated sizes. */
 export const tables = {
@@ -99,7 +104,10 @@ export const tables = {
   rowTypes: { items: rowTypes, size: 72, sort: 'Ty' },
   recordTypes: { items: recordTypes, size: 32, sort: 'Ty' },
   wellKeyedTypes: { items: wellKeyedTypes, size: 8, sort: 'Ty' },
-  recordRows: { items: recordRows, size: 86, sort: 'ERow' }
+  recordRows: { items: recordRows, size: 86, sort: 'ERow' },
+  dataTypes: { items: dataTypes, size: 22, sort: 'Ty' },
+  dataRows: { items: dataRows, size: 62, sort: 'ERow' },
+  recordedTypes: { items: recordedTypes, size: 77, sort: 'MTy' }
 }
 
 for (const [name, table] of Object.entries(tables))
@@ -111,7 +119,7 @@ const markName = mark => typeof mark === 'string' ? mark.toLowerCase()
   : 'j'
 const pairTables = ['oneLabel', 'twoLabels', 'threeLabels']
 const short = { oneLabel: 'p1', twoLabels: 'p2', threeLabels: 'p3',
-  recordRows: 'pr' }
+  recordRows: 'pr', dataRows: 'dr' }
 
 const unaryUnits = [
   { name: 'grouped', family: 'grouped', table: 'unaryRows' },
@@ -122,7 +130,7 @@ const unaryUnits = [
 ]
 
 const rowEqualUnits = ['withMarks', 'marksIgnored', 'bare'].flatMap(
-  reading => [...pairTables, 'recordRows'].map(table => ({
+  reading => [...pairTables, 'recordRows', 'dataRows'].map(table => ({
     name: `rowEqual_${reading}_${short[table]}`, family: 'rowEqual',
     table, pairs: true, reading })))
 
@@ -162,11 +170,20 @@ export const files = {
     { name: 'samePTy_t2', family: 'samePTy', table: 'rowTypes',
       pairs: true },
     { name: 'samePTy_rec', family: 'samePTy', table: 'recordTypes',
+      pairs: true },
+    { name: 'samePTy_data', family: 'samePTy', table: 'dataTypes',
       pairs: true }],
   Consume: consumeUnits,
   Framed: framedUnits,
   WellKeyed: [{ name: 'wellKeyed_w', family: 'wellKeyed',
-    table: 'wellKeyedTypes' }]
+    table: 'wellKeyedTypes' },
+  { name: 'wellKeyed_data', family: 'wellKeyed', table: 'dataTypes' }],
+  Recorded: [{ name: 'equal', family: 'equal', table: 'recordedTypes',
+    pairs: true },
+  { name: 'failConcrete_settled', family: 'failConcrete',
+    table: 'recordedTypes', settled: true },
+  { name: 'failConcrete_written', family: 'failConcrete',
+    table: 'recordedTypes', settled: false }]
 }
 
 /** A unit's cases, in the order both sides use. */

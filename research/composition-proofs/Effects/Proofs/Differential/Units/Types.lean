@@ -25,4 +25,9 @@ theorem samePTy_rec_agrees :
       (misAt samePTyMismatches "samePTy_rec") :=
   bits_exact (by decide +kernel)
 
+theorem samePTy_data_agrees :
+    SamePTyExact Data.samePTy_data
+      (misAt samePTyMismatches "samePTy_data") :=
+  bits_exact (by decide +kernel)
+
 end Effects.Differential

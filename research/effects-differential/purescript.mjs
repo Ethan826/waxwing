@@ -38,26 +38,30 @@ export const pursTerm = term => term === 'N' ? Types.TermN.value
     : new Types.TermJ(Sets.fromFoldable(foldableArray)(ordString)(
       term.join.map(markName)))
 
-const bases = { Int: Atom.IntBase, Bool: Atom.BoolBase,
-  Unit: Atom.UnitBase }
+/** The base types by name. */
+export const bases = { Int: Atom.IntBase, Bool: Atom.BoolBase,
+  Unit: Atom.UnitBase, Text: Atom.TextBase }
 /** An effect reference. */
 export const effectOf = effect => effect === 'Fail' ? Row.FailEffect.value
   : effect === 'Console' ? Row.ConsoleEffect.value
     : new Row.UserEffect(effect)
 const labelOf = label => ({ effect: effectOf(label.effect),
   args: label.args.map(pursType), mark: pursTerm(label.mark) })
-const maybeOf = (value, render) => value === null ? Nothing.value
+/** A `Maybe` of a nullable description. */
+export const maybeOf = (value, render) => value === null ? Nothing.value
   : new Just(render(value))
 
 /** A row: a fresh object for every label occurrence. */
 export const pursRow = row => ({ labels: row.labels.map(labelOf),
-  tail: maybeOf(row.tail, variable => new Types.PTailRigid(variable)) })
+  tail: maybeOf(row.tail, tail => typeof tail === 'number'
+    ? new Types.PTailRigid(tail) : new Types.PTailHole(tail.hole)) })
 
 /** A type. */
 export const pursType = type => {
   if ('base' in type) return new Types.PBase(bases[type.base].value)
   if ('data' in type)
-    return new Types.PData(type.data, type.args.map(pursType), [])
+    return new Types.PData(type.data, type.args.map(pursType),
+      (type.rows ?? []).map(pursRow))
   if ('rigid' in type) return new Types.PVar(new Atom.RigidVar(type.rigid))
   if ('hole' in type) return new Types.PVar(Hole.holeVar(type.hole))
   if ('record' in type) return pursRecord(type)
@@ -89,7 +93,8 @@ const path = { root: Origin.InBody.value, steps: [] }
 const variable = index => new Effect.EffFresh(path,
   new Effect.EffInst(index))
 const position = word => new Effect.Instantiated(path, word)
-const mapOf = (ord, pairs) => Maps.fromFoldable(ord)(foldableArray)(
+/** A map from its pairs. */
+export const mapOf = (ord, pairs) => Maps.fromFoldable(ord)(foldableArray)(
   pairs.map(([key, value]) => new Tuple(key, value)))
 
 /** A context whose package binds effect variable i to rows[i] and the

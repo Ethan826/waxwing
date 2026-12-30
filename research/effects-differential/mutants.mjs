@@ -77,7 +77,8 @@ export const loadMutant = async mutant => {
 // The family's module: a mutant reaches a unit only through it.
 const entryModule = { holds: 'Term', sameTerm: 'Term', grouped: 'Rows',
   defer: 'Sites', entry: 'Sites', handlerLit: 'Sites', framed: 'Sites',
-  rowEqual: 'Equal', samePTy: 'Equal', consume: 'Consume' }
+  rowEqual: 'Equal', samePTy: 'Equal', consume: 'Consume',
+  equal: 'Equal', failConcrete: 'Sites' }
 /** Whether a unit's cases can reach a mutant loaded with `scope`. */
 export const reaches = (scope, unit) =>
   scope.has(moduleName(entryModule[unit.family]))

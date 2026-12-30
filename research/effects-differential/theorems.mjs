@@ -13,7 +13,8 @@ const statements = { holds: 'HoldsExact', sameTerm: 'SameTermExact',
   grouped: 'GroupedExact', defer: 'DeferExact', entry: 'EntryExact',
   handlerLit: 'LitExact', rowEqual: 'RowEqualExact',
   samePTy: 'SamePTyExact', consume: 'ConsumeExact', framed: 'FramedExact',
-  wellKeyed: 'WellKeyedExact' }
+  wellKeyed: 'WellKeyedExact', equal: 'EqualExact',
+  failConcrete: 'FailConcreteExact' }
 const lemmaOf = family => family === 'grouped' ? 'agree_exact'
   : 'bits_exact'
 

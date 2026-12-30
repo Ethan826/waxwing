@@ -7,7 +7,8 @@ import { isDeepStrictEqual } from 'node:util'
 import { sha256 } from './compiled.mjs'
 
 /** Families whose units compare a value with itself on the diagonal. */
-export const equalities = new Set(['sameTerm', 'rowEqual', 'samePTy'])
+export const equalities = new Set(['sameTerm', 'rowEqual', 'samePTy',
+  'equal'])
 
 /** A unit's outcomes in the manifest, one string. */
 export const outcomesIn = entry => entry.outcomes.join('')

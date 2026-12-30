@@ -15,6 +15,8 @@ import { installed, wrappers } from './grammar.mjs'
 import { leanItem, leanKey, leanTail, leanTerm, leanType }
   from './lean.mjs'
 import { casesOf, files, tables } from './units.mjs'
+import { sharedPackage } from './grammar-recorded.mjs'
+import { leanPackage } from './lean-recorded.mjs'
 import { theoremFiles } from './theorems.mjs'
 import { runners } from './verdicts.mjs'
 
@@ -53,7 +55,8 @@ const groupedVerdict = found => found === null ? 'none'
 
 const sorts = { holds: 'Term × Term', sameTerm: 'Term × Term',
   rowEqual: 'ERow × ERow', samePTy: 'Ty × Ty', consume: 'ERow × ERow',
-  framed: 'ERow × ERow', wellKeyed: 'Ty' }
+  framed: 'ERow × ERow', wellKeyed: 'Ty', equal: 'MTy × MTy',
+  failConcrete: 'MTy' }
 const casesText = unit => unit.pairs
   ? `pairsOf ${unit.table} ${unit.table}` : unit.table
 const caseSort = unit => sorts[unit.family] ?? 'ERow'
@@ -132,14 +135,16 @@ const smallTables = Object.entries(tables).filter(([name]) =>
 
 const tablesFile = () => header('The tables of the differential\'s '
   + 'inputs (research/effects-differential/units.mjs), the pairs '
-  + 'helper, and the wrappers both sides share.', ['Effects.Model.Sites'])
+  + 'helper, and the wrappers both sides share.', ['Effects.Model.Sites',
+    'Effects.Model.Recorded'])
   + `
 /-- Every pair, left outer: case k is (xs[k / |ys|], ys[k % |ys|]). -/
 def pairsOf {α β : Type} (xs : List α) (ys : List β) : List (α × β) :=
   xs.flatMap fun x => ys.map fun y => (x, y)
 ` + smallTables.map(tableText).join('')
   + Object.entries(wrappers).map(wrapperText).join('')
-  + Object.entries(installed).map(installedText).join('') + footer
+  + Object.entries(installed).map(installedText).join('')
+  + leanPackage('sharedPackage', sharedPackage) + footer
 
 const verdictNote = 'Verdicts are the compiled PureScript\'s: a count, '
   + 'then words; bit k % 64 of word k / 64 is case k\'s (grouped: one '

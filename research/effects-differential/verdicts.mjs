@@ -11,6 +11,8 @@
 // - wellKeyed: no keyless `Fail` in MalformedTerms.purs `keyedParts`
 //   (lines 65-70) by `keylessFail` (lines 89-93), I3 (j), on a package
 //   binding one type (amendment N8a);
+// - equal, failConcrete: `equalCheck` and `failConcreteCheck` on
+//   recorded types read through one package (recorded.mjs, N9);
 // - HandlerLit, Defer, Entry: `handlerLitCheck` (one clause row),
 //   `deferCheck`, `entryCheck`.
 // `callsOver` makes the calls over a given set of the checked modules,
@@ -22,6 +24,7 @@ import { accepted, contextOf, effectOf, effectVariable, load, markAt,
   positionOf, pursRow, pursTerm, pursType, typePackage, variableRow }
   from './purescript.mjs'
 import { groupsOf } from './grouped.mjs'
+import { equal, failConcrete } from './recorded.mjs'
 import { readerOf } from '../../test/r0-wire.mjs'
 
 import { checkedModules, moduleName } from './checked.mjs'
@@ -106,6 +109,8 @@ export const callsOver = ({ Term, Rows, Equal, Consume, Sites }) => ({
   samePTy: (_, [left, right]) => sameTypes(Equal)(left, right),
   consume: consumed(Consume),
   framed: framed(Sites),
+  equal: equal(Equal),
+  failConcrete: failConcrete(Sites),
   wellKeyed
 })
 

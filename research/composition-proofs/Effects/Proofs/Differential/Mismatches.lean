@@ -34,5 +34,9 @@ def consumeMismatches : List (String × List Nat) := []
 def framedMismatches : List (String × List Nat) := []
 /-- wellKeyed: none found. -/
 def wellKeyedMismatches : List (String × List Nat) := []
+/-- equal: none found. -/
+def equalMismatches : List (String × List Nat) := []
+/-- failConcrete: none found. -/
+def failConcreteMismatches : List (String × List Nat) := []
 
 end Effects.Differential

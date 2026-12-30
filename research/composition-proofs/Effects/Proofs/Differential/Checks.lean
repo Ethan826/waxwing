@@ -16,6 +16,7 @@ import Effects.Differential.DataTypes
 import Effects.Differential.DataConsume
 import Effects.Differential.DataFramed
 import Effects.Differential.DataWellKeyed
+import Effects.Differential.DataRecorded
 
 namespace Effects.Differential
 
@@ -81,6 +82,23 @@ def framedSame (f own : Term) (handlerOf : Term → ERow → Ty)
     (c : ERow × ERow) (v : Bool) : Bool :=
   decide (InstallOK f (handlerOf own c.1) c.2) == v
 
+/-- A recorded obligation's verdict in the model: read through the
+shared package (Recorded.lean `oblOf`), then checked with every effect
+hole filled by the empty row, which is how the package settles; an
+obligation with no reading is refused, as the code refuses it at check
+0 (amendment N9). -/
+def recordedOK (o : MObl) : Bool :=
+  match oblOf Data.sharedPackage o with
+  | some read => decide (OblOK (fun _ => emptyRow) read)
+  | none => false
+/-- Equal.purs `equalCheck`, on the shared package settled. -/
+def equalSame (c : MTy × MTy) (v : Bool) : Bool :=
+  recordedOK (.equal c.1 c.2) == v
+/-- Sites.purs `failConcreteCheck`, on the shared package, settled or
+as written: the check settles the payload itself. -/
+def failConcreteSame (x : MTy) (v : Bool) : Bool :=
+  recordedOK (.failConcrete x) == v
+
 /-! Unit-level statements: `BitsExact` (or `AgreeExact`) on a generated
 unit. -/
 
@@ -105,6 +123,10 @@ abbrev ConsumeExact (u : Site × List (ERow × ERow) × V) :=
   BitsExact (consumeSame u.1) u.2.1 u.2.2
 abbrev WellKeyedExact (u : List Ty × V) :=
   BitsExact wellKeyedSame u.1 u.2
+abbrev EqualExact (u : List (MTy × MTy) × V) :=
+  BitsExact equalSame u.1 u.2
+abbrev FailConcreteExact (u : List MTy × V) :=
+  BitsExact failConcreteSame u.1 u.2
 abbrev FramedExact (u : Term × Term × (Term → ERow → Ty) ×
     List (ERow × ERow) × V) :=
   BitsExact (framedSame u.1 u.2.1 u.2.2.1) u.2.2.2.1 u.2.2.2.2
