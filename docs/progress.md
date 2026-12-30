@@ -1,5 +1,34 @@
 # Bootstrap evidence and current checkpoint
 
+## A requirement's type must be defined (PG002), and records 15 (2026-12-29)
+
+Checked commit: 19a6d449 (branch pg002-definedness). Verify run 52655989126
+and Lean run 52655989215, both successful on the first attempt: 4,061 tests,
+none skipped, 576 of 576 regression proofs (two new,
+`r0-scope-a-definedness-applied` and `-first`), the three proof gates (106,
+664 and 11 theorems) and W3 on the whole corpus.
+
+- The substitution check accepted "printable `{a: Int, a: Int}`", because it
+  asked for definedness only when a type held an applied data type. It now
+  asks for every requirement outside the open set. No program is known for
+  which the search proposed such a type.
+- Corpus: no verdict and no count moved over 3,072 declarations (hosted run
+  52638689602). Speed: no difference in 77 compared tests, median -0.0%
+  (perf-compare run 52638738907, at 73cfdc3d, whose src is the landed one).
+- Review: a fresh Claude reviewer, of dd7074d6, "land"; five low findings, all
+  fixed in tests, comments and records. The fixes were not reviewed again.
+- The verify run on 9f918bfc (52640025312) had failed: any change under src/
+  makes the activation gate's two records stale, which the estimate given to
+  the author had missed. The author approved the refresh.
+- Records 15, at 9f918bfc. Comparison 15 is comparison 14 with the new commit:
+  the results dump is byte-identical, and comparison11.mjs was not rerun
+  because two dumps of November that it reads are gone. Performance 15:
+  read-back CPU ×2.31, RSS ×1.12; validator CPU ×2.06, RSS ×1.04; within the
+  §18.168 budgets; 104 samples, none failed, load1 3.46 to 34.6 (median 10).
+  The gate reads as before: only criterion 2 is not met.
+- Tokens: the review used 91,068 of its 110,000, by the harness's count. The
+  author's session was not measured. `npm run perf` not run.
+
 ## P-G0: what the substitution check guarantees, stated (2026-12-29)
 
 Checked commit: 26a57467 (branch pg0-statements). Verify run 52602173237 and
