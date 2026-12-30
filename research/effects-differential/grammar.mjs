@@ -46,6 +46,8 @@ const kinds = {
   e0Int: mark => label(0, [int], mark),
   e0Bool: mark => label(0, [bool], mark)
 }
+/** The label makers amendment N9 reuses (grammar-recorded.mjs). */
+export const recordedLabels = kinds
 const coreKinds = ['e0', 'console', 'failInt', 'failBool']
 const extensionKinds = ['keyless', 'failDInt', 'failDBool']
 
