@@ -120,3 +120,67 @@ build.
 The work stops and the case goes to the author. Either the model does not
 describe the compiler, or the compiler has a fault. The grammar is not
 changed to make a disagreement go away.
+
+## 8. Amendments (2026-12-29)
+
+Readings chosen where the text above left room, and one correction. The agent
+that built the comparison reports that it set A6's weights after counting
+compiled answers and before any comparison with the Lean model.
+
+- A1. The 24 core types of `equal` are listed in research/pg0/grammar.mjs,
+  chosen so that two different ones can meet under some candidate.
+- A2. `equal` uses three `D` sets: none, the four atoms, and the last of §3.
+  `printable` and `comparable` add "`r` lacks `a`".
+- A3. As its row says, `equal` leaves out the empty candidate, so a pair with
+  no flexible variable has no case there. Such pairs occur in `whole`.
+- A4. A row candidate is one that binds a row variable.
+- A5. `generic` uses the empty `D` only.
+- A6. `whole` is weighted: three problems in four assume all of the last `D`
+  set, most equations are reflexive, and most requirements are on plain
+  types. With even weights 5.3% were accepted. The generator reads no answer.
+- A7. A whole problem with any open requirement is set apart whole.
+- A8. Fault 9 was expected to change nothing. That was wrong for the kind of
+  refusal: where the sides differ and only the right one is undefined, the
+  answer moves from undefined to refused. It changes no acceptance, which is
+  what §5's reason supports.
+
+## 9. Results (2026-12-29)
+
+**No disagreement.** The model gives the compiled answer on all 46,370 cases
+compared. 893 more have an open requirement and are set apart.
+
+| Family | Cases | Accepted | Not generic | Undefined | Refused | Open |
+| --- | --- | --- | --- | --- | --- | --- |
+| reflexive | 12,521 | 2,950 | 0 | 9,571 | 0 | 0 |
+| equal | 18,141 | 502 | 0 | 10,681 | 6,958 | 0 |
+| lacks | 2,432 | 667 | 0 | 226 | 1,539 | 0 |
+| disjoint | 4,864 | 791 | 0 | 771 | 3,302 | 0 |
+| printable | 2,636 | 204 | 0 | 388 | 1,928 | 116 |
+| comparable | 2,636 | 204 | 0 | 388 | 1,392 | 652 |
+| generic | 33 | 25 | 8 | 0 | 0 | 0 |
+| whole | 4,000 | 499 | 921 | 1,721 | 734 | 125 |
+
+Short of §5's 10%: accepted in `equal` (2.8%), because two different types
+seldom become equal under one candidate; undefined in `lacks` (9.3%), which
+§4 fixes; accepted in `printable` (7.7% of all its cases), because most types
+of T keep a variable or hold a function.
+
+Every fault changes an answer (research/pg0/mutants.mjs, run by hand):
+
+| Fault | Changed | Fault | Changed | Fault | Changed |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 7,395 | 8 | 655 | 15 | 236 |
+| 2 | 5,327 | 9 | 4,312 | 16 | 236 |
+| 3 | 3,569 | 10 | 43 | 17 | 693 |
+| 4 | 3,283 | 11 | 8 | 18 | 782 |
+| 5 | 255 | 12 | 378 | 19 | 297 |
+| 6 | 2,793 | 13 | 1,959 | 20 | 98 |
+| 7 | 419 | 14 | 2,783 | 21 | 1,136 |
+
+Every fault but 9 also changes an acceptance. Fault 11, tails left unsorted,
+is seen by 8 cases only, so the list is thin there. One flipped answer in
+the Lean data fails the build; tried in `lacks` and in `whole`.
+
+What it shows: on these cases the compiled check and the model agree, on the
+kind of refusal too. What it does not: any other case, larger types, more
+variables, or anything in §6. Solved stays labeled pending.

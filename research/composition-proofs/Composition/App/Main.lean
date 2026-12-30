@@ -17,6 +17,14 @@ import Composition.App.Proofs.G0Fin
 import Composition.App.Proofs.G0
 import Composition.App.G0Examples
 import Composition.App.G0Inhabited
+import Composition.App.Differential.UnitsComparable
+import Composition.App.Differential.UnitsDisjoint
+import Composition.App.Differential.UnitsEqual
+import Composition.App.Differential.UnitsGeneric
+import Composition.App.Differential.UnitsLacks
+import Composition.App.Differential.UnitsPrintable
+import Composition.App.Differential.UnitsReflexive
+import Composition.App.Differential.UnitsWhole
 
 namespace Composition.App
 

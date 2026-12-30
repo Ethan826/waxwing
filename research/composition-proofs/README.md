@@ -71,6 +71,14 @@ G0Eval, G0Fin and G0 (`pg1` to `pg6`). G0Examples.lean refutes the false
 neighbors. The proofs are of a model; what they leave out is in
 docs/plans/2026-12-29-pg0-statements.md, sections 6 and 7.
 
+Composition/App/Differential compares that model with the compiled check on
+a fixed list of cases (docs/plans/2026-12-29-pg0-comparison.md). The Data*
+and Units* files there are generated. After a change to the check, run
+these from the repository root, then the App gate:
+
+    node scripts/build.mjs
+    node research/pg0/export-lean.mjs
+
 The effects dossier (docs/plans/2026-11-30-effects-proof-dossier.md) is
 the second library, Effects. Effects/Statements and Effects/Model are the
 owner's statements interface, with no proofs; the proofs live under
