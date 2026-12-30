@@ -12,6 +12,8 @@
 'Composition.App.G0Examples.not_pg3Undefined' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.G0Examples.not_pg4Bare' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.G0Examples.not_pg5Bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Inhabited.candidate_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Inhabited.extension_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.IsHomA.arrow' does not depend on any axioms
 'Composition.App.IsHomA.base' does not depend on any axioms
 'Composition.App.IsHomA.record' does not depend on any axioms

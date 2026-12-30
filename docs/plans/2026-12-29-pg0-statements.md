@@ -40,9 +40,9 @@ All are derived and proved here (section 9).
 | PG1 | A type the check calls defined has a value whenever `D` holds. | Its converse is false: with `D` = `r` disjoint from itself, `{...r, ...r}` has a value and the check refuses it (argued). |
 | PG2 | If the check accepts a candidate, then for every choice of the variables it left open that satisfies `D`, giving each bound variable its image's value satisfies every atom of `B`, and no rigid variable moves. A variable whose image has no value keeps the value chosen for it; the check has then seen no atom that uses it. | `PG3AnyKeys`, below. |
 | PG3 | If the check accepts a candidate, the problem is valid: for every finite choice of the rigid variables satisfying `D`, at every injective extension of the base types, some finite choice of the flexible ones satisfies `B`. | `PG3AnyKeys`, `PG3Undefined`, `PG3Converse`, below. |
-| PG4 | If the candidate is generic (binds flexible variables only, and no image mentions a bound variable) and every image is defined, then whenever `D` holds the assignment of PG2 satisfies every binding equation. | `PG4Bare`, below; and `x := x -> x`, defined and not generic (reviewer, checked in Lean). |
-| PG5 | If the check accepts a requirement, its type has a value and the ground rule holds of that value. With S6 (proved), all three readings of the requirement follow. | `PG5Bare`, below. |
-| PG6 | The headline: PG3 and PG5 with one choice for both. If the check accepts the candidate and every requirement outside the open set, a single finite choice of the flexible variables satisfies `B` and every requirement, at every injective extension of the base types. | PG3 and PG5 side by side, which give two choices that need not agree. Added after the review and not reviewed. |
+| PG4 | If each variable is bound once, no image mentions a bound variable and every image is defined, then whenever `D` holds the assignment of PG2 satisfies every binding equation. | `PG4Bare`, below; and `x := x -> x`, defined and not generic (reviewer, checked in Lean). |
+| PG5 | If the check accepts a requirement, its type has a value and the ground rule holds of that value. With S6 (proved), all three readings of the requirement follow, if S6's own conditions on the table and the bases hold; PG6 does not supply those at an extension. | `PG5Bare`, below. |
+| PG6 | The headline: PG3 and PG5 with one choice for both. If the check accepts the candidate and every requirement outside the open set, a single finite choice of the flexible variables satisfies `B` and every such requirement, at every injective extension of the base types. | PG3 and PG5 side by side, which give two choices that need not agree. Nothing is said of the open requirements. |
 
 The plan before the proof, which held. PG2 needs PG1, S9 (reordering a
 record changes nothing, proved) and a version of S3 (the substitution lemma,
@@ -57,7 +57,7 @@ search was made for this draft.
 ## 3. The four questions this round had to settle
 
 1. **Variables the candidate leaves open.** PG2 quantifies over them: any
-   values will do.
+   values that satisfy `D` will do.
 2. **Whether a solution exists.** S5′ and S5′c assume an assignment that
    satisfies the candidate's binding equations. PG2 and PG3 do not. They
    build the assignment from the candidate. The assumption is not
@@ -132,6 +132,7 @@ Two ways to close it, for a later decision:
 | The declared types and the holder set are a `Table` and `Holder` | S6's assumptions, unchanged; see Statements.lean |
 | The bound row is not put in canonical form for `lacks` and `disjoint` | None: those tests ignore order (argued) |
 | The check judges the settled candidate, and also names the outside kinds it exposes | The model starts from the settled candidate and leaves the kinds out; rule 1 uses them to block Solved |
+| A requirement is accepted only if no variable remains in its type under the candidate | PG5 and PG6 cover closed types only. They say nothing of a type that must be printable for every choice of the signature's own variables; the compiled check refuses those |
 | Requirements in the open set (§3.2(a)) are left out of `AskAccepted` | The compiled check passes over them, and rule 1 blocks Solved |
 
 ## 7. What the proofs do not show
@@ -155,7 +156,13 @@ Lean said (PG2, PG3, PG4, and what a refusal shows). It also found the
 program in section 5, the second half of the sort gap in section 6, and
 that no statement covered `B` and the requirements together, which is now
 PG6. The author's session reproduced the Lean and compiled findings. All
-are fixed above. PG6 and the new wording were not reviewed again.
+are fixed above.
+
+A second fresh Claude reviewer, of 5a100d73, after the proofs: no false or
+vacuous statement, and no requirement outside the open set that the
+compiled check accepts and the model refuses, apart from the sort gap in
+section 6. Nine findings, all about wording and examples, fixed here and
+in G0Inhabited.lean. The fixes were not reviewed again.
 
 ## 9. The proofs (2026-12-29)
 
@@ -168,11 +175,17 @@ classically, so every theorem about it is classical.
 Hypotheses the proofs do not use, so the claims are a little stronger than
 stated:
 
-- PG3 and PG6 hold for any map of the bases, injective or not.
-- PG2, PG3 and PG6 use only that keys are not rigid. That each key is
-  bound once and that no image mentions a key matter to PG4 alone. The
+- PG3 and PG6 do not use that the map of the bases is injective. PG6 is
+  empty where the map merges bases of different kinds.
+- PG3 and PG6 use only that keys are not rigid. PG2 needs that for the
+  rigid variables to stay put, and nothing of the kind for `B`. That each
+  key is bound once and that no image mentions a key matter to PG4 alone. The
   compiled check applies a binding twice in `lacks` and `disjoint` atoms,
   where the model applies it once, so there the second condition still
   matters (section 6).
 - Asking that both sides of an equation are defined is redundant: the
   canonical forms are equal, so either would do.
+
+G0Inhabited.lean meets every hypothesis of PG6 at once in a case that uses
+each of them, and shows that its conditions on the extended table and base
+kinds can be met at every injective extension.

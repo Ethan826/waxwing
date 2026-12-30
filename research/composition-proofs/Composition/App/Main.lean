@@ -16,6 +16,7 @@ import Composition.App.Proofs.G0Eval
 import Composition.App.Proofs.G0Fin
 import Composition.App.Proofs.G0
 import Composition.App.G0Examples
+import Composition.App.G0Inhabited
 
 namespace Composition.App
 

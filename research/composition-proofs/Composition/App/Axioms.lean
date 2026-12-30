@@ -16,6 +16,8 @@ import Composition.App.Main
 #print axioms Composition.App.G0Examples.not_pg3Undefined
 #print axioms Composition.App.G0Examples.not_pg4Bare
 #print axioms Composition.App.G0Examples.not_pg5Bare
+#print axioms Composition.App.G0Inhabited.candidate_accepted
+#print axioms Composition.App.G0Inhabited.extension_exists
 #print axioms Composition.App.IsHomA.arrow
 #print axioms Composition.App.IsHomA.base
 #print axioms Composition.App.IsHomA.record

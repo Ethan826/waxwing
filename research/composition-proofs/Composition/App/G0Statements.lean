@@ -5,7 +5,7 @@ back to the author for approval.
 
 `G0Accepts` models `checkSubstitution`
 (src/Features/Check/Strategy/Substitution.purs) on `B`, and
-`AsksAccepted` models it on `BQ`. Unlike `CheckAc` (CanonStatements),
+`AskAccepted` models it on `BQ`. Unlike `CheckAc` (CanonStatements),
 nothing about `defined` and the row tests is left abstract.
 -/
 import Composition.App.CanonStatements
@@ -221,8 +221,9 @@ def PG5 : Prop :=
 the same finite choice of the flexible variables satisfies `B` and gives
 every accepted requirement a type of which the ground rule
 holds, at every injective extension of the bases. `T₁` and `kind₁` are
-the declared types and base kinds at the extension; they agree with `T`
-and `kind` on what the problem can name. -/
+any declared types and base kinds at the extension that agree with `T` on
+which types are declared and which are holders, and with `kind` on the old
+bases. -/
 def PG6 : Prop :=
   ∀ (T : Table Label B) (kind : B → BaseKind) (o : Orders Label B)
     (P : SigProblemA Label B) (asks : List (TExprA Label B))

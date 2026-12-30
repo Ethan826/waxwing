@@ -13,6 +13,8 @@ Composition.App.G0Examples.not_pg3Converse
 Composition.App.G0Examples.not_pg3Undefined
 Composition.App.G0Examples.not_pg4Bare
 Composition.App.G0Examples.not_pg5Bare
+Composition.App.G0Inhabited.candidate_accepted
+Composition.App.G0Inhabited.extension_exists
 Composition.App.IsHomA.arrow
 Composition.App.IsHomA.base
 Composition.App.IsHomA.record
