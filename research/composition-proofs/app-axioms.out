@@ -6,6 +6,12 @@
 'Composition.App.CanonExample.not_checkA_exP2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.CanonExample.not_checkAc_app' depends on axioms: [propext]
 'Composition.App.FieldsA.ofList_toList' depends on axioms: [propext]
+'Composition.App.G0Examples.inhabited_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Examples.not_pg3AnyKeys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Examples.not_pg3Converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Examples.not_pg3Undefined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Examples.not_pg4Bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.G0Examples.not_pg5Bare' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.IsHomA.arrow' does not depend on any axioms
 'Composition.App.IsHomA.base' does not depend on any axioms
 'Composition.App.IsHomA.record' does not depend on any axioms
@@ -14,6 +20,9 @@
 'Composition.App.IsHomG.record' does not depend on any axioms
 'Composition.App.Orders.fields_perm' does not depend on any axioms
 'Composition.App.Orders.tails_perm' does not depend on any axioms
+'Composition.App.SubstA.mapBase_id' depends on axioms: [propext, Quot.sound]
+'Composition.App.TExprA.mapBase_id' depends on axioms: [propext]
+'Composition.App.atom_through' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.box_holder' depends on axioms: [propext]
 'Composition.App.box_not_jholds' depends on axioms: [propext]
 'Composition.App.collapseO_embedGO' depends on axioms: [propext, Quot.sound]
@@ -69,6 +78,8 @@
 'Composition.App.finOA_embedGO' depends on axioms: [propext]
 'Composition.App.finO_collapseO' depends on axioms: [propext]
 'Composition.App.finO_encO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.fin_empty' does not depend on any axioms
+'Composition.App.fin_through' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.holds_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.instArgs_ok' depends on axioms: [propext]
 'Composition.App.instArgs_reqHa' depends on axioms: [propext]
@@ -78,9 +89,16 @@
 'Composition.App.instFields_reqHa' depends on axioms: [propext]
 'Composition.App.jholds_reqHa' does not depend on any axioms
 'Composition.App.jholds_reqHc' does not depend on any axioms
+'Composition.App.meets_of_sat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.not_s8NoBases' depends on axioms: [propext, Quot.sound]
 'Composition.App.ok_not_arrow' depends on axioms: [propext]
 'Composition.App.pg0Clauses_semCheck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.pg1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.pg2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.pg3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.pg4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.pg5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Composition.App.pg6' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.reach_ok' depends on axioms: [propext, Quot.sound]
 'Composition.App.reach_reqHa' depends on axioms: [propext, Quot.sound]
 'Composition.App.reqHa_safe' does not depend on any axioms
@@ -104,3 +122,4 @@
 'Composition.App.single_rmap' depends on axioms: [propext, Quot.sound]
 'Composition.App.union_ermap' depends on axioms: [propext, Quot.sound]
 'Composition.App.union_rmap' depends on axioms: [propext, Quot.sound]
+'Composition.App.value_through' depends on axioms: [propext, Classical.choice, Quot.sound]

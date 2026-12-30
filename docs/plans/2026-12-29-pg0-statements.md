@@ -4,9 +4,9 @@ Status: statements PG1-PG6 approved by the author on 2026-12-29 (BACKLOG
 PG001, Part A). The same day, after BACKLOG PG002 was fixed, the author
 approved an amendment: PG5 and PG6 lose the condition that the type is
 defined, because the check now asks. The author also approved proving all
-six (Part C, cap 330k tokens with a review). The comparison with the
-compiled check (Part B) waits for its cost to be approved. Nothing here is
-proved yet except the refutations in section 4.
+six (Part C, cap 330k tokens with a review). All six are proved, as `pg1` to
+`pg6` (section 9). The comparison with the compiled check (Part B) waits
+for its cost to be approved.
 
 Lean: research/composition-proofs/Composition/App/G0Statements.lean
 (definitions and propositions) and G0Examples.lean (refutations and
@@ -33,7 +33,7 @@ Words used below:
 
 ## 2. Statements
 
-All are derived (to be proved here) and not started.
+All are derived and proved here (section 9).
 
 | Id | Claim | Separated from its neighbor by |
 | --- | --- | --- |
@@ -44,12 +44,12 @@ All are derived (to be proved here) and not started.
 | PG5 | If the check accepts a requirement, its type has a value and the ground rule holds of that value. With S6 (proved), all three readings of the requirement follow. | `PG5Bare`, below. |
 | PG6 | The headline: PG3 and PG5 with one choice for both. If the check accepts the candidate and every requirement outside the open set, a single finite choice of the flexible variables satisfies `B` and every requirement, at every injective extension of the base types. | PG3 and PG5 side by side, which give two choices that need not agree. Added after the review and not reviewed. |
 
-Proof plan, not a promise. PG2 needs PG1, S9 (reordering a record changes
-nothing, proved) and a version of S3 (the substitution lemma, proved from
-the binding equations) that starts from the substituted term's value
-instead. PG3 follows from PG2 by giving open flexible variables a finite
-default, and PG6 repeats that with PG5's argument at the extended bases.
-That checking a proposed unifier by substituting and comparing is
+The plan before the proof, which held. PG2 needs PG1, S9 (reordering a
+record changes nothing, proved) and a version of S3 (the substitution lemma,
+proved from the binding equations) that starts from the substituted term's
+value instead. PG3 follows from PG2 by giving open flexible variables a
+finite default, and PG6 repeats that with PG5's argument at the extended
+bases. That checking a proposed unifier by substituting and comparing is
 sound for ordinary terms is textbook unification theory; what has to be
 proved here is the part about partial records and `D`. No new literature
 search was made for this draft.
@@ -71,9 +71,8 @@ search was made for this draft.
 
 ## 4. False neighbors
 
-Each is refuted in G0Examples.lean, checked by Lean on every build of that
-file. They are unnamed `example`s, so the axioms report does not list
-them; a proof round would name them, which moves its pins.
+Each is refuted by a named theorem in G0Examples.lean, `not_pg3AnyKeys` and
+so on, which the axioms report lists.
 
 | Variant | Counterexample |
 | --- | --- |
@@ -135,7 +134,7 @@ Two ways to close it, for a later decision:
 | The check judges the settled candidate, and also names the outside kinds it exposes | The model starts from the settled candidate and leaves the kinds out; rule 1 uses them to block Solved |
 | Requirements in the open set (§3.2(a)) are left out of `AskAccepted` | The compiled check passes over them, and rule 1 blocks Solved |
 
-## 7. What proving these would not show
+## 7. What the proofs do not show
 
 - That the PureScript code is the model. That link would be a comparison
   of the two on the same inputs (Part B, not approved).
@@ -146,7 +145,7 @@ Two ways to close it, for a later decision:
 - That `D` holds only facts about rigid rows, or that generation and
   read-back use each variable at its own sort. Neither was traced here.
 
-A Solved verdict would still be labeled pending until those links exist.
+A Solved verdict is still labeled pending until those links exist.
 
 ## 8. Review
 
@@ -157,3 +156,23 @@ program in section 5, the second half of the sort gap in section 6, and
 that no statement covered `B` and the requirements together, which is now
 PG6. The author's session reproduced the Lean and compiled findings. All
 are fixed above. PG6 and the new wording were not reviewed again.
+
+## 9. The proofs (2026-12-29)
+
+`pg1` is in Composition/App/Proofs/G0Eval.lean, `pg2` to `pg6` in G0.lean
+beside it, and the finiteness lemmas in G0Fin.lean. They hold for any
+labels with decidable equality and any bases. Each depends on `propext`,
+`Classical.choice` and `Quot.sound` only; evaluation is defined
+classically, so every theorem about it is classical.
+
+Hypotheses the proofs do not use, so the claims are a little stronger than
+stated:
+
+- PG3 and PG6 hold for any map of the bases, injective or not.
+- PG2, PG3 and PG6 use only that keys are not rigid. That each key is
+  bound once and that no image mentions a key matter to PG4 alone. The
+  compiled check applies a binding twice in `lacks` and `disjoint` atoms,
+  where the model applies it once, so there the second condition still
+  matters (section 6).
+- Asking that both sides of an equation are defined is redundant: the
+  canonical forms are equal, so either would do.

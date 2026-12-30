@@ -10,6 +10,12 @@ import Composition.App.Main
 #print axioms Composition.App.CanonExample.not_checkA_exP2
 #print axioms Composition.App.CanonExample.not_checkAc_app
 #print axioms Composition.App.FieldsA.ofList_toList
+#print axioms Composition.App.G0Examples.inhabited_accepted
+#print axioms Composition.App.G0Examples.not_pg3AnyKeys
+#print axioms Composition.App.G0Examples.not_pg3Converse
+#print axioms Composition.App.G0Examples.not_pg3Undefined
+#print axioms Composition.App.G0Examples.not_pg4Bare
+#print axioms Composition.App.G0Examples.not_pg5Bare
 #print axioms Composition.App.IsHomA.arrow
 #print axioms Composition.App.IsHomA.base
 #print axioms Composition.App.IsHomA.record
@@ -18,6 +24,9 @@ import Composition.App.Main
 #print axioms Composition.App.IsHomG.record
 #print axioms Composition.App.Orders.fields_perm
 #print axioms Composition.App.Orders.tails_perm
+#print axioms Composition.App.SubstA.mapBase_id
+#print axioms Composition.App.TExprA.mapBase_id
+#print axioms Composition.App.atom_through
 #print axioms Composition.App.box_holder
 #print axioms Composition.App.box_not_jholds
 #print axioms Composition.App.collapseO_embedGO
@@ -73,6 +82,8 @@ import Composition.App.Main
 #print axioms Composition.App.finOA_embedGO
 #print axioms Composition.App.finO_collapseO
 #print axioms Composition.App.finO_encO
+#print axioms Composition.App.fin_empty
+#print axioms Composition.App.fin_through
 #print axioms Composition.App.holds_erase
 #print axioms Composition.App.instArgs_ok
 #print axioms Composition.App.instArgs_reqHa
@@ -82,9 +93,16 @@ import Composition.App.Main
 #print axioms Composition.App.instFields_reqHa
 #print axioms Composition.App.jholds_reqHa
 #print axioms Composition.App.jholds_reqHc
+#print axioms Composition.App.meets_of_sat
 #print axioms Composition.App.not_s8NoBases
 #print axioms Composition.App.ok_not_arrow
 #print axioms Composition.App.pg0Clauses_semCheck
+#print axioms Composition.App.pg1
+#print axioms Composition.App.pg2
+#print axioms Composition.App.pg3
+#print axioms Composition.App.pg4
+#print axioms Composition.App.pg5
+#print axioms Composition.App.pg6
 #print axioms Composition.App.reach_ok
 #print axioms Composition.App.reach_reqHa
 #print axioms Composition.App.reqHa_safe
@@ -108,3 +126,4 @@ import Composition.App.Main
 #print axioms Composition.App.single_rmap
 #print axioms Composition.App.union_ermap
 #print axioms Composition.App.union_rmap
+#print axioms Composition.App.value_through

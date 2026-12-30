@@ -12,6 +12,10 @@ import Composition.App.Proofs.Agree
 import Composition.App.Proofs.Req
 import Composition.App.Proofs.Check
 import Composition.App.Proofs.Canon
+import Composition.App.Proofs.G0Eval
+import Composition.App.Proofs.G0Fin
+import Composition.App.Proofs.G0
+import Composition.App.G0Examples
 
 namespace Composition.App
 

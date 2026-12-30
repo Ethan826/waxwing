@@ -7,6 +7,12 @@ Composition.App.CanonExample.holds_exP
 Composition.App.CanonExample.not_checkA_exP2
 Composition.App.CanonExample.not_checkAc_app
 Composition.App.FieldsA.ofList_toList
+Composition.App.G0Examples.inhabited_accepted
+Composition.App.G0Examples.not_pg3AnyKeys
+Composition.App.G0Examples.not_pg3Converse
+Composition.App.G0Examples.not_pg3Undefined
+Composition.App.G0Examples.not_pg4Bare
+Composition.App.G0Examples.not_pg5Bare
 Composition.App.IsHomA.arrow
 Composition.App.IsHomA.base
 Composition.App.IsHomA.record
@@ -15,6 +21,9 @@ Composition.App.IsHomG.base
 Composition.App.IsHomG.record
 Composition.App.Orders.fields_perm
 Composition.App.Orders.tails_perm
+Composition.App.SubstA.mapBase_id
+Composition.App.TExprA.mapBase_id
+Composition.App.atom_through
 Composition.App.box_holder
 Composition.App.box_not_jholds
 Composition.App.collapseO_embedGO
@@ -70,6 +79,8 @@ Composition.App.finOA_decO
 Composition.App.finOA_embedGO
 Composition.App.finO_collapseO
 Composition.App.finO_encO
+Composition.App.fin_empty
+Composition.App.fin_through
 Composition.App.holds_erase
 Composition.App.instArgs_ok
 Composition.App.instArgs_reqHa
@@ -79,9 +90,16 @@ Composition.App.instFields_ok
 Composition.App.instFields_reqHa
 Composition.App.jholds_reqHa
 Composition.App.jholds_reqHc
+Composition.App.meets_of_sat
 Composition.App.not_s8NoBases
 Composition.App.ok_not_arrow
 Composition.App.pg0Clauses_semCheck
+Composition.App.pg1
+Composition.App.pg2
+Composition.App.pg3
+Composition.App.pg4
+Composition.App.pg5
+Composition.App.pg6
 Composition.App.reach_ok
 Composition.App.reach_reqHa
 Composition.App.reqHa_safe
@@ -105,3 +123,4 @@ Composition.App.singleA_rmap
 Composition.App.single_rmap
 Composition.App.union_ermap
 Composition.App.union_rmap
+Composition.App.value_through

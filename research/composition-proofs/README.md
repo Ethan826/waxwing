@@ -65,6 +65,12 @@ It rebuilds from clean, refuses placeholders, reads the theorems back
 from Lean and diffs the report. Run it after any change to Composition/
 App or the toolchain, and before Scope A's completed-dossier review.
 
+P-G0, the soundness of the check behind every Solved verdict, is stated in
+Composition/App/G0Statements.lean and proved in Composition/App/Proofs/
+G0Eval, G0Fin and G0 (`pg1` to `pg6`). G0Examples.lean refutes the false
+neighbors. The proofs are of a model; what they leave out is in
+docs/plans/2026-12-29-pg0-statements.md, sections 6 and 7.
+
 The effects dossier (docs/plans/2026-11-30-effects-proof-dossier.md) is
 the second library, Effects. Effects/Statements and Effects/Model are the
 owner's statements interface, with no proofs; the proofs live under

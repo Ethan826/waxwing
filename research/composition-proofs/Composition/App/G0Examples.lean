@@ -1,10 +1,10 @@
 /-
 Checks on P-G0's statements (G0Statements.lean): each false neighbor
-refuted, and an accepted problem with a refused one beside it. They are
-`example`s, checked by the kernel on every build but absent from the
-axioms report, which lists named theorems; a proof round names them.
+refuted, and an accepted problem and requirement, each with a refused one
+beside it.
 -/
 import Composition.App.G0Statements
+import Composition.App.Proofs.G0
 
 namespace Composition.App.G0Examples
 
@@ -31,7 +31,7 @@ private theorem eval_twice (θ : AssignA Nat Nat) :
   simp [evalA, evalFA, compose_empty, hc]
 
 /-- PG5 needs definedness: the ground rule calls `twice` printable. -/
-example : ¬ PG5Bare (Label := Nat) (B := Nat) := by
+theorem not_pg5Bare : ¬ PG5Bare (Label := Nat) (B := Nat) := by
   intro h
   obtain ⟨g, hg, _⟩ := h noTypes allPrim same [] ⟨[], []⟩ twice
     (by simp [substTA, substFA, expandTailsA, FieldsA.append,
@@ -42,7 +42,7 @@ example : ¬ PG5Bare (Label := Nat) (B := Nat) := by
   exact absurd hg (by simp)
 
 /-- PG3 needs flexible keys: `x0 = Int` for a rigid `x0`. -/
-example : ¬ PG3AnyKeys (Label := Nat) (B := Nat) := by
+theorem not_pg3AnyKeys : ¬ PG3AnyKeys (Label := Nat) (B := Nat) := by
   intro h
   have hv := h same ⟨[0], [], [], [.eq (.tvar 0) int]⟩ ⟨[(0, int)], []⟩
     (by simp [RigidD])
@@ -57,7 +57,7 @@ example : ¬ PG3AnyKeys (Label := Nat) (B := Nat) := by
   simp at h2
 
 /-- PG3 needs definedness: `twice = twice`. -/
-example : ¬ PG3Undefined (Label := Nat) (B := Nat) := by
+theorem not_pg3Undefined : ¬ PG3Undefined (Label := Nat) (B := Nat) := by
   intro h
   have hv := h same ⟨[], [], [], [.eq twice twice]⟩ ⟨[], []⟩
     (by simp [RigidD])
@@ -74,7 +74,7 @@ example : ¬ PG3Undefined (Label := Nat) (B := Nat) := by
 
 /-- PG4 needs defined images: `x0 := twice`, used by no atom. G0 accepts
 this candidate, and its binding equation cannot hold. -/
-example : ¬ PG4Bare (Label := Nat) (B := Nat) := by
+theorem not_pg4Bare : ¬ PG4Bare (Label := Nat) (B := Nat) := by
   intro h
   obtain ⟨g, _, h2⟩ := h ⟨[], [], [], []⟩ ⟨[(0, twice)], []⟩
     (by simp [GenericA, SubstA.tyKeys, SubstA.rowKeys, AvoidsA, AvoidsFA])
@@ -89,7 +89,7 @@ abbrev selfApart : SigProblemA Nat Nat :=
 
 /-- PG3's converse fails: `selfApart` is valid and G0 refuses every
 candidate for it. -/
-example : ¬ PG3Converse (Label := Nat) (B := Nat) := by
+theorem not_pg3Converse : ¬ PG3Converse (Label := Nat) (B := Nat) := by
   intro h
   obtain ⟨σ, ⟨_, _, _, hr, _, _⟩, ha⟩ := h same selfApart
     (by simp [RigidD]) (by
@@ -127,12 +127,31 @@ abbrev inhabited : SigProblemA Nat Nat :=
     (.record (.cons 1 int (.cons 0 int .nil)) [])]⟩
 
 /-- PG2's and PG3's hypotheses are met: G0 accepts `r1 := { 0: Int }`. -/
-example : RigidD inhabited ∧
+theorem inhabited_accepted : RigidD inhabited ∧
     G0Accepts same inhabited ⟨[], [(1, (.cons 0 int .nil, []))]⟩ := by
   simp [RigidD, G0Accepts, GenericA, SubstA.tyKeys, SubstA.rowKeys, AvoidsA,
     AvoidsFA, AtomAccepted, substTA, substFA, expandTailsA, rowOfA,
     List.lookup, FieldsA.append, canonA, canonFA, same, FieldsA.toList,
     FieldsA.ofList, DefinedA, DefinedFA, FieldsA.labels]
+
+/-- PG3 applied: `inhabited` is valid. -/
+example : ValidOpenA inhabited :=
+  pg3 _ _ _ inhabited_accepted.1 inhabited_accepted.2
+
+/-- PG6's hypothesis on requirements is met with `inhabited`'s own type,
+printable `{ 1: Int, ...r1 }`, under the same candidate. -/
+example : AskAccepted noTypes allPrim same inhabited.D
+    ⟨[], [(1, (.cons 0 int .nil, []))]⟩
+    (.record (.cons 1 int .nil) [1]) := by
+  simp [AskAccepted, substTA, substFA, expandTailsA, rowOfA, List.lookup,
+    FieldsA.append, canonA, canonFA, same, FieldsA.toList, FieldsA.ofList,
+    JudgedHolds, JudgedHoldsF, DefinedA, DefinedFA, FieldsA.labels]
+
+/-- The control: the check refuses printable `twice`. -/
+example : ¬ AskAccepted noTypes allPrim same [] ⟨[], []⟩ twice := by
+  simp [AskAccepted, substTA, substFA, expandTailsA, FieldsA.append,
+    canonA, canonFA, same, FieldsA.toList, FieldsA.ofList, DefinedA,
+    FieldsA.labels]
 
 /-- The control: `r1 := { 1: Int }` repeats a label and is refused. -/
 example : ¬ G0Accepts same inhabited
