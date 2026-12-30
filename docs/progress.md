@@ -1,5 +1,35 @@
 # Bootstrap evidence and current checkpoint
 
+## P-G0 Part B: the compiled check agrees with its proved model (2026-12-29)
+
+Checked commit: 7d72d0b3 (branch pg0-comparison). Verify run 52669329030 and
+Lean run 52669329148, both successful on the first attempt: 4,065 tests (four
+new), none skipped, 576 of 576 regression proofs, the three proof gates (144,
+664 and 11 theorems) and W3 on the whole corpus.
+
+- `pg1` to `pg6` are proved of a Lean model of `checkSubstitution`. On a fixed
+  list of 46,406 cases the compiled check gives the model's answer every time:
+  accepted, not generic, undefined, or refused otherwise. 893 more cases have
+  an open requirement and are not compared. The grammar was committed before
+  any run (46a6d4e6); nine amendments are labeled. Design, results and limits:
+  docs/plans/2026-12-29-pg0-comparison.md.
+- 28 planted faults each change an answer (research/pg0/mutants.mjs, run by
+  hand). The review found seven that the first list missed; amendment A9 adds
+  36 cases for them. Three of the seven, (26) to (28), wrongly accept; that
+  document's A9 and the commit message say two.
+- This is evidence about the listed cases, not a proof about the code. Solved
+  stays labeled pending.
+- test/pg0-differential.test.mjs fails if a code change moves an answer. After
+  such a change, rerun research/pg0/export-lean.mjs and the App gate.
+- Pins (author's OK, 2026-12-29): the App axioms report and theorem list gain
+  17 theorems, and no earlier line changes.
+- Review: a fresh Claude reviewer, of c11ea387, "land after fixes"; seven
+  findings, all fixed. The fixes and A9 were not reviewed again.
+- Tokens, by the harness's count: build 172,809 against 150,000 planned, an
+  overrun; review 101,933. Together 274,742 of the 285,000 that the author
+  approved after the overrun. The author's session was not measured.
+- src/ is unchanged. `npm run perf` not run.
+
 ## P-G0 proved: an accepted substitution solves its problem (2026-12-29)
 
 Checked commit: 71aac508 (branch pg0-proofs). Verify run 52661334289 and Lean
