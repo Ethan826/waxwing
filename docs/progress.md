@@ -1,5 +1,34 @@
 # Bootstrap evidence and current checkpoint
 
+## P-G0 proved: an accepted substitution solves its problem (2026-12-29)
+
+Checked commit: 71aac508 (branch pg0-proofs). Verify run 52661334289 and Lean
+run 52661334308, both successful on the first attempt: 4,061 tests, none
+skipped, 576 of 576 regression proofs, the three proof gates (127, 664 and 11
+theorems) and W3 on the whole corpus.
+
+- Every Solved verdict of the new checker rests on `checkSubstitution`. For
+  the Lean model of it, `pg1` to `pg6` prove that what it accepts is a
+  solution: one finite choice of the flexible variables satisfies every
+  equation and row fact and every accepted requirement
+  (Composition/App/Proofs/G0*.lean; axioms `propext`, `Classical.choice` and
+  `Quot.sound` only).
+- The author approved an amendment first: PG5 and PG6 lose the condition that
+  the type is defined, which the compiled check asks since PG002.
+- Limits. The proofs are of a model. That the PureScript is the model is not
+  shown (Part B, not approved), so Solved stays labeled pending. Open
+  requirements, effects, and the steps from an accepted solution to a program
+  are outside. Text: docs/plans/2026-12-29-pg0-statements.md, sections 6, 7
+  and 9.
+- Pins (author's OK, 2026-12-29): the App axioms report and theorem list gain
+  21 theorems, and no earlier line changes.
+- Review: a fresh Claude reviewer, of 5a100d73, "land after fixes". Nine
+  findings about wording and examples, all fixed; the fixes were not reviewed
+  again.
+- Tokens, by the harness's count: proof 127,977 of 220,000; review 102,401 of
+  110,000. The author's session was not measured.
+- src/ is unchanged. `npm run perf` not run.
+
 ## A requirement's type must be defined (PG002), and records 15 (2026-12-29)
 
 Checked commit: 19a6d449 (branch pg002-definedness). Verify run 52655989126
