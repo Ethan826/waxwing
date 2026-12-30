@@ -5,8 +5,9 @@ PG001, Part A). The same day, after BACKLOG PG002 was fixed, the author
 approved an amendment: PG5 and PG6 lose the condition that the type is
 defined, because the check now asks. The author also approved proving all
 six (Part C, cap 330k tokens with a review). All six are proved, as `pg1` to
-`pg6` (section 9). The comparison with the compiled check (Part B) waits
-for its cost to be approved.
+`pg6` (section 9). The comparison with the compiled check (Part B) is in
+docs/plans/2026-12-29-pg0-comparison.md: no disagreement on a fixed list of
+cases.
 
 Lean: research/composition-proofs/Composition/App/G0Statements.lean
 (definitions and propositions) and G0Examples.lean (refutations and
@@ -137,8 +138,9 @@ Two ways to close it, for a later decision:
 
 ## 7. What the proofs do not show
 
-- That the PureScript code is the model. That link would be a comparison
-  of the two on the same inputs (Part B, not approved).
+- That the PureScript code is the model. Part B compares the two on
+  a fixed list of cases and finds no disagreement
+  (docs/plans/2026-12-29-pg0-comparison.md); that is evidence, not a proof.
 - That the recorded problem says what the program means, or that the
   witness, defaults and lowering agree with the candidate
   (`certifySound`, `certifyPackageSound`, both still pending).

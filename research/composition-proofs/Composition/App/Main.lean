@@ -17,6 +17,7 @@ import Composition.App.Proofs.G0Fin
 import Composition.App.Proofs.G0
 import Composition.App.G0Examples
 import Composition.App.G0Inhabited
+import Composition.App.Differential.UnitsAdded
 import Composition.App.Differential.UnitsComparable
 import Composition.App.Differential.UnitsDisjoint
 import Composition.App.Differential.UnitsEqual

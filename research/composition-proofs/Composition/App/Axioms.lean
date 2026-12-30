@@ -9,6 +9,7 @@ import Composition.App.Main
 #print axioms Composition.App.CanonExample.holds_exP
 #print axioms Composition.App.CanonExample.not_checkA_exP2
 #print axioms Composition.App.CanonExample.not_checkAc_app
+#print axioms Composition.App.Differential.added_agrees
 #print axioms Composition.App.Differential.agrees_accepted
 #print axioms Composition.App.Differential.answer_accepted
 #print axioms Composition.App.Differential.answer_notGeneric

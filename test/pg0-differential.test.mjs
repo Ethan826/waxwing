@@ -33,7 +33,8 @@ const shares = {
   printable: [204, 0, 388, 1928, 116],
   comparable: [204, 0, 388, 1392, 652],
   generic: [25, 8, 0, 0, 0],
-  whole: [499, 921, 1721, 734, 125]
+  whole: [499, 921, 1721, 734, 125],
+  added: [20, 0, 7, 9, 0]
 };
 
 test('each family has its number of cases with each answer', () => {

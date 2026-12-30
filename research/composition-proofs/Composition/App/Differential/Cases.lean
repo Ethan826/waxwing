@@ -44,9 +44,9 @@ def asksOf : List Nat → List Ty
     | 5 => typeAt (n % 10000) :: more
     | _ => more
 
-/-- `p` and the rows `r` and `s` are rigid. -/
+/-- `p` and the rows `r`, `s` and `w` are rigid. -/
 def problemOf (head : Nat) (atoms : List Nat) : SigProblemA Nat Nat :=
-  ⟨[0], [0, 1], entryAt assumptions (head / 1000) [.ff], equationsOf atoms⟩
+  ⟨[0], [0, 1, 4], entryAt assumptions (head / 1000) [.ff], equationsOf atoms⟩
 
 def candidateOf (head : Nat) : SubstA Nat Nat :=
   entryAt candidates (head / 10 % 100) ⟨[], []⟩
@@ -70,7 +70,7 @@ theorem agrees_accepted (head : Nat) (atoms : List Nat)
 
 /-- PG3 and PG6 also ask that `D` speak of rigid rows only. -/
 theorem assumptions_rigid : ∀ rows ∈ assumptions, ∀ D ∈ rows,
-    RigidD (⟨[0], [0, 1], D, []⟩ : SigProblemA Nat Nat) := by
+    RigidD (⟨[0], [0, 1, 4], D, []⟩ : SigProblemA Nat Nat) := by
   simp [assumptions, RigidD]
 
 end Composition.App.Differential

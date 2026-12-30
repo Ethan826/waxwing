@@ -35,11 +35,13 @@ end ${space}
 
 const fieldsText = fields => fields.reduceRight((rest, [label, held]) =>
   `(.cons ${label} ${typeText(held)} ${rest})`, '.nil');
+const argumentsText = held => held.reduceRight((rest, type) =>
+  `(.cons ${typeText(type)} ${rest})`, '.nil');
 const typeText = type => ({
   base: () => `(.base ${type.id})`,
   variable: () => `(.tvar ${type.id})`,
   arrow: () => `(.arrow ${typeText(type.from)} ${typeText(type.to)})`,
-  app: () => `(.app ${type.head} (.cons ${typeText(type.argument)} .nil))`,
+  app: () => `(.app ${type.head} ${argumentsText(type.held)})`,
   record: () => `(.record ${fieldsText(type.fields)}`
     + ` [${type.tails.join(', ')}])`
 })[type.kind]();
@@ -71,7 +73,7 @@ const vocabulary = () => fileText('The types, assumptions and candidates'
   listText('assumptions', 'Atoms', 'The D sets.',
     assumptions.map(set => `[${set.map(factText).join(', ')}]`)),
   listText('candidates', 'SubstA Nat Nat',
-    'S, then the candidates that are not generic.',
+    'S, the candidates that are not generic, then those of A9.',
     candidates.map(candidateText))].join('\n'));
 
 const digits = (kind, first, second) =>

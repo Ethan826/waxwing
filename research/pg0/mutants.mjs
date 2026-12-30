@@ -1,5 +1,5 @@
 // P-G0 Part B (docs/plans/2026-12-29-pg0-comparison.md §5): plants each
-// of the 21 faults in a copy of the compiled check and counts the answers
+// fault in a copy of the compiled check and counts the answers
 // that change. A fault that changes none is a hole in the list of cases.
 // The copy is one clone outside the worktree, patched and put back for
 // each fault; each fault runs in its own process, because node keeps the
@@ -74,7 +74,27 @@ export const faults = [
       + '.Unjudged.value);',
     'return function (one) { return Features_Check_Mentions.isRigid(one)'
       + ' ? Features_Check_GroundRule.Holds.value'
-      + ' : Features_Check_GroundRule.Unjudged.value; };']
+      + ' : Features_Check_GroundRule.Unjudged.value; };'],
+  // Amendment A9: the review found that no case saw these seven.
+  ['a variable\'s image left out of canonical form', candidate,
+    'Data_Maybe.maybe(ty)(canonical)(',
+    'Data_Maybe.maybe(ty)(function (kept) { return kept; })('],
+  ['canonical form not taken inside field types', candidate,
+    'Tuple(v.value0, canonical(v.value1))', 'Tuple(v.value0, v.value1)'],
+  ['nor inside applied types', candidate,
+    'App(ty.value0, map(canonical)(ty.value1))', 'App(ty.value0, ty.value1)'],
+  ['nor in arrows', candidate,
+    'parameters: map(canonical)(found.parameters)',
+    'parameters: found.parameters'],
+  ['only an arrow\'s first parameter asked to be defined', atoms,
+    'Data_Array.all(recur)(found.parameters)',
+    'Data_Array.all(recur)(found.parameters.slice(0, 1))'],
+  ['only neighboring tails asked to be apart', atoms,
+    'Data_Array.drop(index + 1 | 0)(items)',
+    'items.slice(index + 1, index + 2)'],
+  ['only the first argument asked to be defined', atoms,
+    'return Data_Array.all(recur)(ty.value1);',
+    'return Data_Array.all(recur)(ty.value1.slice(0, 1));']
 ].map(([name, module, text, replacement]) =>
   ({ name, module, text, replacement }));
 

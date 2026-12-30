@@ -101,7 +101,17 @@ def types : List (List (Ty)) := [
   (.arrow (.base 0) (.tvar 1)),
   (.arrow (.tvar 1) (.base 0)),
   (.arrow (.record (.cons 0 (.base 0) .nil) [2]) (.base 0)),
-  (.arrow (.base 0) (.arrow (.base 1) (.tvar 1)))]]
+  (.arrow (.base 0) (.arrow (.base 1) (.tvar 1)))],
+  [(.record (.cons 0 (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []) .nil) []),
+  (.app 2 (.cons (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []) .nil)),
+  (.arrow (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []) (.base 0)),
+  (.record (.cons 0 (.record (.cons 0 (.base 0) (.cons 1 (.base 0) .nil)) []) .nil) []),
+  (.app 2 (.cons (.record (.cons 0 (.base 0) (.cons 1 (.base 0) .nil)) []) .nil)),
+  (.arrow (.record (.cons 0 (.base 0) (.cons 1 (.base 0) .nil)) []) (.base 0)),
+  (.arrow (.base 0) (.arrow (.record (.cons 0 (.base 0) (.cons 0 (.base 0) .nil)) []) (.base 0))),
+  (.record .nil [0, 1, 4]),
+  (.app 2 (.cons (.base 0) (.cons (.record (.cons 0 (.base 0) (.cons 0 (.base 0) .nil)) []) .nil))),
+  (.app 2 (.cons (.base 0) (.cons (.record (.cons 0 (.base 0) .nil) []) .nil)))]]
 
 /-- The D sets. -/
 def assumptions : List (List (Atoms)) := [
@@ -123,9 +133,11 @@ def assumptions : List (List (Atoms)) := [
   [.lacks 0 0, .lacks 0 1, .lacks 1 0, .disjoint 0 1],
   [.disjoint 1 0],
   [.disjoint 0 0],
-  [.lacks 0 0, .lacks 0 1, .lacks 1 0, .lacks 1 1, .disjoint 0 1]]]
+  [.lacks 0 0, .lacks 0 1, .lacks 1 0, .lacks 1 1, .disjoint 0 1],
+  [.disjoint 0 1, .disjoint 1 4]],
+  [[.disjoint 0 1, .disjoint 1 4, .disjoint 0 4]]]
 
-/-- S, then the candidates that are not generic. -/
+/-- S, the candidates that are not generic, then those of A9. -/
 def candidates : List (List (SubstA Nat Nat)) := [
   [⟨[],
     []⟩,
@@ -192,6 +204,16 @@ def candidates : List (List (SubstA Nat Nat)) := [
   ⟨[],
     [(2, ((.cons 0 (.base 0) .nil), [3])), (3, (.nil, []))]⟩,
   ⟨[(1, (.record .nil [2]))],
-    [(2, (.nil, []))]⟩]]
+    [(2, (.nil, []))]⟩,
+  ⟨[(1, (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []))],
+    []⟩,
+  ⟨[(1, (.record (.cons 0 (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []) .nil) []))],
+    []⟩,
+  ⟨[(1, (.app 2 (.cons (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []) .nil)))],
+    []⟩,
+  ⟨[(1, (.arrow (.record (.cons 1 (.base 0) (.cons 0 (.base 0) .nil)) []) (.base 0)))],
+    []⟩,
+  ⟨[(1, (.record .nil [1, 0]))],
+    []⟩]]
 
 end Composition.App.Differential

@@ -5,6 +5,7 @@
 'Composition.App.CanonExample.holds_exP' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.CanonExample.not_checkA_exP2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.CanonExample.not_checkAc_app' depends on axioms: [propext]
+'Composition.App.Differential.added_agrees' depends on axioms: [propext]
 'Composition.App.Differential.agrees_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.Differential.answer_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Composition.App.Differential.answer_notGeneric' depends on axioms: [propext, Classical.choice, Quot.sound]

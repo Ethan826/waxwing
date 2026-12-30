@@ -28,7 +28,7 @@ const { recorded } = await stubsFrom(load);
 const generated = recorded.problem('type N = N(Int);'
   + ' type H = H(Int -> Int); type L(a) = L(a); type F(a) = F(a -> Int);'
   + ' type Z(a) = Z(a);'
-  + ' fn f(p: { ...r }, q: { ...s }, w: a): Text ='
+  + ' fn f(p: { ...r }, q: { ...s }, o: { ...t }, w: a): Text ='
   + ' { let g = fn(y) => show(y); g(1) }; fn main(): Int = 0;', 'f');
 const missing = 4;
 // `withSpread` adds a flexible row to the site table; no source gives
@@ -40,9 +40,10 @@ const problem = { ...extended, flexRow, holders: { ...extended.holders,
   declared: Set.delete(ordInt)(missing)(extended.holders.declared) } };
 
 const typeVariables = [...problem.rigidTy, ...problem.flexTy];
-const rowVariables = [...problem.rigidRow, ...flexRow];
-if (typeVariables.length !== 3 || rowVariables.length !== 4)
-  throw new Error('the site table does not give p, x, y and r, s, u, v');
+const [first, second, third] = problem.rigidRow;
+const rowVariables = [first, second, ...flexRow, third];
+if (typeVariables.length !== 3 || problem.rigidRow.length !== 3)
+  throw new Error('the site table does not give p, x, y and r, s, w');
 const labels = ['a', 'b'];
 const bases = [Atom.IntBase.value, Atom.BoolBase.value,
   new Atom.DataBase(0), new Atom.DataBase(1)];
@@ -52,7 +53,7 @@ const termOf = type => ({
   variable: () => new Atom.TVar(typeVariables[type.id]),
   arrow: () => new Atom.Arrow(termOf(type.from), termOf(type.to)),
   app: () => new Atom.App(new Atom.DataHead(type.head),
-    [termOf(type.argument)]),
+    type.held.map(termOf)),
   record: () => new Atom.Record(type.fields.map(([label, held]) =>
     new Tuple(labels[label], termOf(held))),
   type.tails.map(tail => rowVariables[tail]))

@@ -6,6 +6,7 @@ Composition.App.CanonExample.checkAc_exP2
 Composition.App.CanonExample.holds_exP
 Composition.App.CanonExample.not_checkA_exP2
 Composition.App.CanonExample.not_checkAc_app
+Composition.App.Differential.added_agrees
 Composition.App.Differential.agrees_accepted
 Composition.App.Differential.answer_accepted
 Composition.App.Differential.answer_notGeneric

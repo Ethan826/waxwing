@@ -113,6 +113,10 @@ build.
   problems and the model has no way to write them
   (docs/plans/2026-12-29-pg0-statements.md §6; probe rows 8 and 11).
 - Handler types. The model has them only as undeclared heads.
+- A key that the site table does not list, which the compiled check refuses
+  and the model allows, and a row variable bound to something other than a
+  record, which the compiled check refuses and the model cannot write. Both
+  are on the safe side.
 - Effects, the holes' defaults, the witness, and the search.
 
 ## 7. If they disagree
@@ -143,10 +147,23 @@ compiled answers and before any comparison with the Lean model.
   refusal: where the sides differ and only the right one is undefined, the
   answer moves from undefined to refused. It changes no acceptance, which is
   what §5's reason supports.
+- A9, after the review. The review found faults in the check that no case saw,
+  two of which wrongly accept. A ninth family, `added`, has 36 cases for them,
+  at new positions, so no earlier case changed: a variable bound to a type
+  whose fields or tails are out of order, alone and inside a field, an applied
+  type and an arrow, compared with the ordered form; the same pairs with no
+  candidate; `Int -> {a: Int, a: Int} -> Int`; three rigid tails `r`, `s`, `w`
+  of which only neighbors are apart; and `L` given two arguments, the second
+  undefined. No head has two parameters, and neither side checks the number.
+  Seven faults join §5: (22) a variable's image left out of canonical form;
+  canonical form not taken (23) inside field types, (24) inside applied types,
+  (25) in arrows; (26) only an arrow's first parameter asked to be defined;
+  (27) only neighboring tails asked to be apart; (28) only the first argument
+  asked to be defined.
 
 ## 9. Results (2026-12-29)
 
-**No disagreement.** The model gives the compiled answer on all 46,370 cases
+**No disagreement.** The model gives the compiled answer on all 46,406 cases
 compared. 893 more have an open requirement and are set apart.
 
 | Family | Cases | Accepted | Not generic | Undefined | Refused | Open |
@@ -159,6 +176,7 @@ compared. 893 more have an open requirement and are set apart.
 | comparable | 2,636 | 204 | 0 | 388 | 1,392 | 652 |
 | generic | 33 | 25 | 8 | 0 | 0 | 0 |
 | whole | 4,000 | 499 | 921 | 1,721 | 734 | 125 |
+| added | 36 | 20 | 0 | 7 | 9 | 0 |
 
 Short of §5's 10%: accepted in `equal` (2.8%), because two different types
 seldom become equal under one candidate; undefined in `lacks` (9.3%), which
@@ -167,20 +185,33 @@ of T keep a variable or hold a function.
 
 Every fault changes an answer (research/pg0/mutants.mjs, run by hand):
 
-| Fault | Changed | Fault | Changed | Fault | Changed |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 7,395 | 8 | 655 | 15 | 236 |
-| 2 | 5,327 | 9 | 4,312 | 16 | 236 |
-| 3 | 3,569 | 10 | 43 | 17 | 693 |
-| 4 | 3,283 | 11 | 8 | 18 | 782 |
-| 5 | 255 | 12 | 378 | 19 | 297 |
-| 6 | 2,793 | 13 | 1,959 | 20 | 98 |
-| 7 | 419 | 14 | 2,783 | 21 | 1,136 |
+| Fault | Changed | Fault | Changed | Fault | Changed | Fault | Changed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 7,397 | 8 | 656 | 15 | 236 | 22 | 9 |
+| 2 | 5,327 | 9 | 4,312 | 16 | 236 | 23 | 2 |
+| 3 | 3,574 | 10 | 59 | 17 | 693 | 24 | 2 |
+| 4 | 3,283 | 11 | 10 | 18 | 782 | 25 | 2 |
+| 5 | 255 | 12 | 378 | 19 | 33 | 26 | 1 |
+| 6 | 2,794 | 13 | 1,959 | 20 | 98 | 27 | 1 |
+| 7 | 419 | 14 | 2,783 | 21 | 1,136 | 28 | 1 |
 
-Every fault but 9 also changes an acceptance. Fault 11, tails left unsorted,
-is seen by 8 cases only, so the list is thin there. One flipped answer in
-the Lean data fails the build; tried in `lacks` and in `whole`.
+Every fault but 9 also changes an acceptance. Fault 19 moves 264 more cases
+out of the open ones, which are not compared. The list is thin at faults 10
+and 11 (fields or tails left unsorted; 59 and 10 cases) and at the seven of
+A9, which only the cases written for them see. One flipped answer in the Lean
+data fails the build; tried in `lacks` and in `whole`.
 
-What it shows: on these cases the compiled check and the model agree, on the
-kind of refusal too. What it does not: any other case, larger types, more
-variables, or anything in §6. Solved stays labeled pending.
+What it shows: on these cases the compiled check and the model agree on
+which of §2's four answers is given. It does not compare which atom was
+refused, or the reasons that §2 groups as "refused otherwise". What it does
+not show: any other case, larger types, more variables, or anything in §6.
+Solved stays labeled pending.
+
+## 10. Review
+
+A fresh Claude reviewer, of c11ea387: "land after fixes". It printed all
+46,370 cases from both sides in one form and found them the same line by
+line, found no lost case, and reran the 21 faults. Its seven findings: a
+wrong count for fault 19, the holes that A9 closes, two exclusions missing
+from §6, and wording. It noted that 8 of the `whole` cases repeat another.
+All are fixed; the fixes and A9 were not reviewed again.
